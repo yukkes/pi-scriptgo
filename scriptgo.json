@@ -1,0 +1,30 @@
+{
+	"bindings": {
+		"get-east-asian-width": {
+			"package": "pi-scriptgo/deps/get-east-asian-width",
+			"alias": "bind_eaw"
+		},
+		"marked": {
+			"package": "pi-scriptgo/deps/marked",
+			"alias": "bind_marked",
+			"types": {
+				"Marked": "*Marked",
+				"Tokenizer": "*Tokenizer"
+			},
+			"dynamic": ["url", "del"]
+		},
+		"marked-cjk-friendly": {
+			"package": "pi-scriptgo/deps/marked-cjk-friendly",
+			"alias": "bind_marked_cjk",
+			"dynamic": ["default"]
+		}
+	},
+	"workspace": [
+		{
+			"name": "@earendil-works/pi-tui",
+			"dir": ".work/pi-1.7.0/packages/tui/src",
+			"goPackage": "pi-scriptgo/gen/tui",
+			"outDir": "gen/tui"
+		}
+	]
+}
