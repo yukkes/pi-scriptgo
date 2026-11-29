@@ -1,0 +1,6875 @@
+[
+  {
+    "package": "@anthropic-ai/sdk",
+    "goPackage": "pi-scriptgo/deps/stub",
+    "symbols": [
+      {
+        "name": "default",
+        "goName": "Default",
+        "kind": "var",
+        "ret": "rt.Value",
+        "sites": [
+          "anthropic-messages.ts:412",
+          "anthropic-messages.ts:811"
+        ]
+      }
+    ]
+  },
+  {
+    "package": "@aws-sdk/client-bedrock-runtime",
+    "goPackage": "pi-scriptgo/deps/stub",
+    "symbols": [
+      {
+        "name": "BedrockRuntimeClient",
+        "goName": "BedrockRuntimeClient",
+        "kind": "class",
+        "params": [
+          "__0 rt.Value"
+        ],
+        "ret": "*BedrockRuntimeClient",
+        "sites": [
+          "bedrock-converse-stream.ts:276"
+        ]
+      },
+      {
+        "name": "BedrockRuntimeServiceException",
+        "goName": "BedrockRuntimeServiceException",
+        "kind": "var",
+        "ret": "*bind_aws_sdk_client_bedrock_runtime.BedrockRuntimeServiceException",
+        "sites": [
+          "bedrock-converse-stream.ts:325",
+          "bedrock-converse-stream.ts:455"
+        ]
+      },
+      {
+        "name": "CachePointType",
+        "goName": "CachePointType",
+        "kind": "var",
+        "ret": "*Obj100",
+        "sites": [
+          "bedrock-converse-stream.ts:1191",
+          "bedrock-converse-stream.ts:980"
+        ]
+      },
+      {
+        "name": "CacheTTL",
+        "goName": "CacheTTL",
+        "kind": "var",
+        "ret": "*Obj99",
+        "sites": [
+          "bedrock-converse-stream.ts:1192",
+          "bedrock-converse-stream.ts:771",
+          "bedrock-converse-stream.ts:980"
+        ]
+      },
+      {
+        "name": "ConversationRole",
+        "goName": "ConversationRole",
+        "kind": "var",
+        "ret": "*Obj98",
+        "sites": [
+          "bedrock-converse-stream.ts:1067",
+          "bedrock-converse-stream.ts:1142",
+          "bedrock-converse-stream.ts:1177",
+          "bedrock-converse-stream.ts:1188",
+          "bedrock-converse-stream.ts:353"
+        ]
+      },
+      {
+        "name": "ConverseStreamCommand",
+        "goName": "ConverseStreamCommand",
+        "kind": "class",
+        "params": [
+          "input *Obj97"
+        ],
+        "ret": "*ConverseStreamCommand",
+        "sites": [
+          "bedrock-converse-stream.ts:317"
+        ]
+      },
+      {
+        "name": "ImageFormat",
+        "goName": "ImageFormat",
+        "kind": "var",
+        "ret": "*Obj103",
+        "sites": [
+          "bedrock-converse-stream.ts:1435",
+          "bedrock-converse-stream.ts:1438",
+          "bedrock-converse-stream.ts:1441",
+          "bedrock-converse-stream.ts:1444"
+        ]
+      },
+      {
+        "name": "StopReason",
+        "goName": "StopReason",
+        "kind": "var",
+        "ret": "*Obj102",
+        "sites": [
+          "bedrock-converse-stream.ts:1246",
+          "bedrock-converse-stream.ts:1247",
+          "bedrock-converse-stream.ts:1249",
+          "bedrock-converse-stream.ts:1250",
+          "bedrock-converse-stream.ts:1252"
+        ]
+      },
+      {
+        "name": "ToolResultStatus",
+        "goName": "ToolResultStatus",
+        "kind": "var",
+        "ret": "*Obj101",
+        "sites": [
+          "bedrock-converse-stream.ts:1162"
+        ]
+      }
+    ]
+  },
+  {
+    "package": "@aws-sdk/credential-provider-node",
+    "goPackage": "pi-scriptgo/deps/stub",
+    "symbols": [
+      {
+        "name": "defaultProvider",
+        "goName": "DefaultProvider",
+        "kind": "func",
+        "params": [
+          "init_ rt.Value"
+        ],
+        "ret": "func(rt.Value) *rt.Promise[*Obj32]",
+        "sites": [
+          "bedrock-converse-stream.ts:253"
+        ]
+      }
+    ]
+  },
+  {
+    "package": "@earendil-works/pi-agent-core",
+    "goPackage": "pi-scriptgo/gen/stub",
+    "symbols": [
+      {
+        "name": "Agent",
+        "goName": "Agent",
+        "kind": "class",
+        "ret": "*Agent",
+        "sites": [
+          "sdk.ts:403"
+        ]
+      },
+      {
+        "name": "runToolCall",
+        "goName": "RunToolCall",
+        "kind": "func",
+        "ret": "rt.Value",
+        "sites": [
+          "agent-session.ts:813"
+        ]
+      },
+      {
+        "name": "setDefaultStreamFn",
+        "goName": "SetDefaultStreamFn",
+        "kind": "func",
+        "ret": "rt.Value",
+        "sites": [
+          "sdk.ts:46"
+        ]
+      }
+    ]
+  },
+  {
+    "package": "@earendil-works/pi-ai",
+    "goPackage": "pi-scriptgo/gen/stub",
+    "symbols": [
+      {
+        "name": "CACHE_WARMING_MAX_AGE_MS",
+        "goName": "CACHE_WARMING_MAX_AGE_MS",
+        "kind": "var",
+        "ret": "rt.Value",
+        "sites": [
+          "cache-warmer.ts:219"
+        ]
+      },
+      {
+        "name": "CACHE_WARMING_MAX_IDLE_AGE_MS",
+        "goName": "CACHE_WARMING_MAX_IDLE_AGE_MS",
+        "kind": "var",
+        "ret": "rt.Value",
+        "sites": [
+          "cache-warmer.ts:180",
+          "cache-warmer.ts:219"
+        ]
+      },
+      {
+        "name": "CACHE_WARMING_MINIMUM_EXPECTED_SAVINGS",
+        "goName": "CACHE_WARMING_MINIMUM_EXPECTED_SAVINGS",
+        "kind": "var",
+        "ret": "rt.Value",
+        "sites": [
+          "cache-warmer.ts:318"
+        ]
+      },
+      {
+        "name": "EventStream",
+        "goName": "EventStream",
+        "kind": "class",
+        "ret": "*EventStream",
+        "sites": [
+          "agent-loop.ts:163"
+        ]
+      },
+      {
+        "name": "ModelsError",
+        "goName": "ModelsError",
+        "kind": "class",
+        "ret": "*ModelsError",
+        "sites": [
+          "model-runtime.ts:684",
+          "model-runtime.ts:690",
+          "model-runtime.ts:803",
+          "model-runtime.ts:828",
+          "model-runtime.ts:842",
+          "model-runtime.ts:860",
+          "package-manager-cli.ts:656"
+        ]
+      },
+      {
+        "name": "PI_ATTRIBUTION",
+        "goName": "PI_ATTRIBUTION",
+        "kind": "var",
+        "ret": "rt.Value",
+        "sites": [
+          "agent-loop.ts:41",
+          "client-identity.ts:12"
+        ]
+      },
+      {
+        "name": "ToolCallArgumentsStream",
+        "goName": "ToolCallArgumentsStream",
+        "kind": "class",
+        "ret": "*ToolCallArgumentsStream",
+        "sites": [
+          "proxy.ts:341"
+        ]
+      },
+      {
+        "name": "clampThinkingLevel",
+        "goName": "ClampThinkingLevel",
+        "kind": "func",
+        "ret": "rt.Value",
+        "sites": [
+          "model-runtime.ts:1075"
+        ]
+      },
+      {
+        "name": "contentText",
+        "goName": "ContentText",
+        "kind": "func",
+        "ret": "rt.Value",
+        "sites": [
+          "agent-session.ts:1189",
+          "agent-session.ts:4271",
+          "agent-session.ts:4275",
+          "agent-session.ts:4349",
+          "branch-summarization.ts:383",
+          "bug-report.ts:372",
+          "compaction.ts:1103",
+          "compaction.ts:752",
+          "utils.ts:126",
+          "utils.ts:142",
+          "utils.ts:148"
+        ]
+      },
+      {
+        "name": "createAssistantMessageEventStream",
+        "goName": "CreateAssistantMessageEventStream",
+        "kind": "func",
+        "ret": "rt.Value",
+        "sites": [
+          "proxy.ts:113"
+        ]
+      },
+      {
+        "name": "createInitialSystemMessage",
+        "goName": "CreateInitialSystemMessage",
+        "kind": "func",
+        "ret": "rt.Value",
+        "sites": [
+          "agent.ts:86"
+        ]
+      },
+      {
+        "name": "createModels",
+        "goName": "CreateModels",
+        "kind": "func",
+        "ret": "rt.Value",
+        "sites": [
+          "model-runtime.ts:214"
+        ]
+      },
+      {
+        "name": "evaluateCacheWarming",
+        "goName": "EvaluateCacheWarming",
+        "kind": "func",
+        "ret": "rt.Value",
+        "sites": [
+          "cache-warmer.ts:302"
+        ]
+      },
+      {
+        "name": "formatUserAgent",
+        "goName": "FormatUserAgent",
+        "kind": "func",
+        "ret": "rt.Value",
+        "sites": [
+          "pi-user-agent.ts:5"
+        ]
+      },
+      {
+        "name": "getCacheWarmingDelayMs",
+        "goName": "GetCacheWarmingDelayMs",
+        "kind": "func",
+        "ret": "rt.Value",
+        "sites": [
+          "cache-warmer.ts:152"
+        ]
+      },
+      {
+        "name": "getCacheWarmingRequestOptions",
+        "goName": "GetCacheWarmingRequestOptions",
+        "kind": "func",
+        "ret": "rt.Value",
+        "sites": [
+          "cache-warmer.ts:261"
+        ]
+      },
+      {
+        "name": "getCurrentSystemMessage",
+        "goName": "GetCurrentSystemMessage",
+        "kind": "func",
+        "ret": "rt.Value",
+        "sites": [
+          "agent-session.ts:1844",
+          "agent-session.ts:1891",
+          "agent.ts:369",
+          "compaction.ts:256",
+          "runner.ts:299",
+          "session-manager.ts:1292"
+        ]
+      },
+      {
+        "name": "getCurrentSystemPrompt",
+        "goName": "GetCurrentSystemPrompt",
+        "kind": "func",
+        "ret": "rt.Value",
+        "sites": [
+          "agent.ts:91"
+        ]
+      },
+      {
+        "name": "getCurrentTools",
+        "goName": "GetCurrentTools",
+        "kind": "func",
+        "ret": "rt.Value",
+        "sites": [
+          "agent-loop.ts:357",
+          "agent-session.ts:1932",
+          "agent-session.ts:1940"
+        ]
+      },
+      {
+        "name": "getModelType",
+        "goName": "GetModelType",
+        "kind": "func",
+        "ret": "rt.Value",
+        "sites": [
+          "remote-catalog-provider.ts:34"
+        ]
+      },
+      {
+        "name": "getOpenCodeSessionHeaders",
+        "goName": "GetOpenCodeSessionHeaders",
+        "kind": "func",
+        "ret": "rt.Value",
+        "sites": [
+          "model-runtime.ts:700"
+        ]
+      },
+      {
+        "name": "getPromptCacheTtlMs",
+        "goName": "GetPromptCacheTtlMs",
+        "kind": "func",
+        "ret": "rt.Value",
+        "sites": [
+          "cache-warmer.ts:143"
+        ]
+      },
+      {
+        "name": "getSupportedThinkingLevels",
+        "goName": "GetSupportedThinkingLevels",
+        "kind": "func",
+        "ret": "rt.Value",
+        "sites": [
+          "settings-selector.ts:707"
+        ]
+      },
+      {
+        "name": "getSystemMessageText",
+        "goName": "GetSystemMessageText",
+        "kind": "func",
+        "ret": "rt.Value",
+        "sites": [
+          "system-prompt.ts:208"
+        ]
+      },
+      {
+        "name": "getToolStateChanges",
+        "goName": "GetToolStateChanges",
+        "kind": "func",
+        "ret": "rt.Value",
+        "sites": [
+          "agent-loop.ts:356"
+        ]
+      },
+      {
+        "name": "isCacheWarmingReplayable",
+        "goName": "IsCacheWarmingReplayable",
+        "kind": "func",
+        "ret": "rt.Value",
+        "sites": [
+          "cache-warmer.ts:139"
+        ]
+      },
+      {
+        "name": "isModelType",
+        "goName": "IsModelType",
+        "kind": "func",
+        "ret": "rt.Value",
+        "sites": [
+          "provider-composer.ts:256",
+          "provider-composer.ts:270",
+          "provider-composer.ts:331",
+          "provider-composer.ts:333",
+          "provider-composer.ts:339",
+          "provider-composer.ts:522",
+          "provider-composer.ts:529",
+          "provider-composer.ts:572",
+          "provider-composer.ts:575",
+          "provider-composer.ts:580",
+          "provider-composer.ts:623",
+          "provider.ts:126",
+          "provider.ts:239",
+          "remote-catalog-provider.ts:123",
+          "remote-catalog-provider.ts:216",
+          "virtual-models.ts:218"
+        ]
+      },
+      {
+        "name": "lazyStream",
+        "goName": "LazyStream",
+        "kind": "func",
+        "ret": "rt.Value",
+        "sites": [
+          "model-runtime.ts:726",
+          "model-runtime.ts:754",
+          "model-runtime.ts:776",
+          "model-runtime.ts:797",
+          "provider-composer.ts:596",
+          "virtual-models.ts:191"
+        ]
+      },
+      {
+        "name": "mergeClientIdentity",
+        "goName": "MergeClientIdentity",
+        "kind": "func",
+        "ret": "rt.Value",
+        "sites": [
+          "agent-loop.ts:415"
+        ]
+      },
+      {
+        "name": "modelsAreEqual",
+        "goName": "ModelsAreEqual",
+        "kind": "func",
+        "ret": "rt.Value",
+        "sites": [
+          "main.ts:547",
+          "model-resolver.ts:339",
+          "model-selector.ts:183",
+          "model-selector.ts:241",
+          "model-selector.ts:242",
+          "model-selector.ts:277",
+          "model-selector.ts:308",
+          "model-selector.ts:330"
+        ]
+      },
+      {
+        "name": "normalizeContext",
+        "goName": "NormalizeContext",
+        "kind": "func",
+        "ret": "rt.Value",
+        "sites": [
+          "agent-loop.ts:406",
+          "branch-summarization.ts:364",
+          "bug-report.ts:358",
+          "compaction.ts:685",
+          "model-runtime.ts:725",
+          "model-runtime.ts:750"
+        ]
+      },
+      {
+        "name": "retryAssistantCall",
+        "goName": "RetryAssistantCall",
+        "kind": "func",
+        "ret": "rt.Value",
+        "sites": [
+          "compaction.ts:639"
+        ]
+      },
+      {
+        "name": "retryDelayMs",
+        "goName": "RetryDelayMs",
+        "kind": "func",
+        "ret": "rt.Value",
+        "sites": [
+          "agent-session.ts:3950"
+        ]
+      },
+      {
+        "name": "toToolDeclaration",
+        "goName": "ToToolDeclaration",
+        "kind": "var",
+        "ret": "rt.Value",
+        "sites": [
+          "agent-loop.ts:358",
+          "agent.ts:86"
+        ]
+      },
+      {
+        "name": "uuidv7",
+        "goName": "Uuidv7",
+        "kind": "func",
+        "ret": "rt.Value",
+        "sites": [
+          "bug-report.ts:159",
+          "compaction.ts:633",
+          "session-manager.ts:265"
+        ]
+      },
+      {
+        "name": "validateToolArguments",
+        "goName": "ValidateToolArguments",
+        "kind": "func",
+        "ret": "rt.Value",
+        "sites": [
+          "agent-loop.ts:736"
+        ]
+      }
+    ]
+  },
+  {
+    "package": "@earendil-works/pi-ai/api/llama-cpp-classify.lazy",
+    "symbols": [
+      {
+        "name": "llamaCppClassifyApi",
+        "goName": "LlamaCppClassifyApi",
+        "kind": "func",
+        "ret": "rt.Value",
+        "sites": [
+          "provider.ts:171"
+        ]
+      }
+    ]
+  },
+  {
+    "package": "@earendil-works/pi-ai/api/typesafe-system-one.lazy",
+    "symbols": [
+      {
+        "name": "typesafeSystemOneApi",
+        "goName": "TypesafeSystemOneApi",
+        "kind": "func",
+        "ret": "rt.Value",
+        "sites": [
+          "provider.ts:172"
+        ]
+      }
+    ]
+  },
+  {
+    "package": "@earendil-works/pi-ai/bedrock-provider",
+    "symbols": [
+      {
+        "name": "bedrockProviderModule",
+        "goName": "BedrockProviderModule",
+        "kind": "var",
+        "ret": "rt.Value",
+        "sites": [
+          "runtime-setup.ts:11"
+        ]
+      }
+    ]
+  },
+  {
+    "package": "@earendil-works/pi-ai/bun-oauth",
+    "symbols": [
+      {
+        "name": "registerBunOAuthFlows",
+        "goName": "RegisterBunOAuthFlows",
+        "kind": "func",
+        "ret": "rt.Value",
+        "sites": [
+          "runtime-setup.ts:10"
+        ]
+      }
+    ]
+  },
+  {
+    "package": "@earendil-works/pi-ai/compat",
+    "symbols": [
+      {
+        "name": "clampThinkingLevel",
+        "goName": "ClampThinkingLevel",
+        "kind": "func",
+        "ret": "rt.Value",
+        "sites": [
+          "agent-session.ts:2858",
+          "sdk.ts:277"
+        ]
+      },
+      {
+        "name": "cleanupSessionResources",
+        "goName": "CleanupSessionResources",
+        "kind": "func",
+        "ret": "rt.Value",
+        "sites": [
+          "agent-session.ts:1501"
+        ]
+      },
+      {
+        "name": "completeSimple",
+        "goName": "CompleteSimple",
+        "kind": "func",
+        "ret": "rt.Value",
+        "sites": [
+          "compaction.ts:638"
+        ]
+      },
+      {
+        "name": "getApiProvider",
+        "goName": "GetApiProvider",
+        "kind": "func",
+        "ret": "rt.Value",
+        "sites": [
+          "provider-composer.ts:607"
+        ]
+      },
+      {
+        "name": "getSupportedThinkingLevels",
+        "goName": "GetSupportedThinkingLevels",
+        "kind": "func",
+        "ret": "rt.Value",
+        "sites": [
+          "agent-session.ts:2833"
+        ]
+      },
+      {
+        "name": "isContextOverflow",
+        "goName": "IsContextOverflow",
+        "kind": "func",
+        "ret": "rt.Value",
+        "sites": [
+          "agent-session.ts:3173",
+          "agent-session.ts:3177",
+          "agent-session.ts:3885"
+        ]
+      },
+      {
+        "name": "isRecoverableLength",
+        "goName": "IsRecoverableLength",
+        "kind": "func",
+        "ret": "rt.Value",
+        "sites": [
+          "agent-session.ts:3179"
+        ]
+      },
+      {
+        "name": "isRetryableAssistantError",
+        "goName": "IsRetryableAssistantError",
+        "kind": "func",
+        "ret": "rt.Value",
+        "sites": [
+          "agent-session.ts:3886",
+          "interactive-mode.ts:2392"
+        ]
+      },
+      {
+        "name": "modelsAreEqual",
+        "goName": "ModelsAreEqual",
+        "kind": "func",
+        "ret": "rt.Value",
+        "sites": [
+          "agent-session.ts:2644",
+          "agent-session.ts:2683",
+          "agent-session.ts:2722",
+          "agent-session.ts:2754"
+        ]
+      },
+      {
+        "name": "resetApiProviders",
+        "goName": "ResetApiProviders",
+        "kind": "func",
+        "ret": "rt.Value",
+        "sites": [
+          "agent-session.ts:3853"
+        ]
+      },
+      {
+        "name": "setBedrockProviderModule",
+        "goName": "SetBedrockProviderModule",
+        "kind": "func",
+        "ret": "rt.Value",
+        "sites": [
+          "runtime-setup.ts:11"
+        ]
+      },
+      {
+        "name": "stream",
+        "goName": "Stream",
+        "kind": "func",
+        "ret": "rt.Value",
+        "sites": [
+          "provider.ts:290"
+        ]
+      },
+      {
+        "name": "streamSimple",
+        "goName": "StreamSimple",
+        "kind": "var",
+        "ret": "rt.Value",
+        "sites": [
+          "agent-session.ts:627",
+          "provider.ts:291",
+          "sdk.ts:46"
+        ]
+      }
+    ]
+  },
+  {
+    "package": "@earendil-works/pi-ai/providers/all",
+    "symbols": [
+      {
+        "name": "builtinProviders",
+        "goName": "BuiltinProviders",
+        "kind": "func",
+        "ret": "rt.Value",
+        "sites": [
+          "model-runtime.ts:229"
+        ]
+      },
+      {
+        "name": "getBuiltinModelDataGeneratedAt",
+        "goName": "GetBuiltinModelDataGeneratedAt",
+        "kind": "func",
+        "ret": "rt.Value",
+        "sites": [
+          "model-runtime.ts:228"
+        ]
+      },
+      {
+        "name": "radiusProvider",
+        "goName": "RadiusProvider",
+        "kind": "func",
+        "ret": "rt.Value",
+        "sites": [
+          "model-runtime.ts:279"
+        ]
+      }
+    ]
+  },
+  {
+    "package": "@earendil-works/pi-ai/providers/compat-schema",
+    "symbols": [
+      {
+        "name": "ProviderCompatSchema",
+        "goName": "ProviderCompatSchema",
+        "kind": "var",
+        "ret": "rt.Value",
+        "sites": [
+          "pi-ai-schemas.ts:26"
+        ]
+      }
+    ]
+  },
+  {
+    "package": "@earendil-works/pi-ai/providers/model-schema",
+    "symbols": [
+      {
+        "name": "ModelCostSchema",
+        "goName": "ModelCostSchema",
+        "kind": "var",
+        "ret": "rt.Value",
+        "sites": [
+          "pi-ai-schemas.ts:27",
+          "pi-ai-schemas.ts:35"
+        ]
+      },
+      {
+        "name": "ModelInputLimitsSchema",
+        "goName": "ModelInputLimitsSchema",
+        "kind": "var",
+        "ret": "rt.Value",
+        "sites": [
+          "pi-ai-schemas.ts:28"
+        ]
+      },
+      {
+        "name": "ModelInputModalitySchema",
+        "goName": "ModelInputModalitySchema",
+        "kind": "var",
+        "ret": "rt.Value",
+        "sites": [
+          "pi-ai-schemas.ts:29"
+        ]
+      },
+      {
+        "name": "ModelPromptCacheSchema",
+        "goName": "ModelPromptCacheSchema",
+        "kind": "var",
+        "ret": "rt.Value",
+        "sites": [
+          "pi-ai-schemas.ts:30"
+        ]
+      },
+      {
+        "name": "ModelThinkingLevelSchema",
+        "goName": "ModelThinkingLevelSchema",
+        "kind": "var",
+        "ret": "rt.Value",
+        "sites": [
+          "pi-ai-schemas.ts:31"
+        ]
+      },
+      {
+        "name": "ThinkingLevelMapSchema",
+        "goName": "ThinkingLevelMapSchema",
+        "kind": "var",
+        "ret": "rt.Value",
+        "sites": [
+          "pi-ai-schemas.ts:32"
+        ]
+      }
+    ]
+  },
+  {
+    "package": "@earendil-works/pi-ai/providers/openrouter",
+    "symbols": [
+      {
+        "name": "personalizeOpenRouterCatalog",
+        "goName": "PersonalizeOpenRouterCatalog",
+        "kind": "var",
+        "ret": "rt.Value",
+        "sites": [
+          "model-runtime.ts:235"
+        ]
+      }
+    ]
+  },
+  {
+    "package": "@earendil-works/pi-ai/providers/radius-config",
+    "symbols": [
+      {
+        "name": "DEFAULT_RADIUS_GATEWAY",
+        "goName": "DEFAULT_RADIUS_GATEWAY",
+        "kind": "var",
+        "ret": "rt.Value",
+        "sites": [
+          "radius.ts:10",
+          "radius.ts:6",
+          "session-share.ts:133"
+        ]
+      },
+      {
+        "name": "normalizeRadiusGatewayUrl",
+        "goName": "NormalizeRadiusGatewayUrl",
+        "kind": "func",
+        "ret": "rt.Value",
+        "sites": [
+          "radius.ts:10",
+          "radius.ts:6"
+        ]
+      }
+    ]
+  },
+  {
+    "package": "@earendil-works/pi-ai/utils/model-operations",
+    "symbols": [
+      {
+        "name": "assertChatModel",
+        "goName": "AssertChatModel",
+        "kind": "func",
+        "ret": "rt.Value",
+        "sites": [
+          "model-runtime.ts:729",
+          "model-runtime.ts:779",
+          "model-runtime.ts:800",
+          "model-runtime.ts:825"
+        ]
+      },
+      {
+        "name": "assertClassifierInputSupported",
+        "goName": "AssertClassifierInputSupported",
+        "kind": "func",
+        "ret": "rt.Value",
+        "sites": [
+          "model-runtime.ts:857"
+        ]
+      },
+      {
+        "name": "assertClassifierModel",
+        "goName": "AssertClassifierModel",
+        "kind": "func",
+        "ret": "rt.Value",
+        "sites": [
+          "model-runtime.ts:856"
+        ]
+      },
+      {
+        "name": "assertImageModel",
+        "goName": "AssertImageModel",
+        "kind": "func",
+        "ret": "rt.Value",
+        "sites": [
+          "model-runtime.ts:839"
+        ]
+      },
+      {
+        "name": "classifierErrorResult",
+        "goName": "ClassifierErrorResult",
+        "kind": "func",
+        "ret": "rt.Value",
+        "sites": [
+          "model-runtime.ts:864",
+          "provider-composer.ts:689"
+        ]
+      },
+      {
+        "name": "imageErrorResult",
+        "goName": "ImageErrorResult",
+        "kind": "func",
+        "ret": "rt.Value",
+        "sites": [
+          "model-runtime.ts:846",
+          "provider-composer.ts:677"
+        ]
+      }
+    ]
+  },
+  {
+    "package": "@earendil-works/pi-ai/utils/oauth-page",
+    "symbols": [
+      {
+        "name": "oauthErrorHtml",
+        "goName": "OauthErrorHtml",
+        "kind": "func",
+        "ret": "rt.Value",
+        "sites": [
+          "oauth.ts:198"
+        ]
+      },
+      {
+        "name": "oauthSuccessHtml",
+        "goName": "OauthSuccessHtml",
+        "kind": "func",
+        "ret": "rt.Value",
+        "sites": [
+          "oauth.ts:197"
+        ]
+      }
+    ]
+  },
+  {
+    "package": "@earendil-works/pi-ai/utils/retry",
+    "symbols": [
+      {
+        "name": "DEFAULT_MAX_AGENT_RETRY_DELAY_MS",
+        "goName": "DEFAULT_MAX_AGENT_RETRY_DELAY_MS",
+        "kind": "var",
+        "ret": "rt.Value",
+        "sites": [
+          "settings-defaults.ts:22"
+        ]
+      }
+    ]
+  },
+  {
+    "package": "@earendil-works/pi-ai/utils/sse",
+    "symbols": [
+      {
+        "name": "SseDecoder",
+        "goName": "SseDecoder",
+        "kind": "class",
+        "ret": "*SseDecoder",
+        "sites": [
+          "client.ts:256"
+        ]
+      }
+    ]
+  },
+  {
+    "package": "@earendil-works/pi-codemode",
+    "goPackage": "pi-scriptgo/gen/stub",
+    "symbols": [
+      {
+        "name": "CodemodeSandbox",
+        "goName": "CodemodeSandbox",
+        "kind": "class",
+        "ret": "*CodemodeSandbox",
+        "sites": [
+          "execute.ts:618"
+        ]
+      },
+      {
+        "name": "loadQuickJSWasm",
+        "goName": "LoadQuickJSWasm",
+        "kind": "func",
+        "ret": "rt.Value",
+        "sites": [
+          "execute.ts:628"
+        ]
+      },
+      {
+        "name": "parseCodemodeSource",
+        "goName": "ParseCodemodeSource",
+        "kind": "func",
+        "ret": "rt.Value",
+        "sites": [
+          "execute.ts:535"
+        ]
+      },
+      {
+        "name": "renderToolSample",
+        "goName": "RenderToolSample",
+        "kind": "func",
+        "ret": "rt.Value",
+        "sites": [
+          "execute.ts:557"
+        ]
+      },
+      {
+        "name": "toCodemodeIdentifier",
+        "goName": "ToCodemodeIdentifier",
+        "kind": "func",
+        "ret": "rt.Value",
+        "sites": [
+          "execute.ts:693",
+          "execute.ts:695",
+          "execute.ts:709",
+          "execute.ts:740",
+          "execute.ts:757"
+        ]
+      }
+    ]
+  },
+  {
+    "package": "@earendil-works/pi-codemode/declarations",
+    "symbols": [
+      {
+        "name": "renderToolOutputType",
+        "goName": "RenderToolOutputType",
+        "kind": "func",
+        "ret": "rt.Value",
+        "sites": [
+          "tool.ts:309"
+        ]
+      },
+      {
+        "name": "renderToolSample",
+        "goName": "RenderToolSample",
+        "kind": "func",
+        "ret": "rt.Value",
+        "sites": [
+          "tool.ts:188"
+        ]
+      },
+      {
+        "name": "resolveSchemaRef",
+        "goName": "ResolveSchemaRef",
+        "kind": "func",
+        "ret": "rt.Value",
+        "sites": [
+          "tool.ts:107",
+          "tool.ts:342"
+        ]
+      },
+      {
+        "name": "toCodemodeIdentifier",
+        "goName": "ToCodemodeIdentifier",
+        "kind": "func",
+        "ret": "rt.Value",
+        "sites": [
+          "tool.ts:186",
+          "tool.ts:355"
+        ]
+      }
+    ]
+  },
+  {
+    "package": "@earendil-works/pi-codemode/source",
+    "symbols": [
+      {
+        "name": "CODEMODE_SOURCE_GRAMMAR",
+        "goName": "CODEMODE_SOURCE_GRAMMAR",
+        "kind": "var",
+        "ret": "rt.Value",
+        "sites": [
+          "tool.ts:437"
+        ]
+      }
+    ]
+  },
+  {
+    "package": "@earendil-works/pi-mcp",
+    "goPackage": "pi-scriptgo/gen/stub",
+    "symbols": [
+      {
+        "name": "JSON_RPC_ERROR_CODES",
+        "goName": "JSON_RPC_ERROR_CODES",
+        "kind": "var",
+        "ret": "rt.Value",
+        "sites": [
+          "runtime.ts:131"
+        ]
+      },
+      {
+        "name": "McpAuthRequiredError",
+        "goName": "McpAuthRequiredError",
+        "kind": "var",
+        "ret": "rt.Value",
+        "sites": [
+          "runtime.ts:323"
+        ]
+      },
+      {
+        "name": "McpClient",
+        "goName": "McpClient",
+        "kind": "class",
+        "ret": "*McpClient",
+        "sites": [
+          "runtime.ts:362"
+        ]
+      },
+      {
+        "name": "McpError",
+        "goName": "McpError",
+        "kind": "var",
+        "ret": "rt.Value",
+        "sites": [
+          "runtime.ts:131"
+        ]
+      },
+      {
+        "name": "McpHttpError",
+        "goName": "McpHttpError",
+        "kind": "var",
+        "ret": "rt.Value",
+        "sites": [
+          "runtime.ts:286",
+          "runtime.ts:73"
+        ]
+      },
+      {
+        "name": "McpSessionExpiredError",
+        "goName": "McpSessionExpiredError",
+        "kind": "var",
+        "ret": "rt.Value",
+        "sites": [
+          "runtime.ts:290"
+        ]
+      },
+      {
+        "name": "StdioTransport",
+        "goName": "StdioTransport",
+        "kind": "class",
+        "ret": "*StdioTransport",
+        "sites": [
+          "runtime.ts:117",
+          "runtime.ts:385",
+          "runtime.ts:402"
+        ]
+      },
+      {
+        "name": "StreamableHttpTransport",
+        "goName": "StreamableHttpTransport",
+        "kind": "class",
+        "ret": "*StreamableHttpTransport",
+        "sites": [
+          "runtime.ts:107"
+        ]
+      },
+      {
+        "name": "createMcpResultSchema",
+        "goName": "CreateMcpResultSchema",
+        "kind": "func",
+        "ret": "rt.Value",
+        "sites": [
+          "tools.ts:143"
+        ]
+      },
+      {
+        "name": "createMcpToolName",
+        "goName": "CreateMcpToolName",
+        "kind": "func",
+        "ret": "rt.Value",
+        "sites": [
+          "index.ts:401",
+          "index.ts:404"
+        ]
+      },
+      {
+        "name": "isMcpServerOverride",
+        "goName": "IsMcpServerOverride",
+        "kind": "func",
+        "ret": "rt.Value",
+        "sites": [
+          "config.ts:100",
+          "config.ts:174"
+        ]
+      },
+      {
+        "name": "limitMcpContent",
+        "goName": "LimitMcpContent",
+        "kind": "func",
+        "ret": "rt.Value",
+        "sites": [
+          "resources.ts:185",
+          "resources.ts:327",
+          "tools.ts:99"
+        ]
+      },
+      {
+        "name": "mcpNamespace",
+        "goName": "McpNamespace",
+        "kind": "func",
+        "ret": "rt.Value",
+        "sites": [
+          "config.ts:120",
+          "index.ts:199",
+          "index.ts:227",
+          "index.ts:347",
+          "index.ts:390",
+          "loader.ts:498",
+          "oauth.ts:62",
+          "radius-mcp.ts:32",
+          "radius-mcp.ts:33"
+        ]
+      },
+      {
+        "name": "mcpServerSummary",
+        "goName": "McpServerSummary",
+        "kind": "func",
+        "ret": "rt.Value",
+        "sites": [
+          "index.ts:214"
+        ]
+      },
+      {
+        "name": "normalizeMcpInputSchema",
+        "goName": "NormalizeMcpInputSchema",
+        "kind": "func",
+        "ret": "rt.Value",
+        "sites": [
+          "tools.ts:141"
+        ]
+      },
+      {
+        "name": "toMcpModelContent",
+        "goName": "ToMcpModelContent",
+        "kind": "func",
+        "ret": "rt.Value",
+        "sites": [
+          "resources.ts:326",
+          "tools.ts:92"
+        ]
+      },
+      {
+        "name": "validateMcpServerConfig",
+        "goName": "ValidateMcpServerConfig",
+        "kind": "func",
+        "ret": "rt.Value",
+        "sites": [
+          "mcp-servers.ts:214"
+        ]
+      }
+    ]
+  },
+  {
+    "package": "@earendil-works/pi-mcp/oauth",
+    "symbols": [
+      {
+        "name": "McpOAuthAuthorizationRequiredError",
+        "goName": "McpOAuthAuthorizationRequiredError",
+        "kind": "var",
+        "ret": "rt.Value",
+        "sites": [
+          "runtime.ts:322"
+        ]
+      },
+      {
+        "name": "McpRefreshLockBusyError",
+        "goName": "McpRefreshLockBusyError",
+        "kind": "class",
+        "ret": "*McpRefreshLockBusyError",
+        "sites": [
+          "oauth.ts:121"
+        ]
+      },
+      {
+        "name": "completeMcpSignIn",
+        "goName": "CompleteMcpSignIn",
+        "kind": "func",
+        "ret": "rt.Value",
+        "sites": [
+          "oauth.ts:235"
+        ]
+      },
+      {
+        "name": "createMcpAuthProvider",
+        "goName": "CreateMcpAuthProvider",
+        "kind": "func",
+        "ret": "rt.Value",
+        "sites": [
+          "oauth.ts:181"
+        ]
+      },
+      {
+        "name": "listenForLoopbackSignIn",
+        "goName": "ListenForLoopbackSignIn",
+        "kind": "func",
+        "ret": "rt.Value",
+        "sites": [
+          "oauth.ts:217"
+        ]
+      },
+      {
+        "name": "startMcpSignIn",
+        "goName": "StartMcpSignIn",
+        "kind": "func",
+        "ret": "rt.Value",
+        "sites": [
+          "oauth.ts:226"
+        ]
+      },
+      {
+        "name": "waitForLoopbackSignIn",
+        "goName": "WaitForLoopbackSignIn",
+        "kind": "func",
+        "ret": "rt.Value",
+        "sites": [
+          "oauth.ts:229"
+        ]
+      }
+    ]
+  },
+  {
+    "package": "@earendil-works/pi-schema",
+    "goPackage": "pi-scriptgo/gen/stub",
+    "symbols": [
+      {
+        "name": "arr",
+        "goName": "Arr",
+        "kind": "func",
+        "ret": "rt.Value",
+        "sites": [
+          "compat-schema.ts:101",
+          "compat-schema.ts:158",
+          "compat-schema.ts:164",
+          "compat-schema.ts:525",
+          "compat-schema.ts:89",
+          "compat-schema.ts:95",
+          "compat-schema.ts:99",
+          "model-schema.ts:76"
+        ]
+      },
+      {
+        "name": "bool",
+        "goName": "Bool",
+        "kind": "func",
+        "ret": "rt.Value",
+        "sites": [
+          "compat-schema.ts:185",
+          "compat-schema.ts:198",
+          "compat-schema.ts:207",
+          "compat-schema.ts:212",
+          "compat-schema.ts:219",
+          "compat-schema.ts:231",
+          "compat-schema.ts:234",
+          "compat-schema.ts:240",
+          "compat-schema.ts:246",
+          "compat-schema.ts:252",
+          "compat-schema.ts:258",
+          "compat-schema.ts:300",
+          "compat-schema.ts:312",
+          "compat-schema.ts:329",
+          "compat-schema.ts:409",
+          "compat-schema.ts:415",
+          "compat-schema.ts:421",
+          "compat-schema.ts:427",
+          "compat-schema.ts:434",
+          "compat-schema.ts:448",
+          "compat-schema.ts:45",
+          "compat-schema.ts:468",
+          "compat-schema.ts:475",
+          "compat-schema.ts:482",
+          "compat-schema.ts:489",
+          "compat-schema.ts:495",
+          "compat-schema.ts:502",
+          "compat-schema.ts:514",
+          "compat-schema.ts:53",
+          "compat-schema.ts:69",
+          "compat-schema.ts:72",
+          "compat-schema.ts:84",
+          "compat-schema.ts:86"
+        ]
+      },
+      {
+        "name": "compile",
+        "goName": "Compile",
+        "kind": "func",
+        "ret": "rt.Value",
+        "sites": [
+          "validation.ts:15"
+        ]
+      },
+      {
+        "name": "int",
+        "goName": "Int",
+        "kind": "func",
+        "ret": "rt.Value",
+        "sites": [
+          "model-schema.ts:101",
+          "model-schema.ts:102",
+          "model-schema.ts:106",
+          "model-schema.ts:83",
+          "model-schema.ts:84",
+          "model-schema.ts:85",
+          "model-schema.ts:86"
+        ]
+      },
+      {
+        "name": "nul",
+        "goName": "Nul",
+        "kind": "func",
+        "ret": "rt.Value",
+        "sites": [
+          "compat-schema.ts:113",
+          "compat-schema.ts:46",
+          "model-schema.ts:27"
+        ]
+      },
+      {
+        "name": "num",
+        "goName": "Num",
+        "kind": "func",
+        "ret": "rt.Value",
+        "sites": [
+          "compat-schema.ts:129",
+          "compat-schema.ts:130",
+          "compat-schema.ts:131",
+          "compat-schema.ts:132",
+          "compat-schema.ts:133",
+          "compat-schema.ts:139",
+          "compat-schema.ts:144",
+          "compat-schema.ts:363",
+          "compat-schema.ts:44",
+          "compat-schema.ts:59",
+          "compat-schema.ts:60",
+          "compat-schema.ts:61",
+          "compat-schema.ts:62",
+          "model-schema.ts:44",
+          "model-schema.ts:54",
+          "model-schema.ts:55",
+          "model-schema.ts:56",
+          "model-schema.ts:57",
+          "model-schema.ts:62",
+          "model-schema.ts:70"
+        ]
+      },
+      {
+        "name": "obj",
+        "goName": "Obj",
+        "kind": "func",
+        "ret": "rt.Value",
+        "sites": [
+          "schema-builders.ts:19"
+        ]
+      },
+      {
+        "name": "oneOf",
+        "goName": "OneOf",
+        "kind": "func",
+        "ret": "rt.Value",
+        "sites": [
+          "model-schema.ts:22",
+          "model-schema.ts:23",
+          "model-schema.ts:24",
+          "model-schema.ts:25"
+        ]
+      },
+      {
+        "name": "opt",
+        "goName": "Opt",
+        "kind": "func",
+        "ret": "rt.Value",
+        "sites": [
+          "compat-schema.ts:100",
+          "compat-schema.ts:106",
+          "compat-schema.ts:111",
+          "compat-schema.ts:112",
+          "compat-schema.ts:126",
+          "compat-schema.ts:129",
+          "compat-schema.ts:130",
+          "compat-schema.ts:131",
+          "compat-schema.ts:132",
+          "compat-schema.ts:133",
+          "compat-schema.ts:138",
+          "compat-schema.ts:143",
+          "compat-schema.ts:157",
+          "compat-schema.ts:163",
+          "compat-schema.ts:185",
+          "compat-schema.ts:189",
+          "compat-schema.ts:193",
+          "compat-schema.ts:197",
+          "compat-schema.ts:206",
+          "compat-schema.ts:211",
+          "compat-schema.ts:218",
+          "compat-schema.ts:225",
+          "compat-schema.ts:230",
+          "compat-schema.ts:233",
+          "compat-schema.ts:239",
+          "compat-schema.ts:245",
+          "compat-schema.ts:251",
+          "compat-schema.ts:257",
+          "compat-schema.ts:263",
+          "compat-schema.ts:285",
+          "compat-schema.ts:291",
+          "compat-schema.ts:297",
+          "compat-schema.ts:298",
+          "compat-schema.ts:299",
+          "compat-schema.ts:305",
+          "compat-schema.ts:311",
+          "compat-schema.ts:328",
+          "compat-schema.ts:340",
+          "compat-schema.ts:362",
+          "compat-schema.ts:408",
+          "compat-schema.ts:414",
+          "compat-schema.ts:420",
+          "compat-schema.ts:426",
+          "compat-schema.ts:433",
+          "compat-schema.ts:447",
+          "compat-schema.ts:462",
+          "compat-schema.ts:467",
+          "compat-schema.ts:474",
+          "compat-schema.ts:481",
+          "compat-schema.ts:488",
+          "compat-schema.ts:494",
+          "compat-schema.ts:501",
+          "compat-schema.ts:513",
+          "compat-schema.ts:524",
+          "compat-schema.ts:53",
+          "compat-schema.ts:585",
+          "compat-schema.ts:59",
+          "compat-schema.ts:60",
+          "compat-schema.ts:61",
+          "compat-schema.ts:62",
+          "compat-schema.ts:68",
+          "compat-schema.ts:71",
+          "compat-schema.ts:77",
+          "compat-schema.ts:84",
+          "compat-schema.ts:85",
+          "compat-schema.ts:88",
+          "compat-schema.ts:94",
+          "compat-schema.ts:99",
+          "model-schema.ts:101",
+          "model-schema.ts:102",
+          "model-schema.ts:106",
+          "model-schema.ts:107",
+          "model-schema.ts:30",
+          "model-schema.ts:31",
+          "model-schema.ts:32",
+          "model-schema.ts:33",
+          "model-schema.ts:34",
+          "model-schema.ts:35",
+          "model-schema.ts:36",
+          "model-schema.ts:46",
+          "model-schema.ts:69",
+          "model-schema.ts:75",
+          "model-schema.ts:83",
+          "model-schema.ts:84",
+          "model-schema.ts:85",
+          "model-schema.ts:86",
+          "model-schema.ts:96"
+        ]
+      },
+      {
+        "name": "str",
+        "goName": "Str",
+        "kind": "func",
+        "ret": "rt.Value",
+        "sites": [
+          "compat-schema.ts:101",
+          "compat-schema.ts:109",
+          "compat-schema.ts:111",
+          "compat-schema.ts:113",
+          "compat-schema.ts:129",
+          "compat-schema.ts:130",
+          "compat-schema.ts:131",
+          "compat-schema.ts:132",
+          "compat-schema.ts:133",
+          "compat-schema.ts:158",
+          "compat-schema.ts:164",
+          "compat-schema.ts:177",
+          "compat-schema.ts:178",
+          "compat-schema.ts:43",
+          "compat-schema.ts:89",
+          "compat-schema.ts:95",
+          "compat-schema.ts:99",
+          "model-schema.ts:27"
+        ]
+      },
+      {
+        "name": "union",
+        "goName": "Union",
+        "kind": "func",
+        "ret": "rt.Value",
+        "sites": [
+          "compat-schema.ts:107",
+          "compat-schema.ts:113",
+          "compat-schema.ts:129",
+          "compat-schema.ts:130",
+          "compat-schema.ts:131",
+          "compat-schema.ts:132",
+          "compat-schema.ts:133",
+          "compat-schema.ts:139",
+          "compat-schema.ts:144",
+          "compat-schema.ts:17",
+          "compat-schema.ts:193",
+          "compat-schema.ts:226",
+          "compat-schema.ts:264",
+          "compat-schema.ts:27",
+          "compat-schema.ts:42",
+          "compat-schema.ts:48",
+          "compat-schema.ts:586",
+          "compat-schema.ts:78",
+          "model-schema.ts:27"
+        ]
+      }
+    ]
+  },
+  {
+    "package": "@earendil-works/pi-telemetry",
+    "goPackage": "pi-scriptgo/gen/stub",
+    "symbols": [
+      {
+        "name": "NOOP_TELEMETRY_CONTEXT",
+        "goName": "NOOP_TELEMETRY_CONTEXT",
+        "kind": "var",
+        "ret": "rt.Value",
+        "sites": [
+          "telemetry.ts:151"
+        ]
+      },
+      {
+        "name": "NOOP_TELEMETRY_METRICS",
+        "goName": "NOOP_TELEMETRY_METRICS",
+        "kind": "var",
+        "ret": "rt.Value",
+        "sites": [
+          "telemetry.ts:128"
+        ]
+      },
+      {
+        "name": "createTypedMetrics",
+        "goName": "CreateTypedMetrics",
+        "kind": "func",
+        "ret": "rt.Value",
+        "sites": [
+          "telemetry.ts:110"
+        ]
+      },
+      {
+        "name": "createTypedSpanStarter",
+        "goName": "CreateTypedSpanStarter",
+        "kind": "func",
+        "ret": "rt.Value",
+        "sites": [
+          "telemetry.ts:151"
+        ]
+      },
+      {
+        "name": "defineTelemetrySchema",
+        "goName": "DefineTelemetrySchema",
+        "kind": "func",
+        "ret": "rt.Value",
+        "sites": [
+          "telemetry.ts:64"
+        ]
+      }
+    ]
+  },
+  {
+    "package": "@earendil-works/pi-tui",
+    "goPackage": "pi-scriptgo/gen/stub",
+    "symbols": [
+      {
+        "name": "Box",
+        "goName": "Box",
+        "kind": "class",
+        "ret": "*Box",
+        "sites": [
+          "custom-entry.ts:57",
+          "custom-message.ts:47",
+          "edit.ts:39",
+          "edit.ts:47",
+          "tool-execution.ts:293",
+          "tool-execution.ts:92"
+        ]
+      },
+      {
+        "name": "CURSOR_MARKER",
+        "goName": "CURSOR_MARKER",
+        "kind": "var",
+        "ret": "rt.Value",
+        "sites": [
+          "tree-selector.ts:1176"
+        ]
+      },
+      {
+        "name": "CancellableLoader",
+        "goName": "CancellableLoader",
+        "kind": "class",
+        "ret": "*CancellableLoader",
+        "sites": [
+          "bordered-loader.ts:18"
+        ]
+      },
+      {
+        "name": "CombinedAutocompleteProvider",
+        "goName": "CombinedAutocompleteProvider",
+        "kind": "class",
+        "ret": "*CombinedAutocompleteProvider",
+        "sites": [
+          "interactive-mode.ts:944"
+        ]
+      },
+      {
+        "name": "Container",
+        "goName": "Container",
+        "kind": "class",
+        "ret": "*Container",
+        "sites": [
+          "assistant-message.ts:68",
+          "bash-execution.ts:51",
+          "bash.ts:108",
+          "branch-summary-message.ts:53",
+          "compaction-summary-message.ts:53",
+          "edit.ts:243",
+          "extension-selector.ts:65",
+          "interactive-mode.ts:2645",
+          "interactive-mode.ts:6721",
+          "interactive-mode.ts:759",
+          "interactive-mode.ts:760",
+          "interactive-mode.ts:761",
+          "interactive-mode.ts:762",
+          "interactive-mode.ts:766",
+          "interactive-mode.ts:767",
+          "interactive-mode.ts:768",
+          "interactive-mode.ts:769",
+          "interactive-mode.ts:780",
+          "interactive-mode.ts:785",
+          "login-dialog.ts:174",
+          "login-dialog.ts:75",
+          "model-selector.ts:135",
+          "oauth-selector.ts:137",
+          "renderer.ts:108",
+          "renderer.ts:80",
+          "scoped-models-selector.ts:151",
+          "session-selector.ts:915",
+          "settings-selector.ts:369",
+          "skill-invocation-message.ts:54",
+          "tool-execution.ts:95",
+          "tools.ts:173",
+          "tree-selector.ts:1377",
+          "tree-selector.ts:1380",
+          "trust-selector.ts:72",
+          "ui.ts:109",
+          "ui.ts:59",
+          "ui.ts:69",
+          "write.ts:184"
+        ]
+      },
+      {
+        "name": "Editor",
+        "goName": "Editor",
+        "kind": "class",
+        "ret": "*Editor",
+        "sites": [
+          "extension-editor.ts:81"
+        ]
+      },
+      {
+        "name": "Image",
+        "goName": "Image",
+        "kind": "class",
+        "ret": "*Image",
+        "sites": [
+          "earendil-announcement.ts:41",
+          "tool-execution.ts:380"
+        ]
+      },
+      {
+        "name": "Input",
+        "goName": "Input",
+        "kind": "class",
+        "ret": "*Input",
+        "sites": [
+          "config-selector.ts:256",
+          "extension-input.ts:69",
+          "login-dialog.ts:79",
+          "model-selector.ts:120",
+          "oauth-selector.ts:123",
+          "scoped-models-selector.ts:146",
+          "session-selector.ts:325",
+          "session-selector.ts:750",
+          "settings-submenu.ts:72",
+          "thinking-selector.ts:83",
+          "tree-selector.ts:1294",
+          "ui.ts:108",
+          "ui.ts:192"
+        ]
+      },
+      {
+        "name": "Key",
+        "goName": "Key",
+        "kind": "var",
+        "ret": "rt.Value",
+        "sites": [
+          "key-id-schema.ts:5",
+          "scoped-models-selector.ts:388",
+          "scoped-models-selector.ts:399"
+        ]
+      },
+      {
+        "name": "Loader",
+        "goName": "Loader",
+        "kind": "class",
+        "ret": "*Loader",
+        "sites": [
+          "bash-execution.ts:54",
+          "bordered-loader.ts:26"
+        ]
+      },
+      {
+        "name": "Markdown",
+        "goName": "Markdown",
+        "kind": "class",
+        "ret": "*Markdown",
+        "sites": [
+          "assistant-message.ts:164",
+          "assistant-message.ts:206",
+          "branch-summary-message.ts:69",
+          "compaction-summary-message.ts:70",
+          "custom-message.ts:120",
+          "interactive-mode.ts:2456",
+          "interactive-mode.ts:7205",
+          "package-manager-cli.ts:711",
+          "skill-invocation-message.ts:69",
+          "user-message.ts:50"
+        ]
+      },
+      {
+        "name": "Marked",
+        "goName": "Marked",
+        "kind": "class",
+        "ret": "*Marked",
+        "sites": [
+          "mermaid.ts:7"
+        ]
+      },
+      {
+        "name": "MouseRegion",
+        "goName": "MouseRegion",
+        "kind": "class",
+        "ret": "*MouseRegion",
+        "sites": [
+          "assistant-message.ts:227",
+          "branch-summary-message.ts:92",
+          "compaction-summary-message.ts:93",
+          "skill-invocation-message.ts:89",
+          "tool-execution.ts:167"
+        ]
+      },
+      {
+        "name": "ProcessTerminal",
+        "goName": "ProcessTerminal",
+        "kind": "class",
+        "ret": "*ProcessTerminal",
+        "sites": [
+          "config-selector.ts:29",
+          "startup-ui.ts:96",
+          "tui-renderer.ts:23"
+        ]
+      },
+      {
+        "name": "ScrollView",
+        "goName": "ScrollView",
+        "kind": "class",
+        "ret": "*ScrollView",
+        "sites": [
+          "chat-viewport.ts:23"
+        ]
+      },
+      {
+        "name": "SelectList",
+        "goName": "SelectList",
+        "kind": "class",
+        "ret": "*SelectList",
+        "sites": [
+          "settings-submenu.ts:95",
+          "show-images-selector.ts:28",
+          "theme-selector.ts:38",
+          "thinking-selector.ts:109",
+          "ui.ts:141",
+          "ui.ts:369",
+          "ui.ts:395"
+        ]
+      },
+      {
+        "name": "SettingsList",
+        "goName": "SettingsList",
+        "kind": "class",
+        "ret": "*SettingsList",
+        "sites": [
+          "settings-selector.ts:206",
+          "settings-selector.ts:429",
+          "settings-selector.ts:917"
+        ]
+      },
+      {
+        "name": "Spacer",
+        "goName": "Spacer",
+        "kind": "class",
+        "ret": "*Spacer",
+        "sites": [
+          "assistant-message.ts:145",
+          "assistant-message.ts:246",
+          "assistant-message.ts:256",
+          "assistant-message.ts:260",
+          "bash-execution.ts:45",
+          "bash.ts:61",
+          "bordered-loader.ts:35",
+          "bordered-loader.ts:38",
+          "branch-summary-message.ts:57",
+          "compaction-summary-message.ts:58",
+          "config-selector.ts:899",
+          "config-selector.ts:901",
+          "config-selector.ts:904",
+          "config-selector.ts:927",
+          "custom-entry.ts:67",
+          "custom-message.ts:106",
+          "custom-message.ts:44",
+          "earendil-announcement.ts:33",
+          "earendil-announcement.ts:36",
+          "earendil-announcement.ts:48",
+          "edit.ts:149",
+          "edit.ts:248",
+          "extension-editor.ts:104",
+          "extension-editor.ts:70",
+          "extension-editor.ts:75",
+          "extension-editor.ts:78",
+          "extension-editor.ts:92",
+          "extension-input.ts:50",
+          "extension-input.ts:55",
+          "extension-input.ts:58",
+          "extension-input.ts:72",
+          "extension-input.ts:76",
+          "extension-selector.ts:46",
+          "extension-selector.ts:51",
+          "extension-selector.ts:54",
+          "extension-selector.ts:67",
+          "extension-selector.ts:79",
+          "first-time-setup.ts:45",
+          "first-time-setup.ts:48",
+          "first-time-setup.ts:52",
+          "first-time-setup.ts:65",
+          "first-time-setup.ts:71",
+          "first-time-setup.ts:83",
+          "interactive-mode.ts:1009",
+          "interactive-mode.ts:1012",
+          "interactive-mode.ts:1217",
+          "interactive-mode.ts:1219",
+          "interactive-mode.ts:1620",
+          "interactive-mode.ts:2004",
+          "interactive-mode.ts:2049",
+          "interactive-mode.ts:2116",
+          "interactive-mode.ts:2125",
+          "interactive-mode.ts:2149",
+          "interactive-mode.ts:2158",
+          "interactive-mode.ts:2731",
+          "interactive-mode.ts:2737",
+          "interactive-mode.ts:3955",
+          "interactive-mode.ts:4040",
+          "interactive-mode.ts:4069",
+          "interactive-mode.ts:4145",
+          "interactive-mode.ts:4159",
+          "interactive-mode.ts:4178",
+          "interactive-mode.ts:4195",
+          "interactive-mode.ts:4392",
+          "interactive-mode.ts:4407",
+          "interactive-mode.ts:4435",
+          "interactive-mode.ts:4469",
+          "interactive-mode.ts:4496",
+          "interactive-mode.ts:4903",
+          "interactive-mode.ts:4909",
+          "interactive-mode.ts:4927",
+          "interactive-mode.ts:4933",
+          "interactive-mode.ts:4937",
+          "interactive-mode.ts:4950",
+          "interactive-mode.ts:5008",
+          "interactive-mode.ts:5923",
+          "interactive-mode.ts:6724",
+          "interactive-mode.ts:6732",
+          "interactive-mode.ts:6955",
+          "interactive-mode.ts:6969",
+          "interactive-mode.ts:7051",
+          "interactive-mode.ts:7068",
+          "interactive-mode.ts:7071",
+          "interactive-mode.ts:7201",
+          "interactive-mode.ts:7204",
+          "interactive-mode.ts:7217",
+          "interactive-mode.ts:7251",
+          "interactive-mode.ts:7260",
+          "interactive-mode.ts:7266",
+          "interactive-mode.ts:980",
+          "interactive-mode.ts:991",
+          "interactive-mode.ts:993",
+          "interactive-mode.ts:998",
+          "login-dialog.ts:132",
+          "login-dialog.ts:138",
+          "login-dialog.ts:158",
+          "login-dialog.ts:164",
+          "login-dialog.ts:213",
+          "login-dialog.ts:231",
+          "login-dialog.ts:259",
+          "login-dialog.ts:268",
+          "login-dialog.ts:276",
+          "login-dialog.ts:286",
+          "model-selector.ts:105",
+          "model-selector.ts:117",
+          "model-selector.ts:132",
+          "model-selector.ts:138",
+          "model-selector.ts:362",
+          "model-selector.ts:366",
+          "oauth-selector.ts:116",
+          "oauth-selector.ts:121",
+          "oauth-selector.ts:134",
+          "oauth-selector.ts:140",
+          "renderer.ts:125",
+          "renderer.ts:142",
+          "renderer.ts:161",
+          "scoped-models-selector.ts:138",
+          "scoped-models-selector.ts:143",
+          "scoped-models-selector.ts:148",
+          "scoped-models-selector.ts:155",
+          "scoped-models-selector.ts:273",
+          "session-selector.ts:769",
+          "session-selector.ts:771",
+          "session-selector.ts:774",
+          "session-selector.ts:777",
+          "session-selector.ts:917",
+          "session-selector.ts:919",
+          "settings-selector.ts:371",
+          "settings-selector.ts:374",
+          "settings-submenu.ts:65",
+          "settings-submenu.ts:71",
+          "settings-submenu.ts:80",
+          "settings-submenu.ts:88",
+          "thinking-selector.ts:77",
+          "thinking-selector.ts:79",
+          "thinking-selector.ts:81",
+          "thinking-selector.ts:86",
+          "thinking-selector.ts:92",
+          "tool-execution.ts:369",
+          "tool-execution.ts:87",
+          "tools.ts:182",
+          "tree-selector.ts:1382",
+          "tree-selector.ts:1388",
+          "tree-selector.ts:1391",
+          "trust-selector.ts:53",
+          "trust-selector.ts:56",
+          "trust-selector.ts:70",
+          "trust-selector.ts:74",
+          "trust-selector.ts:86",
+          "ui.ts:130",
+          "ui.ts:139",
+          "ui.ts:165",
+          "ui.ts:195",
+          "ui.ts:198",
+          "ui.ts:385",
+          "ui.ts:406",
+          "ui.ts:439",
+          "ui.ts:449",
+          "ui.ts:467",
+          "ui.ts:64",
+          "ui.ts:74",
+          "user-message-selector.ts:137",
+          "user-message-selector.ts:146",
+          "user-message-selector.ts:148",
+          "user-message-selector.ts:158"
+        ]
+      },
+      {
+        "name": "TUI_KEYBINDINGS",
+        "goName": "TUI_KEYBINDINGS",
+        "kind": "var",
+        "ret": "rt.Value",
+        "sites": [
+          "keybindings.ts:181",
+          "keybindings.ts:183",
+          "keybindings.ts:187",
+          "keybindings.ts:191",
+          "keybindings.ts:195"
+        ]
+      },
+      {
+        "name": "Text",
+        "goName": "Text",
+        "kind": "class",
+        "ret": "*Text",
+        "sites": [
+          "assistant-message.ts:201",
+          "assistant-message.ts:248",
+          "assistant-message.ts:257",
+          "assistant-message.ts:261",
+          "auth-url.ts:19",
+          "auth-url.ts:20",
+          "bash-execution.ts:145",
+          "bash-execution.ts:153",
+          "bash-execution.ts:214",
+          "bash.ts:102",
+          "bash.ts:59",
+          "bash.ts:91",
+          "bash.ts:94",
+          "bordered-loader.ts:36",
+          "branch-summary-message.ts:56",
+          "branch-summary-message.ts:81",
+          "compaction-summary-message.ts:57",
+          "compaction-summary-message.ts:82",
+          "custom-entry.ts:58",
+          "custom-message.ts:105",
+          "earendil-announcement.ts:32",
+          "earendil-announcement.ts:34",
+          "earendil-announcement.ts:35",
+          "edit.ts:141",
+          "edit.ts:150",
+          "edit.ts:249",
+          "extension-editor.ts:102",
+          "extension-editor.ts:34",
+          "extension-editor.ts:73",
+          "extension-editor.ts:76",
+          "extension-input.ts:52",
+          "extension-input.ts:56",
+          "extension-input.ts:74",
+          "extension-selector.ts:101",
+          "extension-selector.ts:106",
+          "extension-selector.ts:48",
+          "extension-selector.ts:52",
+          "extension-selector.ts:69",
+          "find.ts:68",
+          "find.ts:73",
+          "first-time-setup.ts:47",
+          "first-time-setup.ts:50",
+          "first-time-setup.ts:54",
+          "first-time-setup.ts:56",
+          "first-time-setup.ts:73",
+          "first-time-setup.ts:92",
+          "grep.ts:73",
+          "grep.ts:78",
+          "interactive-mode.ts:1004",
+          "interactive-mode.ts:1222",
+          "interactive-mode.ts:2647",
+          "interactive-mode.ts:988",
+          "login-dialog.ts:103",
+          "login-dialog.ts:139",
+          "login-dialog.ts:160",
+          "login-dialog.ts:163",
+          "login-dialog.ts:165",
+          "login-dialog.ts:214",
+          "login-dialog.ts:216",
+          "login-dialog.ts:232",
+          "login-dialog.ts:234",
+          "login-dialog.ts:238",
+          "login-dialog.ts:261",
+          "login-dialog.ts:269",
+          "login-dialog.ts:273",
+          "login-dialog.ts:277",
+          "login-dialog.ts:287",
+          "login-dialog.ts:288",
+          "login-dialog.ts:296",
+          "login-dialog.ts:72",
+          "ls.ts:61",
+          "ls.ts:66",
+          "model-selector.ts:109",
+          "model-selector.ts:111",
+          "model-selector.ts:115",
+          "model-selector.ts:143",
+          "model-selector.ts:342",
+          "model-selector.ts:348",
+          "model-selector.ts:356",
+          "model-selector.ts:359",
+          "model-selector.ts:363",
+          "model-selector.ts:368",
+          "radius-login-selector.ts:51",
+          "radius-login-selector.ts:57",
+          "read.ts:155",
+          "read.ts:163",
+          "renderer.ts:126",
+          "renderer.ts:144",
+          "renderer.ts:157",
+          "renderer.ts:162",
+          "renderer.ts:83",
+          "renderer.ts:86",
+          "renderer.ts:95",
+          "scoped-models-selector.ts:139",
+          "scoped-models-selector.ts:141",
+          "scoped-models-selector.ts:157",
+          "scoped-models-selector.ts:160",
+          "scoped-models-selector.ts:241",
+          "scoped-models-selector.ts:261",
+          "scoped-models-selector.ts:267",
+          "scoped-models-selector.ts:275",
+          "session-selector.ts:916",
+          "session-selector.ts:921",
+          "settings-selector.ts:370",
+          "settings-selector.ts:372",
+          "settings-selector.ts:373",
+          "settings-submenu.ts:61",
+          "settings-submenu.ts:66",
+          "settings-submenu.ts:91",
+          "skill-invocation-message.ts:59",
+          "skill-invocation-message.ts:85",
+          "thinking-selector.ts:78",
+          "thinking-selector.ts:80",
+          "thinking-selector.ts:94",
+          "tool-execution.ts:147",
+          "tool-execution.ts:163",
+          "tool-execution.ts:93",
+          "tools.ts:168",
+          "tools.ts:184",
+          "tools.ts:197",
+          "tree-selector.ts:1384",
+          "trust-selector.ts:113",
+          "trust-selector.ts:54",
+          "trust-selector.ts:55",
+          "trust-selector.ts:58",
+          "trust-selector.ts:68",
+          "trust-selector.ts:76",
+          "ui.ts:128",
+          "ui.ts:129",
+          "ui.ts:133",
+          "ui.ts:137",
+          "ui.ts:165",
+          "ui.ts:169",
+          "ui.ts:180",
+          "ui.ts:184",
+          "ui.ts:186",
+          "ui.ts:196",
+          "ui.ts:199",
+          "ui.ts:326",
+          "ui.ts:385",
+          "ui.ts:449",
+          "ui.ts:466",
+          "ui.ts:468",
+          "ui.ts:474",
+          "ui.ts:484",
+          "ui.ts:61",
+          "ui.ts:65",
+          "ui.ts:71",
+          "ui.ts:75",
+          "ui.ts:88",
+          "user-message-selector.ts:138",
+          "user-message-selector.ts:140",
+          "visual-truncate.ts:40",
+          "write.ts:188"
+        ]
+      },
+      {
+        "name": "TruncatedText",
+        "goName": "TruncatedText",
+        "kind": "class",
+        "ret": "*TruncatedText",
+        "sites": [
+          "interactive-mode.ts:5011",
+          "interactive-mode.ts:5015",
+          "interactive-mode.ts:5019",
+          "login-dialog.ts:175",
+          "login-dialog.ts:185",
+          "oauth-selector.ts:120",
+          "oauth-selector.ts:215",
+          "oauth-selector.ts:220",
+          "oauth-selector.ts:231"
+        ]
+      },
+      {
+        "name": "TuiAltScreen",
+        "goName": "TuiAltScreen",
+        "kind": "var",
+        "ret": "*TuiAltScreen",
+        "sites": [
+          "easter-egg-3d.lazy.ts:9",
+          "interactive-mode.ts:2260",
+          "interactive-mode.ts:4362",
+          "interactive-mode.ts:5403",
+          "interactive-mode.ts:5407",
+          "interactive-mode.ts:6924",
+          "interactive-mode.ts:6940",
+          "tui-renderer.ts:26"
+        ]
+      },
+      {
+        "name": "TuiMainScreen",
+        "goName": "TuiMainScreen",
+        "kind": "class",
+        "ret": "*TuiMainScreen",
+        "sites": [
+          "config-selector.ts:28",
+          "interactive-mode.ts:1046",
+          "interactive-mode.ts:1067",
+          "startup-ui.ts:96",
+          "tui-renderer.ts:49"
+        ]
+      },
+      {
+        "name": "VStack",
+        "goName": "VStack",
+        "kind": "class",
+        "ret": "*VStack",
+        "sites": [
+          "chat-viewport.ts:31",
+          "chat-viewport.ts:41"
+        ]
+      },
+      {
+        "name": "backgroundAnsi",
+        "goName": "BackgroundAnsi",
+        "kind": "func",
+        "ret": "rt.Value",
+        "sites": [
+          "easter-egg-3d.ts:1287",
+          "pi-logo.ts:23",
+          "theme.ts:234",
+          "theme.ts:292"
+        ]
+      },
+      {
+        "name": "colorToHex",
+        "goName": "ColorToHex",
+        "kind": "func",
+        "ret": "rt.Value",
+        "sites": [
+          "theme.ts:836",
+          "theme.ts:867",
+          "theme.ts:869"
+        ]
+      },
+      {
+        "name": "colorToOkhsl",
+        "goName": "ColorToOkhsl",
+        "kind": "func",
+        "ret": "rt.Value",
+        "sites": [
+          "system-theme.ts:590"
+        ]
+      },
+      {
+        "name": "colorToOklch",
+        "goName": "ColorToOklch",
+        "kind": "func",
+        "ret": "rt.Value",
+        "sites": [
+          "system-theme.ts:392",
+          "system-theme.ts:599",
+          "system-theme.ts:615",
+          "theme.ts:168"
+        ]
+      },
+      {
+        "name": "colorToRgb",
+        "goName": "ColorToRgb",
+        "kind": "func",
+        "ret": "rt.Value",
+        "sites": [
+          "easter-egg-3d.ts:295",
+          "system-theme.ts:616"
+        ]
+      },
+      {
+        "name": "detectCapabilities",
+        "goName": "DetectCapabilities",
+        "kind": "func",
+        "ret": "rt.Value",
+        "sites": [
+          "resource-loader.ts:946"
+        ]
+      },
+      {
+        "name": "foregroundAnsi",
+        "goName": "ForegroundAnsi",
+        "kind": "func",
+        "ret": "rt.Value",
+        "sites": [
+          "easter-egg-3d.ts:1287",
+          "pi-logo.ts:21",
+          "pi-logo.ts:39",
+          "provider-brand.ts:41",
+          "provider-brand.ts:61",
+          "theme.ts:234",
+          "theme.ts:287"
+        ]
+      },
+      {
+        "name": "formatProgramResume",
+        "goName": "FormatProgramResume",
+        "kind": "func",
+        "ret": "rt.Value",
+        "sites": [
+          "program-resume-reporter.ts:59"
+        ]
+      },
+      {
+        "name": "formatProgramResumeClear",
+        "goName": "FormatProgramResumeClear",
+        "kind": "func",
+        "ret": "rt.Value",
+        "sites": [
+          "program-resume-reporter.ts:59"
+        ]
+      },
+      {
+        "name": "fuzzyFilter",
+        "goName": "FuzzyFilter",
+        "kind": "func",
+        "ret": "rt.Value",
+        "sites": [
+          "interactive-mode.ts:423",
+          "list-models.ts:43",
+          "model-selector.ts:287",
+          "oauth-selector.ts:170",
+          "scoped-models-selector.ts:222",
+          "settings-submenu.ts:112",
+          "thinking-selector.ts:121",
+          "ui.ts:193"
+        ]
+      },
+      {
+        "name": "fuzzyMatch",
+        "goName": "FuzzyMatch",
+        "kind": "func",
+        "ret": "rt.Value",
+        "sites": [
+          "session-selector-search.ts:69",
+          "session-selector-search.ts:82",
+          "session-selector-search.ts:90"
+        ]
+      },
+      {
+        "name": "getCapabilities",
+        "goName": "GetCapabilities",
+        "kind": "func",
+        "ret": "rt.Value",
+        "sites": [
+          "image-convert.ts:79",
+          "interactive-mode.ts:4920",
+          "mermaid.ts:49",
+          "render-utils.ts:16",
+          "render-utils.ts:64",
+          "settings-selector.ts:504",
+          "tool-execution.ts:366"
+        ]
+      },
+      {
+        "name": "getImageDimensions",
+        "goName": "GetImageDimensions",
+        "kind": "func",
+        "ret": "rt.Value",
+        "sites": [
+          "render-utils.ts:70"
+        ]
+      },
+      {
+        "name": "getKeybindings",
+        "goName": "GetKeybindings",
+        "kind": "func",
+        "ret": "rt.Value",
+        "sites": [
+          "config-selector.ts:448",
+          "easter-egg-3d.ts:1203",
+          "easter-egg-3d.ts:935",
+          "extension-editor.ts:111",
+          "extension-input.ts:81",
+          "extension-selector.ts:111",
+          "first-time-setup.ts:102",
+          "keybinding-hints.ts:35",
+          "keybinding-hints.ts:39",
+          "login-dialog.ts:301",
+          "model-selector.ts:374",
+          "oauth-selector.ts:236",
+          "scoped-models-selector.ts:285",
+          "session-selector.ts:547",
+          "session-selector.ts:721",
+          "settings-submenu.ts:122",
+          "thinking-selector.ts:130",
+          "tree-selector.ts:1246",
+          "tree-selector.ts:1318",
+          "tree-selector.ts:996",
+          "trust-selector.ts:118",
+          "user-message-selector.ts:91"
+        ]
+      },
+      {
+        "name": "getNativeClipboard",
+        "goName": "GetNativeClipboard",
+        "kind": "func",
+        "ret": "rt.Value",
+        "sites": [
+          "clipboard-image.ts:194",
+          "clipboard.ts:74",
+          "clipboard.ts:82",
+          "clipboard.ts:94"
+        ]
+      },
+      {
+        "name": "getSelectPageIndex",
+        "goName": "GetSelectPageIndex",
+        "kind": "func",
+        "ret": "rt.Value",
+        "sites": [
+          "model-selector.ts:375",
+          "oauth-selector.ts:237",
+          "scoped-models-selector.ts:300",
+          "ui.ts:273",
+          "user-message-selector.ts:92"
+        ]
+      },
+      {
+        "name": "getTerminalColorMode",
+        "goName": "GetTerminalColorMode",
+        "kind": "func",
+        "ret": "rt.Value",
+        "sites": [
+          "resource-loader.ts:945",
+          "theme.ts:526",
+          "theme.ts:544"
+        ]
+      },
+      {
+        "name": "hyperlink",
+        "goName": "Hyperlink",
+        "kind": "func",
+        "ret": "rt.Value",
+        "sites": [
+          "auth-url.ts:19",
+          "auth-url.ts:27",
+          "interactive-mode.ts:4921",
+          "login-dialog.ts:25",
+          "render-utils.ts:18",
+          "session-share.ts:160",
+          "session-share.ts:219"
+        ]
+      },
+      {
+        "name": "imageFallback",
+        "goName": "ImageFallback",
+        "kind": "func",
+        "ret": "rt.Value",
+        "sites": [
+          "render-utils.ts:71"
+        ]
+      },
+      {
+        "name": "indexedColor",
+        "goName": "IndexedColor",
+        "kind": "func",
+        "ret": "rt.Value",
+        "sites": [
+          "easter-egg-3d.ts:316",
+          "theme.ts:867"
+        ]
+      },
+      {
+        "name": "isAppleTerminalSession",
+        "goName": "IsAppleTerminalSession",
+        "kind": "func",
+        "ret": "rt.Value",
+        "sites": [
+          "pi-logo.ts:33"
+        ]
+      },
+      {
+        "name": "isViewportTUI",
+        "goName": "IsViewportTUI",
+        "kind": "func",
+        "ret": "rt.Value",
+        "sites": [
+          "interactive-mode.ts:1020",
+          "interactive-mode.ts:1053"
+        ]
+      },
+      {
+        "name": "matchesKey",
+        "goName": "MatchesKey",
+        "kind": "func",
+        "ret": "rt.Value",
+        "sites": [
+          "config-selector.ts:484",
+          "interactive-mode.ts:2508",
+          "scoped-models-selector.ts:388",
+          "scoped-models-selector.ts:399"
+        ]
+      },
+      {
+        "name": "mixColors",
+        "goName": "MixColors",
+        "kind": "func",
+        "ret": "rt.Value",
+        "sites": [
+          "provider-brand.ts:41",
+          "provider-brand.ts:61",
+          "theme.ts:271"
+        ]
+      },
+      {
+        "name": "okhslColor",
+        "goName": "OkhslColor",
+        "kind": "func",
+        "ret": "rt.Value",
+        "sites": [
+          "system-theme.ts:485",
+          "system-theme.ts:613",
+          "system-theme.ts:625"
+        ]
+      },
+      {
+        "name": "oklabToOkhslLightness",
+        "goName": "OklabToOkhslLightness",
+        "kind": "func",
+        "ret": "rt.Value",
+        "sites": [
+          "system-theme.ts:481",
+          "system-theme.ts:580"
+        ]
+      },
+      {
+        "name": "oklchColor",
+        "goName": "OklchColor",
+        "kind": "func",
+        "ret": "rt.Value",
+        "sites": [
+          "system-theme.ts:616"
+        ]
+      },
+      {
+        "name": "parseColor",
+        "goName": "ParseColor",
+        "kind": "func",
+        "ret": "rt.Value",
+        "sites": [
+          "provider-brand.ts:21",
+          "provider-brand.ts:52",
+          "provider-brand.ts:53",
+          "theme.ts:160",
+          "theme.ts:161",
+          "theme.ts:231",
+          "theme.ts:869"
+        ]
+      },
+      {
+        "name": "replaceControlCharacters",
+        "goName": "ReplaceControlCharacters",
+        "kind": "func",
+        "ret": "rt.Value",
+        "sites": [
+          "auth-login.ts:53",
+          "auth-logout.ts:40",
+          "login-dialog.ts:134",
+          "web-url.ts:19"
+        ]
+      },
+      {
+        "name": "rgbColor",
+        "goName": "RgbColor",
+        "kind": "func",
+        "ret": "rt.Value",
+        "sites": [
+          "easter-egg-3d.ts:1285",
+          "pi-logo.ts:4",
+          "pi-logo.ts:5",
+          "pi-logo.ts:6",
+          "system-theme.ts:392",
+          "system-theme.ts:590",
+          "system-theme.ts:599",
+          "theme.ts:263"
+        ]
+      },
+      {
+        "name": "setCapabilityOverrides",
+        "goName": "SetCapabilityOverrides",
+        "kind": "func",
+        "ret": "rt.Value",
+        "sites": [
+          "interactive-mode.ts:2256",
+          "interactive-mode.ts:728",
+          "main.ts:962",
+          "startup-ui.ts:90"
+        ]
+      },
+      {
+        "name": "setImageTranscoder",
+        "goName": "SetImageTranscoder",
+        "kind": "func",
+        "ret": "rt.Value",
+        "sites": [
+          "image-convert.ts:82"
+        ]
+      },
+      {
+        "name": "setKeybindings",
+        "goName": "SetKeybindings",
+        "kind": "func",
+        "ret": "rt.Value",
+        "sites": [
+          "config-selector.ts:25",
+          "interactive-mode.ts:771",
+          "session-picker.ts:24",
+          "startup-ui.ts:95"
+        ]
+      },
+      {
+        "name": "sliceByColumn",
+        "goName": "SliceByColumn",
+        "kind": "func",
+        "ret": "rt.Value",
+        "sites": [
+          "tree-selector.ts:91"
+        ]
+      },
+      {
+        "name": "styleTextWithAnsi",
+        "goName": "StyleTextWithAnsi",
+        "kind": "func",
+        "ret": "rt.Value",
+        "sites": [
+          "theme.ts:281"
+        ]
+      },
+      {
+        "name": "takeProgramResumeToken",
+        "goName": "TakeProgramResumeToken",
+        "kind": "func",
+        "ret": "rt.Value",
+        "sites": [
+          "main.ts:619"
+        ]
+      },
+      {
+        "name": "truncateToWidth",
+        "goName": "TruncateToWidth",
+        "kind": "func",
+        "ret": "rt.Value",
+        "sites": [
+          "config-selector.ts:209",
+          "config-selector.ts:210",
+          "config-selector.ts:413",
+          "config-selector.ts:418",
+          "config-selector.ts:427",
+          "footer.ts:226",
+          "footer.ts:269",
+          "footer.ts:286",
+          "footer.ts:297",
+          "session-selector.ts:140",
+          "session-selector.ts:142",
+          "session-selector.ts:150",
+          "session-selector.ts:154",
+          "session-selector.ts:171",
+          "session-selector.ts:172",
+          "session-selector.ts:451",
+          "session-selector.ts:497",
+          "session-selector.ts:523",
+          "session-selector.ts:529",
+          "status-indicator.ts:26",
+          "status-indicator.ts:30",
+          "tree-selector.ts:1173",
+          "tree-selector.ts:1175",
+          "tree-selector.ts:1306",
+          "tree-selector.ts:1307",
+          "tree-selector.ts:1309",
+          "tree-selector.ts:676",
+          "tree-selector.ts:677",
+          "tree-selector.ts:767",
+          "tree-selector.ts:93",
+          "ui.ts:244",
+          "ui.ts:505",
+          "user-message-selector.ts:68",
+          "visual-truncate.ts:84"
+        ]
+      },
+      {
+        "name": "visibleWidth",
+        "goName": "VisibleWidth",
+        "kind": "func",
+        "ret": "rt.Value",
+        "sites": [
+          "config-selector.ts:202",
+          "custom-editor.ts:42",
+          "custom-editor.ts:46",
+          "custom-editor.ts:53",
+          "custom-editor.ts:72",
+          "easter-egg-3d.ts:366",
+          "footer.ts:222",
+          "footer.ts:227",
+          "footer.ts:251",
+          "footer.ts:257",
+          "footer.ts:270",
+          "interactive-mode.ts:7238",
+          "session-selector.ts:141",
+          "session-selector.ts:143",
+          "session-selector.ts:493",
+          "session-selector.ts:494",
+          "session-selector.ts:515",
+          "session-selector.ts:516",
+          "tree-selector.ts:1202",
+          "tree-selector.ts:1205",
+          "tree-selector.ts:1211",
+          "tree-selector.ts:755",
+          "tree-selector.ts:762",
+          "ui.ts:244",
+          "ui.ts:505"
+        ]
+      },
+      {
+        "name": "wrapTextWithAnsi",
+        "goName": "WrapTextWithAnsi",
+        "kind": "func",
+        "ret": "rt.Value",
+        "sites": [
+          "tree-selector.ts:1210",
+          "tree-selector.ts:1215"
+        ]
+      }
+    ]
+  },
+  {
+    "package": "@google/genai",
+    "goPackage": "pi-scriptgo/deps/stub",
+    "symbols": [
+      {
+        "name": "FinishReason",
+        "goName": "FinishReason",
+        "kind": "var",
+        "ret": "*Obj106",
+        "sites": [
+          "google-shared.ts:575",
+          "google-shared.ts:577",
+          "google-shared.ts:579",
+          "google-shared.ts:581",
+          "google-shared.ts:582",
+          "google-shared.ts:583",
+          "google-shared.ts:584",
+          "google-shared.ts:585",
+          "google-shared.ts:586",
+          "google-shared.ts:587",
+          "google-shared.ts:588",
+          "google-shared.ts:589",
+          "google-shared.ts:590",
+          "google-shared.ts:591",
+          "google-shared.ts:592",
+          "google-shared.ts:593",
+          "google-shared.ts:594",
+          "google-shared.ts:595",
+          "google-shared.ts:596",
+          "google-shared.ts:597",
+          "google-shared.ts:598",
+          "google-shared.ts:599",
+          "google-shared.ts:600",
+          "google-shared.ts:601"
+        ]
+      },
+      {
+        "name": "FunctionCallingConfigMode",
+        "goName": "FunctionCallingConfigMode",
+        "kind": "var",
+        "ret": "*Obj105",
+        "sites": [
+          "google-shared.ts:527",
+          "google-shared.ts:529",
+          "google-shared.ts:531",
+          "google-shared.ts:533",
+          "google-shared.ts:547"
+        ]
+      },
+      {
+        "name": "GoogleGenAI",
+        "goName": "GoogleGenAI",
+        "kind": "class",
+        "params": [
+          "options *Obj110"
+        ],
+        "ret": "*GoogleGenAI",
+        "sites": [
+          "google-generative-ai.ts:375",
+          "google-vertex.ts:382",
+          "google-vertex.ts:399"
+        ]
+      },
+      {
+        "name": "ResourceScope",
+        "goName": "ResourceScope",
+        "kind": "var",
+        "ret": "*Obj111",
+        "sites": [
+          "google-vertex.ts:419"
+        ]
+      },
+      {
+        "name": "ThinkingLevel",
+        "goName": "ThinkingLevel",
+        "kind": "var",
+        "ret": "*Obj104",
+        "sites": [
+          "google-shared.ts:43",
+          "google-shared.ts:44",
+          "google-shared.ts:45",
+          "google-shared.ts:46",
+          "google-shared.ts:47",
+          "google-shared.ts:48"
+        ]
+      }
+    ]
+  },
+  {
+    "package": "@smithy/node-http-handler",
+    "goPackage": "pi-scriptgo/deps/stub",
+    "symbols": [
+      {
+        "name": "NodeHttpHandler",
+        "goName": "NodeHttpHandler",
+        "kind": "class",
+        "params": [
+          "options rt.Value"
+        ],
+        "ret": "*NodeHttpHandler",
+        "sites": [
+          "bedrock-converse-stream.ts:242",
+          "bedrock-converse-stream.ts:256"
+        ]
+      }
+    ]
+  },
+  {
+    "package": "chalk",
+    "goPackage": "pi-scriptgo/deps/stub",
+    "symbols": [
+      {
+        "name": "default",
+        "goName": "Default",
+        "kind": "var",
+        "ret": "rt.Value",
+        "sites": [
+          "args.ts:326",
+          "args.ts:334",
+          "args.ts:336",
+          "args.ts:339",
+          "args.ts:350",
+          "args.ts:401",
+          "args.ts:469",
+          "args.ts:522",
+          "cli.ts:34",
+          "cli.ts:78",
+          "diagnostics-stderr.ts:8",
+          "file-processor.ts:38",
+          "file-processor.ts:81",
+          "interactive-mode.ts:4596",
+          "main.ts:1015",
+          "main.ts:1022",
+          "main.ts:1028",
+          "main.ts:186",
+          "main.ts:195",
+          "main.ts:196",
+          "main.ts:247",
+          "main.ts:352",
+          "main.ts:367",
+          "main.ts:375",
+          "main.ts:385",
+          "main.ts:395",
+          "main.ts:414",
+          "main.ts:428",
+          "main.ts:442",
+          "main.ts:445",
+          "main.ts:452",
+          "main.ts:465",
+          "main.ts:484",
+          "main.ts:612",
+          "main.ts:644",
+          "main.ts:681",
+          "main.ts:702",
+          "main.ts:716",
+          "main.ts:773",
+          "main.ts:780",
+          "main.ts:807",
+          "migrations.ts:144",
+          "migrations.ts:148",
+          "migrations.ts:214",
+          "migrations.ts:281",
+          "migrations.ts:283",
+          "migrations.ts:284",
+          "migrations.ts:285",
+          "migrations.ts:286",
+          "package-manager-cli.ts:1000",
+          "package-manager-cli.ts:1001",
+          "package-manager-cli.ts:1007",
+          "package-manager-cli.ts:1008",
+          "package-manager-cli.ts:1014",
+          "package-manager-cli.ts:1015",
+          "package-manager-cli.ts:1021",
+          "package-manager-cli.ts:1022",
+          "package-manager-cli.ts:1029",
+          "package-manager-cli.ts:1030",
+          "package-manager-cli.ts:1040",
+          "package-manager-cli.ts:1058",
+          "package-manager-cli.ts:1075",
+          "package-manager-cli.ts:1078",
+          "package-manager-cli.ts:1086",
+          "package-manager-cli.ts:1092",
+          "package-manager-cli.ts:1096",
+          "package-manager-cli.ts:1106",
+          "package-manager-cli.ts:1114",
+          "package-manager-cli.ts:1119",
+          "package-manager-cli.ts:1127",
+          "package-manager-cli.ts:1140",
+          "package-manager-cli.ts:1148",
+          "package-manager-cli.ts:1151",
+          "package-manager-cli.ts:1159",
+          "package-manager-cli.ts:1165",
+          "package-manager-cli.ts:1179",
+          "package-manager-cli.ts:1199",
+          "package-manager-cli.ts:1203",
+          "package-manager-cli.ts:1207",
+          "package-manager-cli.ts:1214",
+          "package-manager-cli.ts:1216",
+          "package-manager-cli.ts:1240",
+          "package-manager-cli.ts:1248",
+          "package-manager-cli.ts:1257",
+          "package-manager-cli.ts:1258",
+          "package-manager-cli.ts:1260",
+          "package-manager-cli.ts:1268",
+          "package-manager-cli.ts:276",
+          "package-manager-cli.ts:277",
+          "package-manager-cli.ts:278",
+          "package-manager-cli.ts:279",
+          "package-manager-cli.ts:280",
+          "package-manager-cli.ts:281",
+          "package-manager-cli.ts:282",
+          "package-manager-cli.ts:283",
+          "package-manager-cli.ts:284",
+          "package-manager-cli.ts:285",
+          "package-manager-cli.ts:286",
+          "package-manager-cli.ts:287",
+          "package-manager-cli.ts:288",
+          "package-manager-cli.ts:289",
+          "package-manager-cli.ts:310",
+          "package-manager-cli.ts:312",
+          "package-manager-cli.ts:333",
+          "package-manager-cli.ts:350",
+          "package-manager-cli.ts:371",
+          "package-manager-cli.ts:389",
+          "package-manager-cli.ts:414",
+          "package-manager-cli.ts:658",
+          "package-manager-cli.ts:672",
+          "package-manager-cli.ts:693",
+          "package-manager-cli.ts:697",
+          "package-manager-cli.ts:698",
+          "package-manager-cli.ts:708",
+          "package-manager-cli.ts:754",
+          "package-manager-cli.ts:759",
+          "package-manager-cli.ts:791",
+          "package-manager-cli.ts:801",
+          "package-manager-cli.ts:805",
+          "package-manager-cli.ts:848",
+          "package-manager-cli.ts:924",
+          "package-manager-cli.ts:925",
+          "package-manager-cli.ts:929",
+          "package-manager-cli.ts:930",
+          "package-manager-cli.ts:946",
+          "package-manager-cli.ts:970",
+          "project-trust.ts:62",
+          "resource-loader.ts:206",
+          "resource-loader.ts:228",
+          "theme.ts:315",
+          "theme.ts:319",
+          "theme.ts:323",
+          "theme.ts:327",
+          "theme.ts:331"
+        ]
+      }
+    ]
+  },
+  {
+    "package": "child_process",
+    "symbols": [
+      {
+        "name": "execFile",
+        "goName": "ExecFile",
+        "kind": "func",
+        "params": [
+          "file string",
+          "args *rt.Array[string]",
+          "options rt.Value",
+          "callback func(rt.Value, string, string)"
+        ],
+        "ret": "*node_child_process.ChildProcess",
+        "sites": [
+          "footer-data-provider.ts:64"
+        ]
+      },
+      {
+        "name": "execSync",
+        "goName": "ExecSync",
+        "kind": "func",
+        "params": [
+          "command string",
+          "options rt.Value"
+        ],
+        "ret": "string",
+        "sites": [
+          "resolve-config-value.ts:187"
+        ]
+      },
+      {
+        "name": "spawn",
+        "goName": "Spawn",
+        "kind": "func",
+        "params": [
+          "command string",
+          "args *rt.Array[string]",
+          "options rt.Value"
+        ],
+        "ret": "*node_child_process.ChildProcessByStdio",
+        "sites": [
+          "autocomplete.ts:191",
+          "bash.ts:130",
+          "find.ts:254",
+          "grep.ts:175",
+          "interactive-mode.ts:1416",
+          "shell.ts:272"
+        ]
+      },
+      {
+        "name": "spawnSync",
+        "goName": "SpawnSync",
+        "kind": "func",
+        "params": [
+          "command string",
+          "args *rt.Array[string]",
+          "options rt.Value"
+        ],
+        "ret": "*node_child_process.SpawnSyncResult",
+        "sites": [
+          "footer-data-provider.ts:52",
+          "resolve-config-value.ts:157",
+          "shell.ts:248",
+          "shell.ts:47",
+          "shell.ts:66",
+          "shell.ts:93",
+          "tools-manager.ts:183",
+          "tools-manager.ts:62"
+        ]
+      }
+    ]
+  },
+  {
+    "package": "cross-spawn",
+    "goPackage": "pi-scriptgo/deps/stub",
+    "symbols": [
+      {
+        "name": "default",
+        "goName": "Default",
+        "kind": "func",
+        "params": [
+          "command string",
+          "args *rt.Array[string]",
+          "options rt.Value"
+        ],
+        "ret": "*node_child_process.ChildProcess",
+        "sites": [
+          "child-process.ts:25",
+          "child-process.ts:34",
+          "stdio.ts:101"
+        ]
+      }
+    ]
+  },
+  {
+    "package": "crypto",
+    "symbols": [
+      {
+        "name": "randomUUID",
+        "goName": "RandomUUID",
+        "kind": "func",
+        "params": [
+          "options rt.Value"
+        ],
+        "ret": "string",
+        "sites": [
+          "clipboard-image.ts:119",
+          "session-manager.ts:279",
+          "session-manager.ts:283",
+          "settings-manager.ts:1080",
+          "settings-manager.ts:1093"
+        ]
+      }
+    ]
+  },
+  {
+    "package": "diff",
+    "goPackage": "pi-scriptgo/deps/stub",
+    "symbols": [
+      {
+        "name": "FILE_HEADERS_ONLY",
+        "goName": "FILE_HEADERS_ONLY",
+        "kind": "var",
+        "ret": "*Obj147",
+        "sites": [
+          "edit-diff.ts:412",
+          "edit-diff.ts:623"
+        ]
+      },
+      {
+        "name": "createTwoFilesPatch",
+        "goName": "CreateTwoFilesPatch",
+        "kind": "func",
+        "params": [
+          "oldFileName string",
+          "newFileName string",
+          "oldStr string",
+          "newStr string",
+          "oldHeader rt.Opt[string]",
+          "newHeader rt.Opt[string]",
+          "options *Obj148"
+        ],
+        "ret": "string",
+        "sites": [
+          "edit-diff.ts:410"
+        ]
+      },
+      {
+        "name": "diffLines",
+        "goName": "DiffLines",
+        "kind": "func",
+        "params": [
+          "oldStr string",
+          "newStr string",
+          "options *Obj150"
+        ],
+        "ret": "*rt.Array[*Obj149]",
+        "sites": [
+          "edit-diff.ts:427",
+          "edit-diff.ts:605"
+        ]
+      },
+      {
+        "name": "diffWords",
+        "goName": "DiffWords",
+        "kind": "func",
+        "params": [
+          "oldStr string",
+          "newStr string",
+          "options *Obj154"
+        ],
+        "ret": "*rt.Array[*Obj149]",
+        "sites": [
+          "diff.ts:36"
+        ]
+      },
+      {
+        "name": "formatPatch",
+        "goName": "FormatPatch",
+        "kind": "func",
+        "params": [
+          "patch rt.Value",
+          "headerOptions *Obj147"
+        ],
+        "ret": "string",
+        "sites": [
+          "edit-diff.ts:621"
+        ]
+      },
+      {
+        "name": "structuredPatch",
+        "goName": "StructuredPatch",
+        "kind": "func",
+        "params": [
+          "oldFileName string",
+          "newFileName string",
+          "oldStr string",
+          "newStr string",
+          "oldHeader rt.Opt[string]",
+          "newHeader rt.Opt[string]",
+          "options *Obj153"
+        ],
+        "ret": "*Obj152",
+        "sites": [
+          "edit-diff.ts:616"
+        ]
+      }
+    ]
+  },
+  {
+    "package": "fs",
+    "symbols": [
+      {
+        "name": "accessSync",
+        "goName": "AccessSync",
+        "kind": "func",
+        "params": [
+          "path rt.Value",
+          "mode rt.Opt[float64]"
+        ],
+        "sites": [
+          "config.ts:305",
+          "config.ts:306"
+        ]
+      },
+      {
+        "name": "appendFileSync",
+        "goName": "AppendFileSync",
+        "kind": "func",
+        "params": [
+          "path rt.Value",
+          "data rt.Value",
+          "options rt.Value"
+        ],
+        "sites": [
+          "session-manager.ts:1199",
+          "session-manager.ts:673"
+        ]
+      },
+      {
+        "name": "chmodSync",
+        "goName": "ChmodSync",
+        "kind": "func",
+        "params": [
+          "path rt.Value",
+          "mode rt.Value"
+        ],
+        "sites": [
+          "tools-manager.ts:310"
+        ]
+      },
+      {
+        "name": "closeSync",
+        "goName": "CloseSync",
+        "kind": "func",
+        "params": [
+          "fd float64"
+        ],
+        "sites": [
+          "session-manager.ts:1144",
+          "session-manager.ts:1195",
+          "session-manager.ts:1889",
+          "session-manager.ts:663",
+          "session-manager.ts:730"
+        ]
+      },
+      {
+        "name": "constants",
+        "goName": "Constants",
+        "kind": "var",
+        "ret": "rt.Value",
+        "sites": [
+          "config.ts:305",
+          "config.ts:306",
+          "edit-diff.ts:712",
+          "edit.ts:90",
+          "read.ts:71"
+        ]
+      },
+      {
+        "name": "createReadStream",
+        "goName": "CreateReadStream",
+        "kind": "func",
+        "params": [
+          "path rt.Value",
+          "options rt.Value"
+        ],
+        "ret": "rt.Value",
+        "sites": [
+          "session-manager.ts:821"
+        ]
+      },
+      {
+        "name": "createWriteStream",
+        "goName": "CreateWriteStream",
+        "kind": "func",
+        "params": [
+          "path rt.Value",
+          "options rt.Value"
+        ],
+        "ret": "rt.Value",
+        "sites": [
+          "tools-manager.ts:141"
+        ]
+      },
+      {
+        "name": "existsSync",
+        "goName": "ExistsSync",
+        "kind": "func",
+        "params": [
+          "path rt.Value"
+        ],
+        "ret": "bool",
+        "sites": [
+          "auth-storage.ts:105",
+          "auth-storage.ts:184",
+          "auth-storage.ts:70",
+          "auth-storage.ts:76",
+          "changelog.ts:112",
+          "config.ts:262",
+          "config.ts:294",
+          "config.ts:404",
+          "config.ts:408",
+          "config.ts:444",
+          "config.ts:459",
+          "config.ts:499",
+          "footer-data-provider.ts:20",
+          "footer-data-provider.ts:28",
+          "footer-data-provider.ts:30",
+          "footer-data-provider.ts:345",
+          "footer-data-provider.ts:358",
+          "footer-data-provider.ts:37",
+          "index.ts:249",
+          "index.ts:294",
+          "keybindings.ts:319",
+          "migrations.ts:116",
+          "migrations.ts:124",
+          "migrations.ts:141",
+          "migrations.ts:159",
+          "migrations.ts:182",
+          "migrations.ts:191",
+          "migrations.ts:192",
+          "migrations.ts:195",
+          "migrations.ts:227",
+          "migrations.ts:231",
+          "migrations.ts:28",
+          "migrations.ts:34",
+          "migrations.ts:48",
+          "prompt-templates.ts:184",
+          "prompt-templates.ts:297",
+          "session-manager.ts:1023",
+          "session-manager.ts:1043",
+          "session-manager.ts:1792",
+          "session-manager.ts:1856",
+          "session-manager.ts:1979",
+          "session-manager.ts:601",
+          "session-manager.ts:632",
+          "session-manager.ts:959",
+          "settings-manager.ts:233",
+          "settings-manager.ts:241",
+          "skills.ts:183",
+          "skills.ts:475",
+          "skills.ts:53",
+          "startup-ui.ts:167",
+          "tools-manager.ts:201",
+          "tools-manager.ts:296",
+          "tools-manager.ts:78"
+        ]
+      },
+      {
+        "name": "mkdirSync",
+        "goName": "MkdirSync",
+        "kind": "func",
+        "params": [
+          "path rt.Value",
+          "options rt.Value"
+        ],
+        "ret": "rt.Opt[string]",
+        "sites": [
+          "auth-storage.ts:71",
+          "migrations.ts:117",
+          "migrations.ts:193",
+          "migrations.ts:68",
+          "session-manager.ts:1024",
+          "session-manager.ts:1857",
+          "session-manager.ts:602",
+          "settings-manager.ts:242",
+          "tools-manager.ts:264",
+          "tools-manager.ts:280"
+        ]
+      },
+      {
+        "name": "openSync",
+        "goName": "OpenSync",
+        "kind": "func",
+        "params": [
+          "path rt.Value",
+          "flags rt.Value",
+          "mode rt.Value"
+        ],
+        "ret": "float64",
+        "sites": [
+          "session-manager.ts:1138",
+          "session-manager.ts:1189",
+          "session-manager.ts:1880",
+          "session-manager.ts:636",
+          "session-manager.ts:691"
+        ]
+      },
+      {
+        "name": "readFileSync",
+        "goName": "ReadFileSync",
+        "kind": "func",
+        "params": [
+          "path rt.Value",
+          "options rt.Value"
+        ],
+        "ret": "*rt.Bytes",
+        "sites": [
+          "auth-storage.ts:105",
+          "auth-storage.ts:184",
+          "auth-storage.ts:218",
+          "auth-storage.ts:508",
+          "changelog.ts:117",
+          "clipboard-image.ts:155",
+          "config.ts:550",
+          "config.ts:568",
+          "config.ts:595",
+          "footer-data-provider.ts:24",
+          "footer-data-provider.ts:242",
+          "footer-data-provider.ts:256",
+          "footer-data-provider.ts:31",
+          "index.ts:145",
+          "index.ts:146",
+          "index.ts:147",
+          "index.ts:148",
+          "index.ts:149",
+          "index.ts:150",
+          "keybindings.ts:321",
+          "migrations.ts:102",
+          "migrations.ts:162",
+          "migrations.ts:36",
+          "migrations.ts:50",
+          "prompt-templates.ts:133",
+          "settings-manager.ts:237",
+          "skills.ts:286",
+          "skills.ts:55"
+        ]
+      },
+      {
+        "name": "readSync",
+        "goName": "ReadSync",
+        "kind": "func",
+        "params": [
+          "fd float64",
+          "buffer rt.Value",
+          "offset float64",
+          "length float64",
+          "position rt.Value"
+        ],
+        "ret": "float64",
+        "sites": [
+          "session-manager.ts:642",
+          "session-manager.ts:700",
+          "session-manager.ts:724"
+        ]
+      },
+      {
+        "name": "readdirSync",
+        "goName": "ReaddirSync",
+        "kind": "func",
+        "params": [
+          "path rt.Value",
+          "options rt.Value"
+        ],
+        "ret": "*rt.Array[rt.Value]",
+        "sites": [
+          "autocomplete.ts:646",
+          "migrations.ts:234",
+          "migrations.ts:90",
+          "prompt-templates.ts:189",
+          "session-manager.ts:1907",
+          "session-manager.ts:758",
+          "skills.ts:192",
+          "tools-manager.ts:152"
+        ]
+      },
+      {
+        "name": "realpathSync",
+        "goName": "RealpathSync",
+        "kind": "func",
+        "params": [
+          "path rt.Value",
+          "options rt.Value"
+        ],
+        "ret": "string",
+        "sites": [
+          "config.ts:268"
+        ]
+      },
+      {
+        "name": "renameSync",
+        "goName": "RenameSync",
+        "kind": "func",
+        "params": [
+          "oldPath rt.Value",
+          "newPath rt.Value"
+        ],
+        "sites": [
+          "migrations.ts:126",
+          "migrations.ts:143",
+          "migrations.ts:197",
+          "migrations.ts:41",
+          "tools-manager.ts:303"
+        ]
+      },
+      {
+        "name": "rmSync",
+        "goName": "RmSync",
+        "kind": "func",
+        "params": [
+          "path rt.Value",
+          "options rt.Value"
+        ],
+        "sites": [
+          "migrations.ts:205",
+          "tools-manager.ts:314",
+          "tools-manager.ts:315"
+        ]
+      },
+      {
+        "name": "statSync",
+        "goName": "StatSync",
+        "kind": "func",
+        "params": [
+          "path rt.Value",
+          "options rt.Value"
+        ],
+        "ret": "*node_fs.Stats",
+        "sites": [
+          "autocomplete.ts:578",
+          "autocomplete.ts:659",
+          "footer-data-provider.ts:22",
+          "prompt-templates.ts:198",
+          "prompt-templates.ts:285",
+          "prompt-templates.ts:302",
+          "session-manager.ts:1050",
+          "session-manager.ts:761",
+          "skills.ts:204",
+          "skills.ts:240",
+          "skills.ts:481"
+        ]
+      },
+      {
+        "name": "unlinkSync",
+        "goName": "UnlinkSync",
+        "kind": "func",
+        "params": [
+          "path rt.Value"
+        ],
+        "sites": [
+          "clipboard-image.ts:165"
+        ]
+      },
+      {
+        "name": "unwatchFile",
+        "goName": "UnwatchFile",
+        "kind": "func",
+        "params": [
+          "filename rt.Value",
+          "listener func(*node_fs.Stats, *node_fs.Stats)"
+        ],
+        "sites": [
+          "footer-data-provider.ts:273",
+          "footer-data-provider.ts:282"
+        ]
+      },
+      {
+        "name": "watchFile",
+        "goName": "WatchFile",
+        "kind": "func",
+        "params": [
+          "filename rt.Value",
+          "options rt.Value",
+          "listener func(*node_fs.Stats, *node_fs.Stats)"
+        ],
+        "ret": "rt.Value",
+        "sites": [
+          "footer-data-provider.ts:336",
+          "footer-data-provider.ts:370"
+        ]
+      },
+      {
+        "name": "writeFileSync",
+        "goName": "WriteFileSync",
+        "kind": "func",
+        "params": [
+          "file rt.Value",
+          "data rt.Value",
+          "options rt.Value"
+        ],
+        "sites": [
+          "auth-storage.ts:108",
+          "auth-storage.ts:189",
+          "auth-storage.ts:77",
+          "index.ts:282",
+          "index.ts:316",
+          "migrations.ts:168",
+          "migrations.ts:60",
+          "migrations.ts:69",
+          "session-manager.ts:1141",
+          "session-manager.ts:1192",
+          "session-manager.ts:1882",
+          "session-manager.ts:1885",
+          "settings-manager.ts:247"
+        ]
+      }
+    ]
+  },
+  {
+    "package": "fs/promises",
+    "symbols": [
+      {
+        "name": "access",
+        "goName": "Access",
+        "kind": "func",
+        "params": [
+          "path rt.Value",
+          "mode rt.Opt[float64]"
+        ],
+        "ret": "*rt.Promise[rt.Void]",
+        "sites": [
+          "edit-diff.ts:712",
+          "edit.ts:90",
+          "read.ts:71"
+        ]
+      },
+      {
+        "name": "mkdir",
+        "goName": "Mkdir",
+        "kind": "func",
+        "params": [
+          "path rt.Value",
+          "options rt.Value"
+        ],
+        "ret": "*rt.Promise[rt.Opt[string]]",
+        "sites": [
+          "write.ts:35"
+        ]
+      },
+      {
+        "name": "open",
+        "goName": "Open",
+        "kind": "func",
+        "params": [
+          "path rt.Value",
+          "flags rt.Value",
+          "mode rt.Value"
+        ],
+        "ret": "*rt.Promise[rt.Value]",
+        "sites": [
+          "read.ts:82"
+        ]
+      },
+      {
+        "name": "readFile",
+        "goName": "ReadFile",
+        "kind": "func",
+        "params": [
+          "path rt.Value",
+          "options rt.Value"
+        ],
+        "ret": "*rt.Promise[string]",
+        "sites": [
+          "edit-diff.ts:719",
+          "edit.ts:88",
+          "read.ts:69"
+        ]
+      },
+      {
+        "name": "readdir",
+        "goName": "Readdir",
+        "kind": "func",
+        "params": [
+          "path rt.Value",
+          "options rt.Value"
+        ],
+        "ret": "*rt.Promise[*rt.Array[string]]",
+        "sites": [
+          "session-manager.ts:1980",
+          "session-manager.ts:1990",
+          "session-manager.ts:962"
+        ]
+      },
+      {
+        "name": "stat",
+        "goName": "Stat",
+        "kind": "func",
+        "params": [
+          "path rt.Value",
+          "opts rt.Value"
+        ],
+        "ret": "*rt.Promise[*node_fs.Stats]",
+        "sites": [
+          "session-manager.ts:2003",
+          "session-manager.ts:810"
+        ]
+      },
+      {
+        "name": "writeFile",
+        "goName": "WriteFile",
+        "kind": "func",
+        "params": [
+          "file rt.Value",
+          "data rt.Value",
+          "options rt.Value"
+        ],
+        "ret": "*rt.Promise[rt.Void]",
+        "sites": [
+          "edit.ts:89",
+          "write.ts:34"
+        ]
+      }
+    ]
+  },
+  {
+    "package": "get-east-asian-width",
+    "goPackage": "pi-scriptgo/deps/stub",
+    "symbols": [
+      {
+        "name": "eastAsianWidth",
+        "goName": "EastAsianWidth",
+        "kind": "func",
+        "params": [
+          "codePoint float64",
+          "options *Obj1"
+        ],
+        "ret": "float64",
+        "sites": [
+          "utils.ts:294",
+          "utils.ts:312"
+        ]
+      }
+    ]
+  },
+  {
+    "package": "highlight.js/lib/core.js",
+    "goPackage": "pi-scriptgo/deps/stub",
+    "symbols": [
+      {
+        "name": "default",
+        "goName": "Default",
+        "kind": "var",
+        "ret": "rt.Value",
+        "sites": [
+          "syntax-highlight.ts:209",
+          "syntax-highlight.ts:213",
+          "syntax-highlight.ts:218",
+          "syntax-highlight.ts:226",
+          "syntax-highlight.ts:50"
+        ]
+      }
+    ]
+  },
+  {
+    "package": "hosted-git-info",
+    "goPackage": "pi-scriptgo/deps/stub",
+    "symbols": [
+      {
+        "name": "default",
+        "goName": "Default",
+        "kind": "var",
+        "ret": "rt.Value",
+        "sites": [
+          "git.ts:187",
+          "git.ts:211"
+        ]
+      }
+    ]
+  },
+  {
+    "package": "http-proxy-agent",
+    "goPackage": "pi-scriptgo/deps/stub",
+    "symbols": [
+      {
+        "name": "HttpProxyAgent",
+        "goName": "HttpProxyAgent",
+        "kind": "class",
+        "params": [
+          "proxy rt.Value",
+          "opts rt.Value"
+        ],
+        "ret": "*HttpProxyAgent",
+        "sites": [
+          "bedrock-converse-stream.ts:243"
+        ]
+      }
+    ]
+  },
+  {
+    "package": "https-proxy-agent",
+    "goPackage": "pi-scriptgo/deps/stub",
+    "symbols": [
+      {
+        "name": "HttpsProxyAgent",
+        "goName": "HttpsProxyAgent",
+        "kind": "class",
+        "params": [
+          "proxy rt.Value",
+          "opts rt.Value"
+        ],
+        "ret": "*HttpsProxyAgent",
+        "sites": [
+          "bedrock-converse-stream.ts:244"
+        ]
+      }
+    ]
+  },
+  {
+    "package": "ignore",
+    "goPackage": "pi-scriptgo/deps/stub",
+    "symbols": [
+      {
+        "name": "default",
+        "goName": "Default",
+        "kind": "func",
+        "params": [
+          "options *Obj143"
+        ],
+        "ret": "rt.Value",
+        "sites": [
+          "package-manager.ts:399",
+          "package-manager.ts:451",
+          "package-manager.ts:563",
+          "package-manager.ts:600",
+          "package-manager.ts:674",
+          "skills.ts:188"
+        ]
+      }
+    ]
+  },
+  {
+    "package": "lovely-mermaid",
+    "goPackage": "pi-scriptgo/deps/stub",
+    "symbols": [
+      {
+        "name": "render",
+        "goName": "Render",
+        "kind": "func",
+        "params": [
+          "src string"
+        ],
+        "ret": "*Obj156",
+        "sites": [
+          "mermaid.ts:82"
+        ]
+      },
+      {
+        "name": "toAnsi",
+        "goName": "ToAnsi",
+        "kind": "func",
+        "params": [
+          "art *Obj156",
+          "theme rt.Value"
+        ],
+        "ret": "*rt.Array[string]",
+        "sites": [
+          "mermaid.ts:62"
+        ]
+      }
+    ]
+  },
+  {
+    "package": "marked",
+    "goPackage": "pi-scriptgo/deps/stub",
+    "symbols": [
+      {
+        "name": "Marked",
+        "goName": "Marked",
+        "kind": "class",
+        "params": [
+          "args *rt.Array[*Obj26]"
+        ],
+        "ret": "*Marked",
+        "sites": [
+          "markdown.ts:235"
+        ]
+      }
+    ]
+  },
+  {
+    "package": "marked-cjk-friendly",
+    "goPackage": "pi-scriptgo/deps/stub",
+    "symbols": [
+      {
+        "name": "default",
+        "goName": "Default",
+        "kind": "func",
+        "ret": "*Obj26",
+        "sites": [
+          "markdown.ts:240"
+        ]
+      }
+    ]
+  },
+  {
+    "package": "minimatch",
+    "goPackage": "pi-scriptgo/deps/stub",
+    "symbols": [
+      {
+        "name": "Minimatch",
+        "goName": "Minimatch",
+        "kind": "class",
+        "params": [
+          "pattern string",
+          "options *Obj144"
+        ],
+        "ret": "*Minimatch",
+        "sites": [
+          "find.ts:228"
+        ]
+      },
+      {
+        "name": "minimatch",
+        "goName": "Minimatch",
+        "kind": "func",
+        "params": [
+          "p string",
+          "pattern string",
+          "options *Obj144"
+        ],
+        "ret": "bool",
+        "sites": [
+          "model-resolver.ts:379",
+          "model-resolver.ts:380",
+          "package-manager.ts:775",
+          "package-manager.ts:776",
+          "package-manager.ts:777",
+          "package-manager.ts:783",
+          "package-manager.ts:784",
+          "package-manager.ts:785"
+        ]
+      }
+    ]
+  },
+  {
+    "package": "module",
+    "symbols": [
+      {
+        "name": "createRequire",
+        "goName": "CreateRequire",
+        "kind": "func",
+        "params": [
+          "path rt.Value"
+        ],
+        "ret": "rt.Value",
+        "sites": [
+          "config.ts:520",
+          "photon.ts:21"
+        ]
+      }
+    ]
+  },
+  {
+    "package": "node:assert/strict",
+    "symbols": [
+      {
+        "name": "deepStrictEqual",
+        "goName": "DeepStrictEqual",
+        "kind": "func",
+        "params": [
+          "actual rt.Value",
+          "expected *rt.Array[*rt.Array[rt.Value]]",
+          "message rt.Value"
+        ],
+        "sites": [
+          "conformance.ts:102",
+          "conformance.ts:105",
+          "conformance.ts:106",
+          "conformance.ts:122",
+          "conformance.ts:123",
+          "conformance.ts:144",
+          "conformance.ts:156",
+          "conformance.ts:173",
+          "conformance.ts:176",
+          "conformance.ts:210",
+          "conformance.ts:211",
+          "conformance.ts:230",
+          "conformance.ts:298",
+          "conformance.ts:299",
+          "conformance.ts:300",
+          "conformance.ts:304",
+          "conformance.ts:325",
+          "conformance.ts:326",
+          "conformance.ts:353",
+          "conformance.ts:354",
+          "conformance.ts:355",
+          "conformance.ts:93"
+        ]
+      },
+      {
+        "name": "fail",
+        "goName": "Fail",
+        "kind": "func",
+        "params": [
+          "message rt.Value"
+        ],
+        "ret": "rt.Value",
+        "sites": [
+          "conformance.ts:37"
+        ]
+      },
+      {
+        "name": "ok",
+        "goName": "Ok",
+        "kind": "func",
+        "params": [
+          "value rt.Value",
+          "message rt.Value"
+        ],
+        "sites": [
+          "conformance.ts:111",
+          "conformance.ts:168",
+          "conformance.ts:199",
+          "conformance.ts:206",
+          "conformance.ts:30",
+          "conformance.ts:381",
+          "conformance.ts:382",
+          "conformance.ts:383",
+          "conformance.ts:71",
+          "conformance.ts:81"
+        ]
+      },
+      {
+        "name": "strictEqual",
+        "goName": "StrictEqual",
+        "kind": "func",
+        "params": [
+          "actual rt.Value",
+          "expected rt.Value",
+          "message rt.Value"
+        ],
+        "sites": [
+          "conformance.ts:103",
+          "conformance.ts:104",
+          "conformance.ts:121",
+          "conformance.ts:124",
+          "conformance.ts:125",
+          "conformance.ts:142",
+          "conformance.ts:143",
+          "conformance.ts:181",
+          "conformance.ts:185",
+          "conformance.ts:187",
+          "conformance.ts:227",
+          "conformance.ts:228",
+          "conformance.ts:229",
+          "conformance.ts:231",
+          "conformance.ts:263",
+          "conformance.ts:348",
+          "conformance.ts:349",
+          "conformance.ts:352",
+          "conformance.ts:369",
+          "conformance.ts:378",
+          "conformance.ts:379",
+          "conformance.ts:380",
+          "conformance.ts:39",
+          "conformance.ts:56",
+          "conformance.ts:57"
+        ]
+      }
+    ]
+  },
+  {
+    "package": "node:buffer",
+    "symbols": [
+      {
+        "name": "constants",
+        "goName": "Constants",
+        "kind": "var",
+        "ret": "rt.Value",
+        "sites": [
+          "exec.ts:11",
+          "exec.ts:56",
+          "exec.ts:57"
+        ]
+      }
+    ]
+  },
+  {
+    "package": "node:child_process",
+    "symbols": [
+      {
+        "name": "execSync",
+        "goName": "ExecSync",
+        "kind": "func",
+        "params": [
+          "command string",
+          "options rt.Value"
+        ],
+        "ret": "string",
+        "sites": [
+          "terminal-image.ts:57"
+        ]
+      },
+      {
+        "name": "spawn",
+        "goName": "Spawn",
+        "kind": "func",
+        "params": [
+          "command string",
+          "args *rt.Array[string]",
+          "options rt.Value"
+        ],
+        "ret": "*node_child_process.ChildProcess",
+        "sites": [
+          "child-process.ts:25",
+          "clipboard-command.ts:16",
+          "exec.ts:60",
+          "external-editor.ts:33",
+          "open-browser.ts:24",
+          "rpc-client.ts:94",
+          "session-share.ts:189",
+          "stdio.ts:23"
+        ]
+      },
+      {
+        "name": "spawnSync",
+        "goName": "SpawnSync",
+        "kind": "func",
+        "params": [
+          "command string",
+          "args *rt.Array[string]",
+          "options rt.Value"
+        ],
+        "ret": "*node_child_process.SpawnSyncResult",
+        "sites": [
+          "child-process.ts:35",
+          "session-selector.ts:679",
+          "session-share.ts:86"
+        ]
+      }
+    ]
+  },
+  {
+    "package": "node:crypto",
+    "symbols": [
+      {
+        "name": "createHash",
+        "goName": "CreateHash",
+        "kind": "func",
+        "params": [
+          "algorithm string",
+          "options rt.Value"
+        ],
+        "ret": "*node_crypto.Hash",
+        "sites": [
+          "client-settings.ts:166",
+          "naming.ts:25",
+          "oauth.ts:104",
+          "package-manager.ts:2414",
+          "program-resume.ts:66"
+        ]
+      },
+      {
+        "name": "randomBytes",
+        "goName": "RandomBytes",
+        "kind": "func",
+        "params": [
+          "size float64"
+        ],
+        "ret": "*rt.Bytes",
+        "sites": [
+          "openai-chatgpt.ts:50",
+          "output-files.ts:19"
+        ]
+      },
+      {
+        "name": "randomUUID",
+        "goName": "RandomUUID",
+        "kind": "var",
+        "ret": "func(rt.Value) string",
+        "sites": [
+          "cli.ts:76",
+          "clipboard.ts:35",
+          "interactive-mode.ts:3388",
+          "rpc-mode.ts:104",
+          "rpc-mode.ts:161",
+          "rpc-mode.ts:177",
+          "rpc-mode.ts:205",
+          "rpc-mode.ts:227",
+          "rpc-mode.ts:247",
+          "rpc-mode.ts:260",
+          "session-share.ts:34",
+          "windows-self-update.ts:74"
+        ]
+      }
+    ]
+  },
+  {
+    "package": "node:events",
+    "symbols": [
+      {
+        "name": "EventEmitter",
+        "goName": "EventEmitter",
+        "kind": "var",
+        "params": [
+          "options rt.Value"
+        ],
+        "ret": "*EventEmitter",
+        "sites": [
+          "event-bus.ts:13",
+          "http-dispatcher.ts:58",
+          "http-dispatcher.ts:59"
+        ]
+      }
+    ]
+  },
+  {
+    "package": "node:fs",
+    "symbols": [
+      {
+        "name": "accessSync",
+        "goName": "AccessSync",
+        "kind": "func",
+        "params": [
+          "path rt.Value",
+          "mode rt.Opt[float64]"
+        ],
+        "sites": [
+          "path-utils.ts:24",
+          "shell.ts:36"
+        ]
+      },
+      {
+        "name": "appendFileSync",
+        "goName": "AppendFileSync",
+        "kind": "func",
+        "params": [
+          "path rt.Value",
+          "data rt.Value",
+          "options rt.Value"
+        ],
+        "sites": [
+          "log.ts:55",
+          "terminal.ts:554",
+          "tui-main-screen.ts:332"
+        ]
+      },
+      {
+        "name": "chmodSync",
+        "goName": "ChmodSync",
+        "kind": "func",
+        "params": [
+          "path rt.Value",
+          "mode rt.Value"
+        ],
+        "sites": [
+          "cli.ts:31",
+          "package-manager.ts:304"
+        ]
+      },
+      {
+        "name": "constants",
+        "goName": "Constants",
+        "kind": "var",
+        "ret": "rt.Value",
+        "sites": [
+          "agent-session-runtime.ts:405",
+          "bash.ts:124",
+          "path-utils.ts:24",
+          "path-utils.ts:33",
+          "shell.ts:36"
+        ]
+      },
+      {
+        "name": "copyFileSync",
+        "goName": "CopyFileSync",
+        "kind": "func",
+        "params": [
+          "src rt.Value",
+          "dest rt.Value",
+          "mode rt.Opt[float64]"
+        ],
+        "sites": [
+          "agent-session-runtime.ts:405",
+          "windows-self-update.ts:82"
+        ]
+      },
+      {
+        "name": "createWriteStream",
+        "goName": "CreateWriteStream",
+        "kind": "func",
+        "params": [
+          "path rt.Value",
+          "options rt.Value"
+        ],
+        "ret": "rt.Value",
+        "sites": [
+          "output-files.ts:49"
+        ]
+      },
+      {
+        "name": "existsSync",
+        "goName": "ExistsSync",
+        "kind": "func",
+        "params": [
+          "path rt.Value"
+        ],
+        "ret": "bool",
+        "sites": [
+          "agent-session-runtime.ts:331",
+          "agent-session-runtime.ts:380",
+          "agent-session-runtime.ts:385",
+          "agent-session-runtime.ts:394",
+          "cli.ts:20",
+          "cli.ts:243",
+          "cli.ts:31",
+          "config.ts:205",
+          "config.ts:224",
+          "config.ts:85",
+          "interactive-mode.ts:359",
+          "loader.ts:780",
+          "loader.ts:786",
+          "loader.ts:799",
+          "loader.ts:802",
+          "loader.ts:820",
+          "loader.ts:85",
+          "loader.ts:888",
+          "package-manager-cli.ts:248",
+          "package-manager.ts:1154",
+          "package-manager.ts:1294",
+          "package-manager.ts:1320",
+          "package-manager.ts:1337",
+          "package-manager.ts:1426",
+          "package-manager.ts:1442",
+          "package-manager.ts:1509",
+          "package-manager.ts:1539",
+          "package-manager.ts:1576",
+          "package-manager.ts:1743",
+          "package-manager.ts:2055",
+          "package-manager.ts:2087",
+          "package-manager.ts:2106",
+          "package-manager.ts:2128",
+          "package-manager.ts:2140",
+          "package-manager.ts:2156",
+          "package-manager.ts:2172",
+          "package-manager.ts:2208",
+          "package-manager.ts:2231",
+          "package-manager.ts:2280",
+          "package-manager.ts:2298",
+          "package-manager.ts:2304",
+          "package-manager.ts:2311",
+          "package-manager.ts:2315",
+          "package-manager.ts:2382",
+          "package-manager.ts:2386",
+          "package-manager.ts:2495",
+          "package-manager.ts:2520",
+          "package-manager.ts:2593",
+          "package-manager.ts:2824",
+          "package-manager.ts:337",
+          "package-manager.ts:396",
+          "package-manager.ts:448",
+          "package-manager.ts:527",
+          "package-manager.ts:561",
+          "package-manager.ts:598",
+          "package-manager.ts:635",
+          "package-manager.ts:641",
+          "package-manager.ts:653",
+          "package-manager.ts:656",
+          "package-manager.ts:665",
+          "package-manager.ts:749",
+          "package-manager.ts:988",
+          "package-manager.ts:992",
+          "package-manager.ts:997",
+          "resource-loader.ts:1103",
+          "resource-loader.ts:1132",
+          "resource-loader.ts:1255",
+          "resource-loader.ts:1260",
+          "resource-loader.ts:1269",
+          "resource-loader.ts:1274",
+          "resource-loader.ts:202",
+          "resource-loader.ts:218",
+          "resource-loader.ts:631",
+          "resource-loader.ts:648",
+          "resource-loader.ts:663",
+          "resource-loader.ts:681",
+          "resource-loader.ts:701",
+          "resource-loader.ts:715",
+          "resource-loader.ts:86",
+          "resource-loader.ts:865",
+          "session-cwd.ts:24",
+          "session-export.ts:42",
+          "session-selector.ts:695",
+          "source-resolver.ts:83",
+          "theme.ts:439",
+          "theme.ts:502",
+          "theme.ts:758",
+          "theme.ts:775",
+          "trust-manager.ts:107",
+          "trust-manager.ts:199",
+          "trust-manager.ts:205",
+          "windows-self-update.ts:76"
+        ]
+      },
+      {
+        "name": "globSync",
+        "goName": "GlobSync",
+        "kind": "func",
+        "params": [
+          "pattern rt.Value",
+          "options rt.Value"
+        ],
+        "ret": "*rt.Array[string]",
+        "sites": [
+          "package-manager.ts:365"
+        ]
+      },
+      {
+        "name": "mkdirSync",
+        "goName": "MkdirSync",
+        "kind": "func",
+        "params": [
+          "path rt.Value",
+          "options rt.Value"
+        ],
+        "ret": "rt.Opt[string]",
+        "sites": [
+          "agent-session-runtime.ts:386",
+          "config.ts:232",
+          "crash-log.ts:43",
+          "interactive-mode.ts:7248",
+          "log.ts:47",
+          "oauth.ts:103",
+          "package-manager-cli.ts:246",
+          "package-manager-cli.ts:255",
+          "package-manager.ts:2119",
+          "package-manager.ts:2299",
+          "package-manager.ts:2312",
+          "package-manager.ts:303",
+          "session-export.ts:42",
+          "trust-manager.ts:141",
+          "trust-manager.ts:147",
+          "tui-main-screen.ts:331",
+          "tui-main-screen.ts:536",
+          "tui-main-screen.ts:581",
+          "windows-self-update.ts:80"
+        ]
+      },
+      {
+        "name": "mkdtempSync",
+        "goName": "MkdtempSync",
+        "kind": "func",
+        "params": [
+          "prefix string",
+          "options rt.Value"
+        ],
+        "ret": "string",
+        "sites": [
+          "external-editor.ts:17",
+          "package-manager-cli.ts:256",
+          "session-share.ts:60"
+        ]
+      },
+      {
+        "name": "readFileSync",
+        "goName": "ReadFileSync",
+        "kind": "func",
+        "params": [
+          "path rt.Value",
+          "options rt.Value"
+        ],
+        "ret": "string",
+        "sites": [
+          "agent-session.ts:2325",
+          "cli.ts:22",
+          "config.ts:224",
+          "config.ts:88",
+          "crash-log.ts:27",
+          "earendil-announcement.ts:20",
+          "external-editor.ts:51",
+          "interactive-mode.ts:1546",
+          "package-manager-cli.ts:72",
+          "package-manager.ts:1745",
+          "package-manager.ts:2159",
+          "package-manager.ts:22",
+          "package-manager.ts:339",
+          "pi-manifest.ts:20",
+          "resource-loader.ts:204",
+          "resource-loader.ts:225",
+          "resource-loader.ts:87",
+          "restore-sandbox-env.ts:26",
+          "session-share.ts:132",
+          "source-resolver.ts:25",
+          "theme.ts:387",
+          "theme.ts:388",
+          "theme.ts:494",
+          "theme.ts:505",
+          "theme.ts:552",
+          "trust-manager.ts:113",
+          "wsl.ts:10"
+        ]
+      },
+      {
+        "name": "readdirSync",
+        "goName": "ReaddirSync",
+        "kind": "func",
+        "params": [
+          "path rt.Value",
+          "options rt.Value"
+        ],
+        "ret": "*rt.Array[rt.Value]",
+        "sites": [
+          "loader.ts:827",
+          "package-manager-cli.ts:173",
+          "package-manager-cli.ts:190",
+          "package-manager.ts:2284",
+          "package-manager.ts:403",
+          "package-manager.ts:455",
+          "package-manager.ts:567",
+          "package-manager.ts:604",
+          "package-manager.ts:678",
+          "resource-loader.ts:1137",
+          "theme.ts:443"
+        ]
+      },
+      {
+        "name": "realpathSync",
+        "goName": "RealpathSync",
+        "kind": "func",
+        "params": [
+          "path rt.Value",
+          "options rt.Value"
+        ],
+        "ret": "string",
+        "sites": [
+          "package-manager.ts:2055",
+          "package-manager.ts:2091",
+          "paths.ts:30"
+        ]
+      },
+      {
+        "name": "renameSync",
+        "goName": "RenameSync",
+        "kind": "func",
+        "params": [
+          "oldPath rt.Value",
+          "newPath rt.Value"
+        ],
+        "sites": [
+          "log.ts:52",
+          "package-manager-cli.ts:161",
+          "package-manager-cli.ts:266",
+          "windows-self-update.ts:81"
+        ]
+      },
+      {
+        "name": "rmSync",
+        "goName": "RmSync",
+        "kind": "func",
+        "params": [
+          "path rt.Value",
+          "options rt.Value"
+        ],
+        "sites": [
+          "agent-session-runtime.ts:413",
+          "crash-log.ts:166",
+          "external-editor.ts:61",
+          "interactive-mode.ts:6085",
+          "package-manager-cli.ts:163",
+          "package-manager-cli.ts:180",
+          "package-manager-cli.ts:192",
+          "package-manager-cli.ts:270",
+          "package-manager.ts:2120",
+          "package-manager.ts:2132",
+          "package-manager.ts:2212",
+          "package-manager.ts:2270",
+          "package-manager.ts:2271",
+          "package-manager.ts:2289",
+          "session-share.ts:105",
+          "windows-self-update.ts:56"
+        ]
+      },
+      {
+        "name": "statSync",
+        "goName": "StatSync",
+        "kind": "func",
+        "params": [
+          "path rt.Value",
+          "options rt.Value"
+        ],
+        "ret": "*node_fs.Stats",
+        "sites": [
+          "loader.ts:888",
+          "log.ts:64",
+          "package-manager.ts:1581",
+          "package-manager.ts:2827",
+          "package-manager.ts:414",
+          "package-manager.ts:466",
+          "package-manager.ts:489",
+          "package-manager.ts:576",
+          "package-manager.ts:613",
+          "package-manager.ts:689",
+          "package-manager.ts:756",
+          "paths.ts:82",
+          "resource-loader.ts:1060",
+          "resource-loader.ts:1109",
+          "resource-loader.ts:1142",
+          "resource-loader.ts:220",
+          "resource-loader.ts:857",
+          "source-resolver.ts:83",
+          "terminal.ts:188"
+        ]
+      },
+      {
+        "name": "unlinkSync",
+        "goName": "UnlinkSync",
+        "kind": "func",
+        "params": [
+          "path rt.Value"
+        ],
+        "sites": [
+          "clipboard.ts:51"
+        ]
+      },
+      {
+        "name": "watch",
+        "goName": "Watch",
+        "kind": "func",
+        "params": [
+          "filename rt.Value",
+          "listener func(string, rt.Value)"
+        ],
+        "ret": "rt.Value",
+        "sites": [
+          "fs-watch.ts:23"
+        ]
+      },
+      {
+        "name": "writeFileSync",
+        "goName": "WriteFileSync",
+        "kind": "func",
+        "params": [
+          "file rt.Value",
+          "data rt.Value",
+          "options rt.Value"
+        ],
+        "sites": [
+          "cli.ts:32",
+          "clipboard.ts:37",
+          "config.ts:233",
+          "crash-log.ts:44",
+          "external-editor.ts:19",
+          "interactive-mode.ts:3390",
+          "interactive-mode.ts:7249",
+          "package-manager-cli.ts:160",
+          "package-manager-cli.ts:261",
+          "package-manager-cli.ts:262",
+          "package-manager.ts:2239",
+          "package-manager.ts:2306",
+          "package-manager.ts:2316",
+          "session-export.ts:43",
+          "trust-manager.ts:142",
+          "tui-main-screen.ts:537",
+          "tui-main-screen.ts:605"
+        ]
+      },
+      {
+        "name": "writeSync",
+        "goName": "WriteSync",
+        "kind": "func",
+        "params": [
+          "fd float64",
+          "string_ string",
+          "position rt.Value",
+          "encoding rt.Value"
+        ],
+        "ret": "float64",
+        "sites": [
+          "terminal.ts:544"
+        ]
+      }
+    ]
+  },
+  {
+    "package": "node:fs/promises",
+    "symbols": [
+      {
+        "name": "access",
+        "goName": "Access",
+        "kind": "func",
+        "params": [
+          "path rt.Value",
+          "mode rt.Opt[float64]"
+        ],
+        "ret": "*rt.Promise[rt.Void]",
+        "sites": [
+          "bash.ts:124",
+          "file-processor.ts:36",
+          "path-utils.ts:33"
+        ]
+      },
+      {
+        "name": "open",
+        "goName": "Open",
+        "kind": "func",
+        "params": [
+          "path rt.Value",
+          "flags rt.Value",
+          "mode rt.Value"
+        ],
+        "ret": "*rt.Promise[rt.Value]",
+        "sites": [
+          "mime.ts:26",
+          "output-accumulator.ts:135"
+        ]
+      },
+      {
+        "name": "readFile",
+        "goName": "ReadFile",
+        "kind": "func",
+        "params": [
+          "path rt.Value",
+          "options rt.Value"
+        ],
+        "ret": "*rt.Promise[*rt.Bytes]",
+        "sites": [
+          "file-processor.ts:53",
+          "file-processor.ts:77",
+          "huggingface.ts:39",
+          "model-config.ts:174",
+          "wasm.ts:26"
+        ]
+      },
+      {
+        "name": "readdir",
+        "goName": "Readdir",
+        "kind": "var",
+        "ret": "rt.Value",
+        "sites": [
+          "ls.ts:45"
+        ]
+      },
+      {
+        "name": "realpath",
+        "goName": "Realpath",
+        "kind": "func",
+        "params": [
+          "path rt.Value",
+          "options rt.Value"
+        ],
+        "ret": "*rt.Promise[string]",
+        "sites": [
+          "file-mutation-queue.ts:19"
+        ]
+      },
+      {
+        "name": "rm",
+        "goName": "Rm",
+        "kind": "func",
+        "params": [
+          "path rt.Value",
+          "options rt.Value"
+        ],
+        "ret": "*rt.Promise[rt.Void]",
+        "sites": [
+          "output-files.ts:60"
+        ]
+      },
+      {
+        "name": "stat",
+        "goName": "Stat",
+        "kind": "func",
+        "params": [
+          "path rt.Value",
+          "opts rt.Value"
+        ],
+        "ret": "*rt.Promise[*node_fs.Stats]",
+        "sites": [
+          "file-processor.ts:43",
+          "grep.ts:67",
+          "ls.ts:44"
+        ]
+      },
+      {
+        "name": "unlink",
+        "goName": "Unlink",
+        "kind": "func",
+        "params": [
+          "path rt.Value"
+        ],
+        "ret": "*rt.Promise[rt.Void]",
+        "sites": [
+          "session-selector.ts:701"
+        ]
+      },
+      {
+        "name": "writeFile",
+        "goName": "WriteFile",
+        "kind": "func",
+        "params": [
+          "file rt.Value",
+          "data rt.Value",
+          "options rt.Value"
+        ],
+        "ret": "*rt.Promise[rt.Void]",
+        "sites": [
+          "output-files.ts:26",
+          "zip.ts:71"
+        ]
+      }
+    ]
+  },
+  {
+    "package": "node:http",
+    "symbols": [
+      {
+        "name": "createServer",
+        "goName": "CreateServer",
+        "kind": "func",
+        "params": [
+          "requestListener func(*node_http.IncomingMessage, rt.Value)"
+        ],
+        "ret": "*node_http.Server",
+        "sites": [
+          "callback-server.ts:78",
+          "callback.ts:69",
+          "openai-chatgpt.ts:94"
+        ]
+      }
+    ]
+  },
+  {
+    "package": "node:module",
+    "symbols": [
+      {
+        "name": "createRequire",
+        "goName": "CreateRequire",
+        "kind": "func",
+        "params": [
+          "path rt.Value"
+        ],
+        "ret": "rt.Value",
+        "sites": [
+          "loader.ts:42",
+          "native-module-path.ts:5",
+          "native-platform.ts:5",
+          "wasm.ts:22"
+        ]
+      },
+      {
+        "name": "registerHooks",
+        "goName": "RegisterHooks",
+        "kind": "func",
+        "params": [
+          "options rt.Value"
+        ],
+        "ret": "rt.Value",
+        "sites": [
+          "source-resolver.ts:45"
+        ]
+      }
+    ]
+  },
+  {
+    "package": "node:os",
+    "symbols": [
+      {
+        "name": "constants",
+        "goName": "Constants",
+        "kind": "var",
+        "ret": "rt.Value",
+        "sites": [
+          "bash.ts:182",
+          "exec.ts:153"
+        ]
+      },
+      {
+        "name": "homedir",
+        "goName": "Homedir",
+        "kind": "func",
+        "ret": "string",
+        "sites": [
+          "huggingface.ts:54",
+          "package-manager.ts:298",
+          "paths.ts:133",
+          "paths.ts:73",
+          "runtime.ts:93",
+          "runtime.ts:95",
+          "terminal-image.ts:821",
+          "trust-manager.ts:194"
+        ]
+      },
+      {
+        "name": "platform",
+        "goName": "Platform",
+        "kind": "func",
+        "ret": "string",
+        "sites": [
+          "clipboard.ts:63",
+          "clipboard.ts:87"
+        ]
+      },
+      {
+        "name": "release",
+        "goName": "Release",
+        "kind": "func",
+        "ret": "string",
+        "sites": [
+          "bug-report.ts:74"
+        ]
+      },
+      {
+        "name": "tmpdir",
+        "goName": "Tmpdir",
+        "kind": "func",
+        "ret": "string",
+        "sites": [
+          "clipboard.ts:35",
+          "external-editor.ts:17",
+          "interactive-mode.ts:3386",
+          "output-files.ts:19",
+          "session-share.ts:60",
+          "tui-main-screen.ts:523"
+        ]
+      },
+      {
+        "name": "version",
+        "goName": "Version",
+        "kind": "func",
+        "ret": "string",
+        "sites": [
+          "bug-report.ts:75"
+        ]
+      }
+    ]
+  },
+  {
+    "package": "node:path",
+    "symbols": [
+      {
+        "name": "basename",
+        "goName": "Basename",
+        "kind": "func",
+        "params": [
+          "path string",
+          "suffix rt.Opt[string]"
+        ],
+        "ret": "string",
+        "sites": [
+          "agent-session-runtime.ts:389",
+          "agent-session.ts:3502",
+          "config-selector.ts:122",
+          "config-selector.ts:123",
+          "interactive-mode.ts:1276",
+          "package-manager.ts:2003",
+          "package-manager.ts:2185",
+          "package-manager.ts:764",
+          "package-manager.ts:769",
+          "package-manager.ts:798",
+          "read.ts:72",
+          "read.ts:74",
+          "resource-loader.ts:259",
+          "resource-loader.ts:290",
+          "runtime.ts:366",
+          "windows-self-update.ts:15"
+        ]
+      },
+      {
+        "name": "default",
+        "goName": "Default",
+        "kind": "var",
+        "ret": "rt.Value",
+        "sites": [
+          "changelog.ts:50",
+          "changelog.ts:51",
+          "changelog.ts:65",
+          "radius-mcp.ts:43"
+        ]
+      },
+      {
+        "name": "delimiter",
+        "goName": "Delimiter",
+        "kind": "var",
+        "ret": "string",
+        "sites": [
+          "package-manager-cli.ts:131",
+          "shell.ts:205",
+          "shell.ts:207"
+        ]
+      },
+      {
+        "name": "dirname",
+        "goName": "Dirname",
+        "kind": "func",
+        "params": [
+          "path string"
+        ],
+        "ret": "string",
+        "sites": [
+          "agent-session.ts:3485",
+          "config-selector.ts:123",
+          "config-selector.ts:859",
+          "config.ts:232",
+          "crash-log.ts:43",
+          "interactive-mode.ts:7248",
+          "loader.ts:625",
+          "loader.ts:75",
+          "log.ts:47",
+          "model-runtime.ts:226",
+          "native-module-path.ts:15",
+          "native-module-path.ts:20",
+          "native-module-path.ts:28",
+          "package-manager-cli.ts:128",
+          "package-manager.ts:1583",
+          "package-manager.ts:2119",
+          "package-manager.ts:2185",
+          "package-manager.ts:2278",
+          "package-manager.ts:2281",
+          "package-manager.ts:2293",
+          "package-manager.ts:2339",
+          "package-manager.ts:2742",
+          "package-manager.ts:2792",
+          "package-manager.ts:530",
+          "package-manager.ts:549",
+          "package-manager.ts:767",
+          "package-manager.ts:801",
+          "read.ts:47",
+          "read.ts:74",
+          "resource-loader.ts:249",
+          "resource-loader.ts:296",
+          "session-export.ts:41",
+          "trust-manager.ts:141",
+          "trust-manager.ts:146",
+          "trust-manager.ts:209",
+          "trust-manager.ts:60",
+          "trust-manager.ts:70",
+          "tui-main-screen.ts:331",
+          "tui-main-screen.ts:536",
+          "windows-self-update.ts:18",
+          "windows-self-update.ts:80"
+        ]
+      },
+      {
+        "name": "extname",
+        "goName": "Extname",
+        "kind": "func",
+        "params": [
+          "path string"
+        ],
+        "ret": "string",
+        "sites": [
+          "loader.ts:47",
+          "source-resolver.ts:74"
+        ]
+      },
+      {
+        "name": "isAbsolute",
+        "goName": "IsAbsolute",
+        "kind": "func",
+        "params": [
+          "path string"
+        ],
+        "ret": "bool",
+        "sites": [
+          "footer.ts:41",
+          "interactive-mode.ts:1582",
+          "interactive-mode.ts:1647",
+          "package-manager.ts:740",
+          "paths.ts:150",
+          "paths.ts:159",
+          "program-resume.ts:81",
+          "program-resume.ts:82",
+          "read.ts:53",
+          "terminal-image.ts:837"
+        ]
+      },
+      {
+        "name": "join",
+        "goName": "Join",
+        "kind": "func",
+        "params": [
+          "paths *rt.Array[string]"
+        ],
+        "ret": "string",
+        "sites": [
+          "agent-session-runtime.ts:389",
+          "agent-session-runtime.ts:395",
+          "agent-session-services.ts:143",
+          "agent-session-services.ts:144",
+          "auth-guidance.ts:10",
+          "auth-guidance.ts:9",
+          "bug-report.ts:202",
+          "cli.ts:141",
+          "cli.ts:155",
+          "cli.ts:156",
+          "cli.ts:234",
+          "cli.ts:449",
+          "cli.ts:487",
+          "cli.ts:567",
+          "clipboard.ts:35",
+          "config-selector.ts:848",
+          "config.ts:139",
+          "config.ts:140",
+          "crash-log.ts:22",
+          "external-editor.ts:17",
+          "external-editor.ts:18",
+          "huggingface.ts:52",
+          "huggingface.ts:53",
+          "huggingface.ts:54",
+          "index.ts:368",
+          "interactive-mode.ts:1546",
+          "interactive-mode.ts:3389",
+          "interactive-mode.ts:6504",
+          "loader.ts:779",
+          "loader.ts:797",
+          "loader.ts:798",
+          "loader.ts:830",
+          "loader.ts:84",
+          "loader.ts:878",
+          "loader.ts:882",
+          "model-runtime.ts:221",
+          "model-runtime.ts:226",
+          "models-store.ts:52",
+          "native-module-path.ts:20",
+          "native-module-path.ts:26",
+          "native-module-path.ts:27",
+          "native-module-path.ts:28",
+          "native-platform.ts:31",
+          "oauth.ts:106",
+          "oauth.ts:72",
+          "output-files.ts:19",
+          "package-manager-cli.ts:135",
+          "package-manager-cli.ts:157",
+          "package-manager-cli.ts:158",
+          "package-manager-cli.ts:170",
+          "package-manager-cli.ts:180",
+          "package-manager-cli.ts:188",
+          "package-manager-cli.ts:192",
+          "package-manager-cli.ts:210",
+          "package-manager-cli.ts:228",
+          "package-manager-cli.ts:244",
+          "package-manager-cli.ts:245",
+          "package-manager-cli.ts:247",
+          "package-manager-cli.ts:256",
+          "package-manager-cli.ts:261",
+          "package-manager-cli.ts:262",
+          "package-manager-cli.ts:64",
+          "package-manager-cli.ts:640",
+          "package-manager-cli.ts:641",
+          "package-manager-cli.ts:69",
+          "package-manager.ts:1042",
+          "package-manager.ts:1742",
+          "package-manager.ts:2127",
+          "package-manager.ts:2155",
+          "package-manager.ts:2185",
+          "package-manager.ts:2207",
+          "package-manager.ts:2303",
+          "package-manager.ts:2314",
+          "package-manager.ts:2326",
+          "package-manager.ts:2328",
+          "package-manager.ts:2339",
+          "package-manager.ts:2363",
+          "package-manager.ts:2367",
+          "package-manager.ts:2369",
+          "package-manager.ts:2374",
+          "package-manager.ts:2407",
+          "package-manager.ts:2409",
+          "package-manager.ts:2433",
+          "package-manager.ts:2455",
+          "package-manager.ts:2494",
+          "package-manager.ts:2513",
+          "package-manager.ts:2519",
+          "package-manager.ts:2582",
+          "package-manager.ts:2592",
+          "package-manager.ts:2689",
+          "package-manager.ts:2690",
+          "package-manager.ts:2691",
+          "package-manager.ts:2692",
+          "package-manager.ts:2695",
+          "package-manager.ts:2696",
+          "package-manager.ts:2697",
+          "package-manager.ts:2698",
+          "package-manager.ts:2700",
+          "package-manager.ts:302",
+          "package-manager.ts:336",
+          "package-manager.ts:408",
+          "package-manager.ts:462",
+          "package-manager.ts:483",
+          "package-manager.ts:527",
+          "package-manager.ts:545",
+          "package-manager.ts:572",
+          "package-manager.ts:609",
+          "package-manager.ts:634",
+          "package-manager.ts:651",
+          "package-manager.ts:652",
+          "package-manager.ts:683",
+          "paths.ts:136",
+          "resource-loader.ts:1031",
+          "resource-loader.ts:1032",
+          "resource-loader.ts:1033",
+          "resource-loader.ts:1034",
+          "resource-loader.ts:1037",
+          "resource-loader.ts:1038",
+          "resource-loader.ts:1039",
+          "resource-loader.ts:1040",
+          "resource-loader.ts:1094",
+          "resource-loader.ts:1142",
+          "resource-loader.ts:1153",
+          "resource-loader.ts:1254",
+          "resource-loader.ts:1259",
+          "resource-loader.ts:1268",
+          "resource-loader.ts:1273",
+          "resource-loader.ts:217",
+          "resource-loader.ts:257",
+          "resource-loader.ts:259",
+          "resource-loader.ts:290",
+          "resource-loader.ts:85",
+          "resource-loader.ts:864",
+          "runtime.ts:95",
+          "sdk.ts:196",
+          "sdk.ts:197",
+          "session-share.ts:60",
+          "session-share.ts:66",
+          "session-share.ts:67",
+          "shell.ts:263",
+          "terminal.ts:191",
+          "theme.ts:384",
+          "theme.ts:385",
+          "theme.ts:418",
+          "theme.ts:447",
+          "theme.ts:501",
+          "theme.ts:755",
+          "tool.ts:121",
+          "trust-manager.ts:195",
+          "trust-manager.ts:198",
+          "trust-manager.ts:199",
+          "trust-manager.ts:204",
+          "trust-manager.ts:221",
+          "tui-main-screen.ts:329",
+          "tui-main-screen.ts:523",
+          "tui-main-screen.ts:582",
+          "windows-self-update.ts:16",
+          "windows-self-update.ts:74",
+          "windows-self-update.ts:79"
+        ]
+      },
+      {
+        "name": "parse",
+        "goName": "Parse",
+        "kind": "func",
+        "params": [
+          "path string"
+        ],
+        "ret": "*node_path.ParsedPath",
+        "sites": [
+          "agent-session-runtime.ts:392"
+        ]
+      },
+      {
+        "name": "posix",
+        "goName": "Posix",
+        "kind": "var",
+        "ret": "rt.Value",
+        "sites": [
+          "interactive-mode.ts:1638",
+          "interactive-mode.ts:1703",
+          "paths.ts:54"
+        ]
+      },
+      {
+        "name": "relative",
+        "goName": "Relative",
+        "kind": "func",
+        "params": [
+          "from string",
+          "to string"
+        ],
+        "ret": "string",
+        "sites": [
+          "config-selector.ts:787",
+          "config-selector.ts:789",
+          "config-selector.ts:797",
+          "config-selector.ts:804",
+          "config-selector.ts:855",
+          "config-selector.ts:860",
+          "footer.ts:38",
+          "interactive-mode.ts:1641",
+          "package-manager.ts:1684",
+          "package-manager.ts:332",
+          "package-manager.ts:368",
+          "package-manager.ts:422",
+          "package-manager.ts:472",
+          "package-manager.ts:497",
+          "package-manager.ts:582",
+          "package-manager.ts:619",
+          "package-manager.ts:697",
+          "package-manager.ts:738",
+          "package-manager.ts:763",
+          "package-manager.ts:768",
+          "package-manager.ts:797",
+          "package-manager.ts:802",
+          "paths.ts:156",
+          "read.ts:48",
+          "windows-self-update.ts:79"
+        ]
+      },
+      {
+        "name": "resolve",
+        "goName": "Resolve",
+        "kind": "func",
+        "params": [
+          "paths *rt.Array[string]"
+        ],
+        "ret": "string",
+        "sites": [
+          "agent-dir-arg.ts:22",
+          "file-mutation-queue.ts:17",
+          "footer.ts:36",
+          "footer.ts:37",
+          "index.ts:1017",
+          "index.ts:803",
+          "interactive-mode.ts:1581",
+          "interactive-mode.ts:1582",
+          "interactive-mode.ts:1641",
+          "loader.ts:76",
+          "loader.ts:785",
+          "loader.ts:82",
+          "loader.ts:869",
+          "loader.ts:98",
+          "package-manager-cli.ts:63",
+          "package-manager.ts:2168",
+          "package-manager.ts:2170",
+          "package-manager.ts:2277",
+          "package-manager.ts:2422",
+          "package-manager.ts:2423",
+          "package-manager.ts:2624",
+          "package-manager.ts:366",
+          "package-manager.ts:525",
+          "package-manager.ts:540",
+          "package-manager.ts:640",
+          "package-manager.ts:748",
+          "paths.ts:150",
+          "read.ts:48",
+          "resource-loader.ts:1029",
+          "resource-loader.ts:1060",
+          "resource-loader.ts:1282",
+          "resource-loader.ts:993",
+          "runtime.ts:120",
+          "source-resolver.ts:24",
+          "source-resolver.ts:71",
+          "source-resolver.ts:81",
+          "windows-self-update.ts:13",
+          "windows-self-update.ts:9"
+        ]
+      },
+      {
+        "name": "sep",
+        "goName": "Sep",
+        "kind": "var",
+        "ret": "string",
+        "sites": [
+          "footer.ts:41",
+          "footer.ts:44",
+          "interactive-mode.ts:1646",
+          "package-manager.ts:2171",
+          "package-manager.ts:2424",
+          "package-manager.ts:294",
+          "package-manager.ts:369",
+          "package-manager.ts:740",
+          "paths.ts:159",
+          "paths.ts:166",
+          "read.ts:44",
+          "read.ts:52",
+          "resource-loader.ts:1286",
+          "source-resolver.ts:72"
+        ]
+      },
+      {
+        "name": "toNamespacedPath",
+        "goName": "ToNamespacedPath",
+        "kind": "func",
+        "params": [
+          "path string"
+        ],
+        "ret": "string",
+        "sites": [
+          "windows-self-update.ts:9"
+        ]
+      },
+      {
+        "name": "win32",
+        "goName": "Win32",
+        "kind": "var",
+        "ret": "rt.Value",
+        "sites": [
+          "paths.ts:49",
+          "paths.ts:54",
+          "powershell.ts:47",
+          "shell.ts:14",
+          "shell.ts:183",
+          "shell.ts:19",
+          "shell.ts:190",
+          "shell.ts:81",
+          "shell.ts:95",
+          "shell.ts:97"
+        ]
+      }
+    ]
+  },
+  {
+    "package": "node:perf_hooks",
+    "symbols": [
+      {
+        "name": "performance",
+        "goName": "Performance",
+        "kind": "var",
+        "ret": "rt.Value",
+        "sites": [
+          "tui.ts:1148",
+          "tui.ts:1182",
+          "tui.ts:1197",
+          "tui.ts:1205"
+        ]
+      }
+    ]
+  },
+  {
+    "package": "node:process",
+    "symbols": [
+      {
+        "name": "default",
+        "goName": "Default",
+        "kind": "var",
+        "ret": "rt.Value",
+        "sites": [
+          "stdio.ts:100",
+          "stdio.ts:11",
+          "stdio.ts:19",
+          "stdio.ts:32",
+          "stdio.ts:46",
+          "stdio.ts:49"
+        ]
+      }
+    ]
+  },
+  {
+    "package": "node:readline",
+    "symbols": [
+      {
+        "name": "createInterface",
+        "goName": "CreateInterface",
+        "kind": "func",
+        "params": [
+          "options rt.Value"
+        ],
+        "ret": "*node_readline.Interface",
+        "sites": [
+          "cli.ts:104",
+          "cli.ts:52",
+          "find.ts:255",
+          "grep.ts:179",
+          "main.ts:330"
+        ]
+      }
+    ]
+  },
+  {
+    "package": "node:readline/promises",
+    "symbols": [
+      {
+        "name": "createInterface",
+        "goName": "CreateInterface",
+        "kind": "func",
+        "params": [
+          "options rt.Value"
+        ],
+        "ret": "*node_readline_promises.Interface",
+        "sites": [
+          "terminal-question.ts:13"
+        ]
+      }
+    ]
+  },
+  {
+    "package": "node:string_decoder",
+    "symbols": [
+      {
+        "name": "StringDecoder",
+        "goName": "StringDecoder",
+        "kind": "class",
+        "params": [
+          "encoding rt.Value"
+        ],
+        "ret": "*StringDecoder",
+        "sites": [
+          "exec.ts:70",
+          "exec.ts:71",
+          "jsonl.ts:22"
+        ]
+      }
+    ]
+  },
+  {
+    "package": "node:timers/promises",
+    "symbols": [
+      {
+        "name": "setTimeout",
+        "goName": "SetTimeout",
+        "kind": "func",
+        "params": [
+          "delay rt.Opt[float64]",
+          "value rt.Value",
+          "options rt.Value"
+        ],
+        "ret": "*rt.Promise[rt.Value]",
+        "sites": [
+          "runtime.ts:355"
+        ]
+      }
+    ]
+  },
+  {
+    "package": "node:url",
+    "symbols": [
+      {
+        "name": "fileURLToPath",
+        "goName": "FileURLToPath",
+        "kind": "func",
+        "params": [
+          "url rt.Value",
+          "options rt.Value"
+        ],
+        "ret": "string",
+        "sites": [
+          "loader.ts:47",
+          "loader.ts:75",
+          "loader.ts:88",
+          "native-module-path.ts:15",
+          "paths.ts:141",
+          "source-resolver.ts:23"
+        ]
+      },
+      {
+        "name": "pathToFileURL",
+        "goName": "PathToFileURL",
+        "kind": "func",
+        "params": [
+          "path string",
+          "options rt.Value"
+        ],
+        "ret": "*node_url.URL",
+        "sites": [
+          "render-utils.ts:18",
+          "runtime.ts:366",
+          "source-resolver.ts:54",
+          "terminal-image.ts:838"
+        ]
+      }
+    ]
+  },
+  {
+    "package": "node:worker_threads",
+    "symbols": [
+      {
+        "name": "Worker",
+        "goName": "Worker",
+        "kind": "class",
+        "params": [
+          "filename rt.Value",
+          "options rt.Value"
+        ],
+        "ret": "*Worker",
+        "sites": [
+          "host.ts:33",
+          "image-resize.ts:25"
+        ]
+      },
+      {
+        "name": "parentPort",
+        "goName": "ParentPort",
+        "kind": "var",
+        "ret": "rt.Value",
+        "sites": [
+          "image-resize-worker.ts:21",
+          "worker.ts:18",
+          "worker.ts:30",
+          "worker.ts:35"
+        ]
+      },
+      {
+        "name": "workerData",
+        "goName": "WorkerData",
+        "kind": "var",
+        "ret": "rt.Value",
+        "sites": [
+          "worker.ts:36"
+        ]
+      }
+    ]
+  },
+  {
+    "package": "node:zlib",
+    "symbols": [
+      {
+        "name": "crc32",
+        "goName": "Crc32",
+        "kind": "func",
+        "params": [
+          "data rt.Value",
+          "value rt.Opt[float64]"
+        ],
+        "ret": "float64",
+        "sites": [
+          "zip.ts:27"
+        ]
+      },
+      {
+        "name": "deflateRawSync",
+        "goName": "DeflateRawSync",
+        "kind": "func",
+        "params": [
+          "buf rt.Value",
+          "options rt.Value"
+        ],
+        "ret": "*rt.Bytes",
+        "sites": [
+          "zip.ts:26"
+        ]
+      }
+    ]
+  },
+  {
+    "package": "openai",
+    "goPackage": "pi-scriptgo/deps/stub",
+    "symbols": [
+      {
+        "name": "AzureOpenAI",
+        "goName": "AzureOpenAI",
+        "kind": "class",
+        "params": [
+          "__0 *Obj31"
+        ],
+        "ret": "*AzureOpenAI",
+        "sites": [
+          "azure-openai-responses.ts:159"
+        ]
+      },
+      {
+        "name": "default",
+        "goName": "Default",
+        "kind": "class",
+        "params": [
+          "clientOptions *Obj115"
+        ],
+        "ret": "*Default",
+        "sites": [
+          "openai-completions.ts:709",
+          "openai-responses.ts:327",
+          "openrouter-images.ts:172"
+        ]
+      }
+    ]
+  },
+  {
+    "package": "os",
+    "symbols": [
+      {
+        "name": "arch",
+        "goName": "Arch",
+        "kind": "func",
+        "ret": "string",
+        "sites": [
+          "tools-manager.ts:252",
+          "tools-manager.ts:364",
+          "tools-manager.ts:367"
+        ]
+      },
+      {
+        "name": "homedir",
+        "goName": "Homedir",
+        "kind": "func",
+        "ret": "string",
+        "sites": [
+          "autocomplete.ts:549",
+          "autocomplete.ts:553",
+          "config.ts:224",
+          "config.ts:248",
+          "config.ts:651"
+        ]
+      },
+      {
+        "name": "platform",
+        "goName": "Platform",
+        "kind": "func",
+        "ret": "string",
+        "sites": [
+          "tools-manager.ts:211",
+          "tools-manager.ts:251",
+          "tools-manager.ts:357",
+          "tools-manager.ts:364",
+          "tools-manager.ts:367",
+          "tools-manager.ts:77"
+        ]
+      },
+      {
+        "name": "tmpdir",
+        "goName": "Tmpdir",
+        "kind": "func",
+        "ret": "string",
+        "sites": [
+          "clipboard-image.ts:119"
+        ]
+      }
+    ]
+  },
+  {
+    "package": "partial-json",
+    "goPackage": "pi-scriptgo/deps/stub",
+    "symbols": [
+      {
+        "name": "parse",
+        "goName": "Parse",
+        "kind": "func",
+        "params": [
+          "jsonString string",
+          "allowPartial rt.Opt[float64]"
+        ],
+        "ret": "rt.Value",
+        "sites": [
+          "json-parse.ts:138",
+          "json-parse.ts:142"
+        ]
+      }
+    ]
+  },
+  {
+    "package": "path",
+    "symbols": [
+      {
+        "name": "basename",
+        "goName": "Basename",
+        "kind": "func",
+        "params": [
+          "path string",
+          "suffix rt.Opt[string]"
+        ],
+        "ret": "string",
+        "sites": [
+          "autocomplete.ts:637",
+          "autocomplete.ts:735",
+          "autocomplete.ts:825",
+          "config.ts:408",
+          "index.ts:278",
+          "index.ts:312",
+          "prompt-templates.ts:150",
+          "session-manager.ts:2013",
+          "skills.ts:282",
+          "skills.ts:311"
+        ]
+      },
+      {
+        "name": "default",
+        "goName": "Default",
+        "kind": "var",
+        "ret": "rt.Value",
+        "sites": [
+          "find.ts:17",
+          "find.ts:195",
+          "find.ts:199",
+          "find.ts:218",
+          "grep.ts:153",
+          "grep.ts:158",
+          "ls.ts:120"
+        ]
+      },
+      {
+        "name": "dirname",
+        "goName": "Dirname",
+        "kind": "func",
+        "params": [
+          "path string"
+        ],
+        "ret": "string",
+        "sites": [
+          "auth-storage.ts:69",
+          "autocomplete.ts:636",
+          "autocomplete.ts:676",
+          "autocomplete.ts:680",
+          "autocomplete.ts:687",
+          "config.ts:136",
+          "config.ts:15",
+          "config.ts:226",
+          "config.ts:238",
+          "config.ts:250",
+          "config.ts:292",
+          "config.ts:293",
+          "config.ts:297",
+          "config.ts:306",
+          "config.ts:403",
+          "config.ts:405",
+          "config.ts:413",
+          "config.ts:427",
+          "footer-data-provider.ts:317",
+          "footer-data-provider.ts:44",
+          "migrations.ts:68",
+          "photon.ts:46",
+          "prompt-templates.ts:285",
+          "settings-manager.ts:228",
+          "skills.ts:310",
+          "write.ts:65"
+        ]
+      },
+      {
+        "name": "join",
+        "goName": "Join",
+        "kind": "func",
+        "params": [
+          "paths *rt.Array[string]"
+        ],
+        "ret": "string",
+        "sites": [
+          "auth-storage.ts:209",
+          "auth-storage.ts:349",
+          "auth-storage.ts:505",
+          "auth-storage.ts:64",
+          "autocomplete.ts:549",
+          "autocomplete.ts:574",
+          "autocomplete.ts:623",
+          "autocomplete.ts:631",
+          "autocomplete.ts:641",
+          "autocomplete.ts:658",
+          "autocomplete.ts:677",
+          "autocomplete.ts:687",
+          "clipboard-image.ts:119",
+          "config.ts:224",
+          "config.ts:226",
+          "config.ts:244",
+          "config.ts:248",
+          "config.ts:250",
+          "config.ts:294",
+          "config.ts:404",
+          "config.ts:408",
+          "config.ts:440",
+          "config.ts:444",
+          "config.ts:445",
+          "config.ts:456",
+          "config.ts:459",
+          "config.ts:460",
+          "config.ts:465",
+          "config.ts:470",
+          "config.ts:475",
+          "config.ts:480",
+          "config.ts:485",
+          "config.ts:496",
+          "config.ts:499",
+          "config.ts:500",
+          "config.ts:505",
+          "config.ts:651",
+          "config.ts:656",
+          "config.ts:661",
+          "config.ts:666",
+          "config.ts:671",
+          "config.ts:676",
+          "config.ts:681",
+          "config.ts:686",
+          "config.ts:691",
+          "config.ts:696",
+          "footer-data-provider.ts:19",
+          "footer-data-provider.ts:27",
+          "footer-data-provider.ts:29",
+          "footer-data-provider.ts:344",
+          "footer-data-provider.ts:357",
+          "footer-data-provider.ts:36",
+          "index.ts:145",
+          "index.ts:146",
+          "index.ts:147",
+          "index.ts:148",
+          "index.ts:149",
+          "index.ts:150",
+          "keybindings.ts:338",
+          "migrations.ts:113",
+          "migrations.ts:122",
+          "migrations.ts:138",
+          "migrations.ts:139",
+          "migrations.ts:158",
+          "migrations.ts:179",
+          "migrations.ts:188",
+          "migrations.ts:189",
+          "migrations.ts:223",
+          "migrations.ts:224",
+          "migrations.ts:23",
+          "migrations.ts:24",
+          "migrations.ts:25",
+          "migrations.ts:259",
+          "migrations.ts:92",
+          "photon.ts:48",
+          "photon.ts:49",
+          "photon.ts:50",
+          "prompt-templates.ts:192",
+          "prompt-templates.ts:256",
+          "session-manager.ts:1092",
+          "session-manager.ts:1695",
+          "session-manager.ts:1867",
+          "session-manager.ts:1909",
+          "session-manager.ts:1983",
+          "session-manager.ts:1990",
+          "session-manager.ts:596",
+          "session-manager.ts:760",
+          "session-manager.ts:966",
+          "settings-manager.ts:195",
+          "settings-manager.ts:196",
+          "settings-manager.ts:321",
+          "settings-manager.ts:322",
+          "skills.ts:199",
+          "skills.ts:233",
+          "skills.ts:458",
+          "skills.ts:462",
+          "skills.ts:52",
+          "tools-manager.ts:154",
+          "tools-manager.ts:200",
+          "tools-manager.ts:267",
+          "tools-manager.ts:269",
+          "tools-manager.ts:276",
+          "tools-manager.ts:294",
+          "tools-manager.ts:295",
+          "tools-manager.ts:77"
+        ]
+      },
+      {
+        "name": "relative",
+        "goName": "Relative",
+        "kind": "func",
+        "params": [
+          "from string",
+          "to string"
+        ],
+        "ret": "string",
+        "sites": [
+          "skills.ts:210",
+          "skills.ts:249",
+          "skills.ts:48"
+        ]
+      },
+      {
+        "name": "resolve",
+        "goName": "Resolve",
+        "kind": "func",
+        "params": [
+          "paths *rt.Array[string]"
+        ],
+        "ret": "string",
+        "sites": [
+          "config.ts:261",
+          "config.ts:470",
+          "config.ts:475",
+          "config.ts:480",
+          "config.ts:485",
+          "file-processor.ts:32",
+          "footer-data-provider.ts:26",
+          "footer-data-provider.ts:31",
+          "prompt-templates.ts:257",
+          "prompt-templates.ts:260",
+          "session-manager.ts:1806",
+          "skills.ts:459",
+          "skills.ts:463"
+        ]
+      },
+      {
+        "name": "sep",
+        "goName": "Sep",
+        "kind": "var",
+        "ret": "string",
+        "sites": [
+          "config.ts:318",
+          "prompt-templates.ts:264",
+          "skills.ts:21"
+        ]
+      },
+      {
+        "name": "win32",
+        "goName": "Win32",
+        "kind": "var",
+        "ret": "rt.Value",
+        "sites": [
+          "config.ts:104"
+        ]
+      }
+    ]
+  },
+  {
+    "package": "proper-lockfile",
+    "goPackage": "pi-scriptgo/deps/stub",
+    "symbols": [
+      {
+        "name": "default",
+        "goName": "Default",
+        "kind": "var",
+        "ret": "rt.Value",
+        "sites": [
+          "auth-storage.ts:132",
+          "auth-storage.ts:87",
+          "oauth.ts:105",
+          "package-manager-cli.ts:210",
+          "package-manager-cli.ts:228",
+          "settings-manager.ts:206",
+          "trust-manager.ts:154"
+        ]
+      }
+    ]
+  },
+  {
+    "package": "quickjs-wasi",
+    "goPackage": "pi-scriptgo/deps/stub",
+    "symbols": [
+      {
+        "name": "Intrinsics",
+        "goName": "Intrinsics",
+        "kind": "var",
+        "ret": "*Obj27",
+        "sites": [
+          "vm.ts:178"
+        ]
+      },
+      {
+        "name": "JSException",
+        "goName": "JSException",
+        "kind": "var",
+        "ret": "*bind_quickjs_wasi.JSException",
+        "sites": [
+          "vm.ts:329"
+        ]
+      },
+      {
+        "name": "MAX_STACK_SIZE",
+        "goName": "MAX_STACK_SIZE",
+        "kind": "var",
+        "ret": "float64",
+        "sites": [
+          "vm.ts:162"
+        ]
+      },
+      {
+        "name": "QuickJS",
+        "goName": "QuickJS",
+        "kind": "var",
+        "ret": "*bind_quickjs_wasi.QuickJS",
+        "sites": [
+          "vm.ts:170"
+        ]
+      }
+    ]
+  },
+  {
+    "package": "quickjs-wasi/quickjs.wasm",
+    "goPackage": "pi-scriptgo/deps/stub",
+    "symbols": [
+      {
+        "name": "default",
+        "goName": "Default",
+        "kind": "var",
+        "ret": "rt.Value",
+        "sites": [
+          "cloudflare.ts:29",
+          "runtime-setup.ts:12"
+        ]
+      }
+    ]
+  },
+  {
+    "package": "readline",
+    "symbols": [
+      {
+        "name": "createInterface",
+        "goName": "CreateInterface",
+        "kind": "func",
+        "params": [
+          "options rt.Value"
+        ],
+        "ret": "*node_readline.Interface",
+        "sites": [
+          "session-manager.ts:823"
+        ]
+      }
+    ]
+  },
+  {
+    "package": "semver",
+    "goPackage": "pi-scriptgo/deps/stub",
+    "symbols": [
+      {
+        "name": "compare",
+        "goName": "Compare",
+        "kind": "func",
+        "params": [
+          "v1 rt.Value",
+          "v2 rt.Value",
+          "optionsOrLoose rt.Value"
+        ],
+        "ret": "float64",
+        "sites": [
+          "version-check.ts:40"
+        ]
+      },
+      {
+        "name": "gt",
+        "goName": "Gt",
+        "kind": "func",
+        "params": [
+          "v1 rt.Value",
+          "v2 rt.Value",
+          "optionsOrLoose rt.Value"
+        ],
+        "ret": "bool",
+        "sites": [
+          "package-manager.ts:1344",
+          "package-manager.ts:1735"
+        ]
+      },
+      {
+        "name": "maxSatisfying",
+        "goName": "MaxSatisfying",
+        "kind": "func",
+        "params": [
+          "versions *rt.Array[string]",
+          "range_ rt.Value",
+          "optionsOrLoose rt.Value"
+        ],
+        "ret": "rt.Value",
+        "sites": [
+          "package-manager.ts:1768"
+        ]
+      },
+      {
+        "name": "rcompare",
+        "goName": "Rcompare",
+        "kind": "var",
+        "ret": "func(rt.Value, rt.Value, rt.Value) float64",
+        "sites": [
+          "package-manager.ts:1768"
+        ]
+      },
+      {
+        "name": "satisfies",
+        "goName": "Satisfies",
+        "kind": "func",
+        "params": [
+          "version rt.Value",
+          "range_ rt.Value",
+          "optionsOrLoose rt.Value"
+        ],
+        "ret": "bool",
+        "sites": [
+          "package-manager.ts:1720"
+        ]
+      },
+      {
+        "name": "valid",
+        "goName": "Valid",
+        "kind": "func",
+        "params": [
+          "version rt.Value",
+          "optionsOrLoose rt.Value"
+        ],
+        "ret": "rt.Value",
+        "sites": [
+          "package-manager.ts:91",
+          "version-check.ts:35",
+          "version-check.ts:36"
+        ]
+      },
+      {
+        "name": "validRange",
+        "goName": "ValidRange",
+        "kind": "func",
+        "params": [
+          "range_ rt.Value",
+          "optionsOrLoose rt.Value"
+        ],
+        "ret": "rt.Value",
+        "sites": [
+          "package-manager.ts:95"
+        ]
+      }
+    ]
+  },
+  {
+    "package": "stream",
+    "symbols": [
+      {
+        "name": "Readable",
+        "goName": "Readable",
+        "kind": "var",
+        "ret": "*node_stream.Readable",
+        "sites": [
+          "tools-manager.ts:142"
+        ]
+      }
+    ]
+  },
+  {
+    "package": "stream/promises",
+    "symbols": [
+      {
+        "name": "pipeline",
+        "goName": "Pipeline",
+        "kind": "func",
+        "params": [
+          "source *node_stream.Readable",
+          "destination rt.Value",
+          "options rt.Value"
+        ],
+        "ret": "*rt.Promise[rt.Void]",
+        "sites": [
+          "tools-manager.ts:142"
+        ]
+      }
+    ]
+  },
+  {
+    "package": "string_decoder",
+    "symbols": [
+      {
+        "name": "StringDecoder",
+        "goName": "StringDecoder",
+        "kind": "class",
+        "params": [
+          "encoding rt.Value"
+        ],
+        "ret": "*StringDecoder",
+        "sites": [
+          "session-manager.ts:638",
+          "session-manager.ts:693"
+        ]
+      }
+    ]
+  },
+  {
+    "package": "timers/promises",
+    "symbols": [
+      {
+        "name": "setTimeout",
+        "goName": "SetTimeout",
+        "kind": "func",
+        "params": [
+          "delay rt.Opt[float64]",
+          "value rt.Value",
+          "options rt.Value"
+        ],
+        "ret": "*rt.Promise[rt.Value]",
+        "sites": [
+          "auth-storage.ts:147",
+          "auth-storage.ts:148"
+        ]
+      }
+    ]
+  },
+  {
+    "package": "typebox",
+    "goPackage": "pi-scriptgo/deps/stub",
+    "symbols": [
+      {
+        "name": "Type",
+        "goName": "Type",
+        "kind": "var",
+        "ret": "*Obj142",
+        "sites": [
+          "bash.ts:39",
+          "bash.ts:40",
+          "bash.ts:41",
+          "bash.ts:55",
+          "bash.ts:56",
+          "bash.ts:57",
+          "bash.ts:58",
+          "bash.ts:59",
+          "bash.ts:60",
+          "bash.ts:62",
+          "bash.ts:63",
+          "edit.ts:18",
+          "edit.ts:20",
+          "edit.ts:24",
+          "edit.ts:29",
+          "edit.ts:31",
+          "edit.ts:32",
+          "find.ts:26",
+          "find.ts:27",
+          "find.ts:31",
+          "find.ts:32",
+          "grep.ts:20",
+          "grep.ts:21",
+          "grep.ts:22",
+          "grep.ts:23",
+          "grep.ts:24",
+          "grep.ts:29",
+          "grep.ts:30",
+          "grep.ts:31",
+          "grep.ts:33",
+          "grep.ts:34",
+          "grep.ts:36",
+          "key-id-schema.ts:10",
+          "key-id-schema.ts:11",
+          "key-id-schema.ts:18",
+          "keybindings-schema.ts:12",
+          "keybindings-schema.ts:19",
+          "keybindings-schema.ts:8",
+          "ls.ts:10",
+          "ls.ts:11",
+          "ls.ts:12",
+          "model-config.ts:101",
+          "model-config.ts:102",
+          "model-config.ts:108",
+          "model-config.ts:109",
+          "model-config.ts:110",
+          "model-config.ts:111",
+          "model-config.ts:112",
+          "model-config.ts:114",
+          "model-config.ts:115",
+          "model-config.ts:119",
+          "model-config.ts:122",
+          "model-config.ts:123",
+          "model-config.ts:20",
+          "model-config.ts:21",
+          "model-config.ts:23",
+          "model-config.ts:24",
+          "model-config.ts:25",
+          "model-config.ts:26",
+          "model-config.ts:27",
+          "model-config.ts:28",
+          "model-config.ts:29",
+          "model-config.ts:34",
+          "model-config.ts:37",
+          "model-config.ts:49",
+          "model-config.ts:50",
+          "model-config.ts:51",
+          "model-config.ts:52",
+          "model-config.ts:53",
+          "model-config.ts:54",
+          "model-config.ts:55",
+          "model-config.ts:56",
+          "model-config.ts:57",
+          "model-config.ts:58",
+          "model-config.ts:59",
+          "model-config.ts:60",
+          "model-config.ts:61",
+          "model-config.ts:63",
+          "model-config.ts:64",
+          "model-config.ts:66",
+          "model-config.ts:67",
+          "model-config.ts:68",
+          "model-config.ts:69",
+          "model-config.ts:72",
+          "model-config.ts:73",
+          "model-config.ts:74",
+          "model-config.ts:75",
+          "model-config.ts:76",
+          "model-config.ts:77",
+          "model-config.ts:78",
+          "model-config.ts:79",
+          "model-config.ts:80",
+          "model-config.ts:81",
+          "model-config.ts:83",
+          "model-config.ts:84",
+          "model-config.ts:85",
+          "model-config.ts:86",
+          "model-config.ts:87",
+          "model-config.ts:90",
+          "model-config.ts:91",
+          "model-config.ts:92",
+          "model-config.ts:93",
+          "model-config.ts:95",
+          "model-config.ts:96",
+          "pi-ai-extension-view.ts:22",
+          "pi-ai-schemas.ts:26",
+          "pi-ai-schemas.ts:27",
+          "pi-ai-schemas.ts:28",
+          "pi-ai-schemas.ts:29",
+          "pi-ai-schemas.ts:30",
+          "pi-ai-schemas.ts:31",
+          "pi-ai-schemas.ts:32",
+          "pi-ai-schemas.ts:35",
+          "read.ts:14",
+          "read.ts:15",
+          "read.ts:16",
+          "read.ts:17",
+          "read.ts:33",
+          "read.ts:34",
+          "read.ts:35",
+          "settings-schema.ts:10",
+          "settings-schema.ts:100",
+          "settings-schema.ts:101",
+          "settings-schema.ts:103",
+          "settings-schema.ts:106",
+          "settings-schema.ts:107",
+          "settings-schema.ts:108",
+          "settings-schema.ts:113",
+          "settings-schema.ts:114",
+          "settings-schema.ts:122",
+          "settings-schema.ts:124",
+          "settings-schema.ts:125",
+          "settings-schema.ts:126",
+          "settings-schema.ts:127",
+          "settings-schema.ts:13",
+          "settings-schema.ts:135",
+          "settings-schema.ts:136",
+          "settings-schema.ts:137",
+          "settings-schema.ts:138",
+          "settings-schema.ts:14",
+          "settings-schema.ts:144",
+          "settings-schema.ts:145",
+          "settings-schema.ts:148",
+          "settings-schema.ts:149",
+          "settings-schema.ts:15",
+          "settings-schema.ts:150",
+          "settings-schema.ts:155",
+          "settings-schema.ts:156",
+          "settings-schema.ts:161",
+          "settings-schema.ts:162",
+          "settings-schema.ts:167",
+          "settings-schema.ts:168",
+          "settings-schema.ts:176",
+          "settings-schema.ts:18",
+          "settings-schema.ts:181",
+          "settings-schema.ts:182",
+          "settings-schema.ts:189",
+          "settings-schema.ts:19",
+          "settings-schema.ts:190",
+          "settings-schema.ts:198",
+          "settings-schema.ts:20",
+          "settings-schema.ts:200",
+          "settings-schema.ts:201",
+          "settings-schema.ts:202",
+          "settings-schema.ts:203",
+          "settings-schema.ts:204",
+          "settings-schema.ts:206",
+          "settings-schema.ts:207",
+          "settings-schema.ts:208",
+          "settings-schema.ts:209",
+          "settings-schema.ts:21",
+          "settings-schema.ts:218",
+          "settings-schema.ts:219",
+          "settings-schema.ts:22",
+          "settings-schema.ts:222",
+          "settings-schema.ts:224",
+          "settings-schema.ts:225",
+          "settings-schema.ts:23",
+          "settings-schema.ts:233",
+          "settings-schema.ts:235",
+          "settings-schema.ts:236",
+          "settings-schema.ts:237",
+          "settings-schema.ts:238",
+          "settings-schema.ts:242",
+          "settings-schema.ts:243",
+          "settings-schema.ts:244",
+          "settings-schema.ts:245",
+          "settings-schema.ts:246",
+          "settings-schema.ts:250",
+          "settings-schema.ts:251",
+          "settings-schema.ts:252",
+          "settings-schema.ts:256",
+          "settings-schema.ts:257",
+          "settings-schema.ts:263",
+          "settings-schema.ts:264",
+          "settings-schema.ts:268",
+          "settings-schema.ts:269",
+          "settings-schema.ts:273",
+          "settings-schema.ts:274",
+          "settings-schema.ts:275",
+          "settings-schema.ts:276",
+          "settings-schema.ts:277",
+          "settings-schema.ts:278",
+          "settings-schema.ts:279",
+          "settings-schema.ts:281",
+          "settings-schema.ts:282",
+          "settings-schema.ts:286",
+          "settings-schema.ts:287",
+          "settings-schema.ts:29",
+          "settings-schema.ts:292",
+          "settings-schema.ts:293",
+          "settings-schema.ts:298",
+          "settings-schema.ts:299",
+          "settings-schema.ts:30",
+          "settings-schema.ts:301",
+          "settings-schema.ts:302",
+          "settings-schema.ts:307",
+          "settings-schema.ts:308",
+          "settings-schema.ts:31",
+          "settings-schema.ts:314",
+          "settings-schema.ts:315",
+          "settings-schema.ts:320",
+          "settings-schema.ts:321",
+          "settings-schema.ts:326",
+          "settings-schema.ts:327",
+          "settings-schema.ts:329",
+          "settings-schema.ts:330",
+          "settings-schema.ts:334",
+          "settings-schema.ts:335",
+          "settings-schema.ts:337",
+          "settings-schema.ts:338",
+          "settings-schema.ts:342",
+          "settings-schema.ts:343",
+          "settings-schema.ts:344",
+          "settings-schema.ts:346",
+          "settings-schema.ts:347",
+          "settings-schema.ts:348",
+          "settings-schema.ts:353",
+          "settings-schema.ts:354",
+          "settings-schema.ts:355",
+          "settings-schema.ts:356",
+          "settings-schema.ts:36",
+          "settings-schema.ts:360",
+          "settings-schema.ts:361",
+          "settings-schema.ts:366",
+          "settings-schema.ts:367",
+          "settings-schema.ts:37",
+          "settings-schema.ts:372",
+          "settings-schema.ts:373",
+          "settings-schema.ts:375",
+          "settings-schema.ts:376",
+          "settings-schema.ts:377",
+          "settings-schema.ts:378",
+          "settings-schema.ts:379",
+          "settings-schema.ts:387",
+          "settings-schema.ts:392",
+          "settings-schema.ts:393",
+          "settings-schema.ts:398",
+          "settings-schema.ts:399",
+          "settings-schema.ts:404",
+          "settings-schema.ts:405",
+          "settings-schema.ts:410",
+          "settings-schema.ts:411",
+          "settings-schema.ts:413",
+          "settings-schema.ts:414",
+          "settings-schema.ts:415",
+          "settings-schema.ts:416",
+          "settings-schema.ts:417",
+          "settings-schema.ts:418",
+          "settings-schema.ts:422",
+          "settings-schema.ts:423",
+          "settings-schema.ts:425",
+          "settings-schema.ts:430",
+          "settings-schema.ts:431",
+          "settings-schema.ts:437",
+          "settings-schema.ts:44",
+          "settings-schema.ts:442",
+          "settings-schema.ts:443",
+          "settings-schema.ts:447",
+          "settings-schema.ts:448",
+          "settings-schema.ts:45",
+          "settings-schema.ts:453",
+          "settings-schema.ts:454",
+          "settings-schema.ts:459",
+          "settings-schema.ts:46",
+          "settings-schema.ts:460",
+          "settings-schema.ts:465",
+          "settings-schema.ts:466",
+          "settings-schema.ts:47",
+          "settings-schema.ts:471",
+          "settings-schema.ts:472",
+          "settings-schema.ts:477",
+          "settings-schema.ts:478",
+          "settings-schema.ts:48",
+          "settings-schema.ts:480",
+          "settings-schema.ts:481",
+          "settings-schema.ts:55",
+          "settings-schema.ts:56",
+          "settings-schema.ts:57",
+          "settings-schema.ts:58",
+          "settings-schema.ts:59",
+          "settings-schema.ts:6",
+          "settings-schema.ts:64",
+          "settings-schema.ts:65",
+          "settings-schema.ts:66",
+          "settings-schema.ts:67",
+          "settings-schema.ts:74",
+          "settings-schema.ts:75",
+          "settings-schema.ts:76",
+          "settings-schema.ts:81",
+          "settings-schema.ts:82",
+          "settings-schema.ts:87",
+          "settings-schema.ts:88",
+          "settings-schema.ts:93",
+          "settings-schema.ts:94",
+          "settings-schema.ts:99",
+          "theme-schema.ts:15",
+          "theme-schema.ts:17",
+          "theme-schema.ts:21",
+          "theme-schema.ts:39",
+          "theme-schema.ts:44",
+          "theme-schema.ts:45",
+          "theme-schema.ts:52",
+          "theme-schema.ts:54",
+          "theme-schema.ts:55",
+          "theme-schema.ts:60",
+          "theme-schema.ts:61",
+          "theme-schema.ts:65",
+          "theme-schema.ts:66",
+          "theme-schema.ts:71",
+          "theme-schema.ts:72",
+          "theme-schema.ts:74",
+          "theme-schema.ts:75",
+          "theme-schema.ts:76",
+          "tool.ts:264",
+          "tool.ts:265",
+          "tool.ts:266",
+          "tool.ts:267",
+          "tool.ts:83",
+          "tool.ts:84",
+          "write.ts:10",
+          "write.ts:11",
+          "write.ts:12"
+        ]
+      }
+    ]
+  },
+  {
+    "package": "typebox/compile",
+    "goPackage": "pi-scriptgo/deps/stub",
+    "symbols": [
+      {
+        "name": "Compile",
+        "goName": "Compile",
+        "kind": "func",
+        "params": [
+          "type_ *Obj146"
+        ],
+        "ret": "rt.Value",
+        "sites": [
+          "keybindings.ts:267",
+          "model-config.ts:134",
+          "theme-schema.ts:92"
+        ]
+      }
+    ]
+  },
+  {
+    "package": "undici",
+    "goPackage": "pi-scriptgo/deps/stub",
+    "symbols": [
+      {
+        "name": "Client",
+        "goName": "Client",
+        "kind": "class",
+        "params": [
+          "url rt.Value",
+          "options *Obj118"
+        ],
+        "ret": "*Client",
+        "sites": [
+          "http-dispatcher.ts:65"
+        ]
+      },
+      {
+        "name": "EnvHttpProxyAgent",
+        "goName": "EnvHttpProxyAgent",
+        "kind": "class",
+        "params": [
+          "opts *Obj119"
+        ],
+        "ret": "*EnvHttpProxyAgent",
+        "sites": [
+          "http-dispatcher.ts:87"
+        ]
+      },
+      {
+        "name": "Pool",
+        "goName": "Pool",
+        "kind": "class",
+        "params": [
+          "url rt.Value",
+          "options rt.Value"
+        ],
+        "ret": "*Pool",
+        "sites": [
+          "http-dispatcher.ts:74"
+        ]
+      },
+      {
+        "name": "install",
+        "goName": "Install",
+        "kind": "func",
+        "sites": [
+          "http-dispatcher.ts:110"
+        ]
+      },
+      {
+        "name": "setGlobalDispatcher",
+        "goName": "SetGlobalDispatcher",
+        "kind": "func",
+        "params": [
+          "dispatcher rt.Value"
+        ],
+        "sites": [
+          "http-dispatcher.ts:100"
+        ]
+      }
+    ]
+  },
+  {
+    "package": "url",
+    "symbols": [
+      {
+        "name": "fileURLToPath",
+        "goName": "FileURLToPath",
+        "kind": "func",
+        "params": [
+          "url rt.Value",
+          "options rt.Value"
+        ],
+        "ret": "string",
+        "sites": [
+          "config.ts:14",
+          "photon.ts:40"
+        ]
+      }
+    ]
+  },
+  {
+    "package": "util",
+    "symbols": [
+      {
+        "name": "TextDecoder",
+        "goName": "TextDecoder",
+        "kind": "class",
+        "params": [
+          "encoding rt.Opt[string]",
+          "options rt.Value"
+        ],
+        "ret": "*TextDecoder",
+        "sites": [
+          "read.ts:150"
+        ]
+      }
+    ]
+  },
+  {
+    "package": "yaml",
+    "goPackage": "pi-scriptgo/deps/stub",
+    "symbols": [
+      {
+        "name": "parse",
+        "goName": "Parse",
+        "kind": "func",
+        "params": [
+          "src string",
+          "options rt.Value"
+        ],
+        "ret": "rt.Value",
+        "sites": [
+          "frontmatter.ts:36"
+        ]
+      }
+    ]
+  }
+]

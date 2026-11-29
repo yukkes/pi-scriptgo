@@ -1,0 +1,363 @@
+// Package typebox binds the npm `typebox` schema builder to JSON Schema objects
+// compatible with PiG's internal/typebox validator.
+package typebox
+
+import "scriptgo/rt"
+
+const optionalMarker = "~optional"
+
+func copyOptions(dst *rt.Object, opts ...rt.Value) {
+	if len(opts) == 0 || opts[0] == nil || opts[0] == rt.Undefined || opts[0] == rt.Null {
+		return
+	}
+	o := opts[0]
+	for _, k := range rt.ObjectKeysAny(o) {
+		v := rt.GetProp(o, k)
+		if v == rt.Undefined {
+			continue
+		}
+		dst.Put(k, v)
+	}
+}
+
+func cloneObject(src rt.Value) *rt.Object {
+	out := rt.NewObject()
+	if src == nil || src == rt.Undefined || src == rt.Null {
+		return out
+	}
+	for _, k := range rt.ObjectKeysAny(src) {
+		v := rt.GetProp(src, k)
+		if v == rt.Undefined {
+			continue
+		}
+		out.Put(k, v)
+	}
+	return out
+}
+
+func toArray(v rt.Value) *rt.Array[rt.Value] {
+	if v == nil || v == rt.Undefined || v == rt.Null {
+		return rt.NewArray[rt.Value]()
+	}
+	if a, ok := v.(*rt.Array[rt.Value]); ok {
+		return a
+	}
+	n := int(rt.ToNumber(rt.GetProp(v, "length")))
+	elems := make([]rt.Value, n)
+	for i := 0; i < n; i++ {
+		elems[i] = rt.GetIndex(v, float64(i))
+	}
+	return rt.FromSlice(elems)
+}
+
+// TypeBuilder exposes TypeBox's `Type.*` schema constructors.
+type TypeBuilder struct{}
+
+// Type is the exported `Type` singleton from `typebox`.
+var Type = &TypeBuilder{}
+
+func (b *TypeBuilder) String(opts ...rt.Value) *rt.Object {
+	o := rt.NewObject()
+	o.Put("type", "string")
+	copyOptions(o, opts...)
+	return o
+}
+
+func (b *TypeBuilder) Number(opts ...rt.Value) *rt.Object {
+	o := rt.NewObject()
+	o.Put("type", "number")
+	copyOptions(o, opts...)
+	return o
+}
+
+func (b *TypeBuilder) Integer(opts ...rt.Value) *rt.Object {
+	o := rt.NewObject()
+	o.Put("type", "integer")
+	copyOptions(o, opts...)
+	return o
+}
+
+func (b *TypeBuilder) Boolean(opts ...rt.Value) *rt.Object {
+	o := rt.NewObject()
+	o.Put("type", "boolean")
+	copyOptions(o, opts...)
+	return o
+}
+
+func (b *TypeBuilder) BigInt(opts ...rt.Value) *rt.Object {
+	o := rt.NewObject()
+	o.Put("type", "bigint")
+	copyOptions(o, opts...)
+	return o
+}
+
+func (b *TypeBuilder) Null(opts ...rt.Value) *rt.Object {
+	o := rt.NewObject()
+	o.Put("type", "null")
+	copyOptions(o, opts...)
+	return o
+}
+
+func (b *TypeBuilder) Unknown(opts ...rt.Value) *rt.Object {
+	o := rt.NewObject()
+	copyOptions(o, opts...)
+	return o
+}
+
+func (b *TypeBuilder) Any(opts ...rt.Value) *rt.Object {
+	o := rt.NewObject()
+	copyOptions(o, opts...)
+	return o
+}
+
+func (b *TypeBuilder) Literal(val rt.Value, opts ...rt.Value) *rt.Object {
+	o := rt.NewObject()
+	o.Put("const", val)
+	copyOptions(o, opts...)
+	return o
+}
+
+func (b *TypeBuilder) Enum(vals rt.Value, opts ...rt.Value) *rt.Object {
+	o := rt.NewObject()
+	if rt.IsArray(vals) {
+		o.Put("enum", toArray(vals))
+	} else {
+		keys := rt.ObjectKeysAny(vals)
+		elems := make([]rt.Value, len(keys))
+		for i, k := range keys {
+			elems[i] = rt.GetProp(vals, k)
+		}
+		o.Put("enum", rt.FromSlice(elems))
+	}
+	copyOptions(o, opts...)
+	return o
+}
+
+func (b *TypeBuilder) Optional(schema rt.Value) *rt.Object {
+	o := cloneObject(schema)
+	o.Put(optionalMarker, true)
+	return o
+}
+
+func (b *TypeBuilder) Readonly(schema rt.Value) *rt.Object {
+	return cloneObject(schema)
+}
+
+func (b *TypeBuilder) Unsafe(schema rt.Value) *rt.Object {
+	return cloneObject(schema)
+}
+
+func (b *TypeBuilder) Array(items rt.Value, opts ...rt.Value) *rt.Object {
+	o := rt.NewObject()
+	o.Put("type", "array")
+	o.Put("items", items)
+	copyOptions(o, opts...)
+	return o
+}
+
+func (b *TypeBuilder) Tuple(items rt.Value, opts ...rt.Value) *rt.Object {
+	arr := toArray(items)
+	o := rt.NewObject()
+	o.Put("type", "array")
+	o.Put("prefixItems", arr)
+	o.Put("minItems", float64(len(arr.Items)))
+	o.Put("maxItems", float64(len(arr.Items)))
+	copyOptions(o, opts...)
+	return o
+}
+
+func (b *TypeBuilder) Union(schemas rt.Value, opts ...rt.Value) *rt.Object {
+	o := rt.NewObject()
+	o.Put("anyOf", toArray(schemas))
+	copyOptions(o, opts...)
+	return o
+}
+
+func (b *TypeBuilder) Intersect(schemas rt.Value, opts ...rt.Value) *rt.Object {
+	o := rt.NewObject()
+	o.Put("allOf", toArray(schemas))
+	copyOptions(o, opts...)
+	return o
+}
+
+func (b *TypeBuilder) Object(props rt.Value, opts ...rt.Value) *rt.Object {
+	o := rt.NewObject()
+	o.Put("type", "object")
+	cleanProps := rt.NewObject()
+	var required []string
+	if props != nil && props != rt.Undefined && props != rt.Null {
+		for _, k := range rt.ObjectKeysAny(props) {
+			propSchema := rt.GetProp(props, k)
+			if propSchema == rt.Undefined {
+				continue
+			}
+			isOpt := rt.Truthy(rt.GetProp(propSchema, optionalMarker))
+			if isOpt {
+				cloned := cloneObject(propSchema)
+				cloned.Delete(optionalMarker)
+				cleanProps.Put(k, cloned)
+			} else {
+				cleanProps.Put(k, propSchema)
+				required = append(required, k)
+			}
+		}
+	}
+	o.Put("properties", cleanProps)
+	if len(required) > 0 {
+		o.Put("required", rt.FromSlice(required))
+	}
+	copyOptions(o, opts...)
+	return o
+}
+
+func (b *TypeBuilder) Record(keySchema rt.Value, valueSchema rt.Value, opts ...rt.Value) *rt.Object {
+	pattern := "^.*$"
+	if keySchema != nil && keySchema != rt.Undefined && keySchema != rt.Null {
+		if pat := rt.GetProp(keySchema, "pattern"); pat != nil && pat != rt.Undefined && pat != rt.Null {
+			pattern = rt.ToString(pat)
+		} else if typ := rt.GetProp(keySchema, "type"); rt.ToString(typ) == "number" || rt.ToString(typ) == "integer" {
+			pattern = "^(0|[1-9][0-9]*)$"
+		}
+	}
+	o := rt.NewObject()
+	o.Put("type", "object")
+	pp := rt.NewObject()
+	pp.Put(pattern, valueSchema)
+	o.Put("patternProperties", pp)
+	copyOptions(o, opts...)
+	return o
+}
+
+func (b *TypeBuilder) Ref(id string, opts ...rt.Value) *rt.Object {
+	o := rt.NewObject()
+	o.Put("$ref", id)
+	copyOptions(o, opts...)
+	return o
+}
+
+func (b *TypeBuilder) Cyclic(defs rt.Value, target string, opts ...rt.Value) *rt.Object {
+	o := rt.NewObject()
+	o.Put("$defs", cloneObject(defs))
+	o.Put("$ref", "#/$defs/"+target)
+	copyOptions(o, opts...)
+	return o
+}
+
+// GetField supports dynamic property access on *TypeBuilder.
+func (b *TypeBuilder) GetField(name string) (rt.Value, bool) {
+	switch name {
+	case "String":
+		return b.String, true
+	case "Number":
+		return b.Number, true
+	case "Integer":
+		return b.Integer, true
+	case "Boolean":
+		return b.Boolean, true
+	case "BigInt":
+		return b.BigInt, true
+	case "Null":
+		return b.Null, true
+	case "Unknown":
+		return b.Unknown, true
+	case "Any":
+		return b.Any, true
+	case "Literal":
+		return b.Literal, true
+	case "Enum":
+		return b.Enum, true
+	case "Optional":
+		return b.Optional, true
+	case "Readonly":
+		return b.Readonly, true
+	case "Unsafe":
+		return b.Unsafe, true
+	case "Array":
+		return b.Array, true
+	case "Tuple":
+		return b.Tuple, true
+	case "Union":
+		return b.Union, true
+	case "Intersect":
+		return b.Intersect, true
+	case "Object":
+		return b.Object, true
+	case "Record":
+		return b.Record, true
+	case "Ref":
+		return b.Ref, true
+	case "Cyclic":
+		return b.Cyclic, true
+	}
+	return nil, false
+}
+
+// SetField satisfies rt.Fields.
+func (b *TypeBuilder) SetField(string, rt.Value) bool { return false }
+
+// HasMethod satisfies rt.Methods.
+func (b *TypeBuilder) HasMethod(name string) bool {
+	_, ok := b.GetField(name)
+	return ok
+}
+
+// CallMethod supports dynamic method calls on *TypeBuilder.
+func (b *TypeBuilder) CallMethod(name string, args ...rt.Value) (rt.Value, bool) {
+	arg := func(i int) rt.Value {
+		if i < len(args) {
+			return args[i]
+		}
+		return rt.Undefined
+	}
+	rest := func(i int) []rt.Value {
+		if i < len(args) {
+			return args[i:]
+		}
+		return nil
+	}
+	switch name {
+	case "String":
+		return b.String(args...), true
+	case "Number":
+		return b.Number(args...), true
+	case "Integer":
+		return b.Integer(args...), true
+	case "Boolean":
+		return b.Boolean(args...), true
+	case "BigInt":
+		return b.BigInt(args...), true
+	case "Null":
+		return b.Null(args...), true
+	case "Unknown":
+		return b.Unknown(args...), true
+	case "Any":
+		return b.Any(args...), true
+	case "Literal":
+		return b.Literal(arg(0), rest(1)...), true
+	case "Enum":
+		return b.Enum(arg(0), rest(1)...), true
+	case "Optional":
+		return b.Optional(arg(0)), true
+	case "Readonly":
+		return b.Readonly(arg(0)), true
+	case "Unsafe":
+		return b.Unsafe(arg(0)), true
+	case "Array":
+		return b.Array(arg(0), rest(1)...), true
+	case "Tuple":
+		return b.Tuple(arg(0), rest(1)...), true
+	case "Union":
+		return b.Union(arg(0), rest(1)...), true
+	case "Intersect":
+		return b.Intersect(arg(0), rest(1)...), true
+	case "Object":
+		return b.Object(arg(0), rest(1)...), true
+	case "Record":
+		return b.Record(arg(0), arg(1), rest(2)...), true
+	case "Ref":
+		return b.Ref(rt.ToString(arg(0)), rest(1)...), true
+	case "Cyclic":
+		return b.Cyclic(arg(0), rt.ToString(arg(1)), rest(2)...), true
+	}
+	return nil, false
+}
