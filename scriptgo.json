@@ -17,14 +17,301 @@
 			"package": "pi-scriptgo/deps/marked-cjk-friendly",
 			"alias": "bind_marked_cjk",
 			"dynamic": ["default"]
+		},
+		"yaml": {
+			"package": "pi-scriptgo/deps/yaml",
+			"alias": "bind_yaml",
+			"dynamic": ["parse"]
+		},
+		"partial-json": {
+			"package": "pi-scriptgo/deps/partial-json",
+			"alias": "bind_partial_json",
+			"dynamic": ["parse"]
+		},
+		"cross-spawn": {
+			"package": "pi-scriptgo/deps/cross-spawn",
+			"alias": "bind_cross_spawn"
+		},
+		"ignore": {
+			"package": "pi-scriptgo/deps/ignore",
+			"alias": "bind_ignore",
+			"types": {
+				"Ignore": "*Ignore"
+			},
+			"dynamic": ["default"]
+		},
+		"hosted-git-info": {
+			"package": "pi-scriptgo/deps/hosted-git-info",
+			"alias": "bind_hosted_git_info",
+			"dynamic": ["default", "fromUrl"]
+		},
+		"minimatch": {
+			"package": "pi-scriptgo/deps/minimatch",
+			"alias": "bind_minimatch",
+			"types": {
+				"Minimatch": "*Matcher"
+			}
+		},
+		"semver": {
+			"package": "pi-scriptgo/deps/semver",
+			"alias": "bind_semver",
+			"dynamic": ["valid", "validRange", "maxSatisfying"]
+		},
+		"diff": {
+			"package": "pi-scriptgo/deps/diff",
+			"alias": "bind_diff",
+			"dynamic": ["FILE_HEADERS_ONLY", "diffLines", "diffWords", "structuredPatch"]
+		},
+		"lovely-mermaid": {
+			"package": "pi-scriptgo/deps/lovely-mermaid",
+			"alias": "bind_mermaid",
+			"dynamic": ["render"]
+		},
+		"chalk": {
+			"package": "pi-scriptgo/deps/chalk",
+			"alias": "bind_chalk",
+			"dynamic": ["default"]
+		},
+		"highlight.js/lib/core.js": {
+			"package": "pi-scriptgo/deps/hljs",
+			"alias": "bind_hljs",
+			"dynamic": ["default", "highlight", "highlightAuto", "getLanguage"]
+		},
+		"highlight.js/lib/index.js": {
+			"package": "pi-scriptgo/deps/hljs",
+			"alias": "bind_hljs_index",
+			"dynamic": ["default"]
+		},
+		"highlight.js/lib/languages/bash.js": { "package": "pi-scriptgo/deps/hljs", "dynamic": ["default"] },
+		"highlight.js/lib/languages/c.js": { "package": "pi-scriptgo/deps/hljs", "dynamic": ["default"] },
+		"highlight.js/lib/languages/cpp.js": { "package": "pi-scriptgo/deps/hljs", "dynamic": ["default"] },
+		"highlight.js/lib/languages/csharp.js": { "package": "pi-scriptgo/deps/hljs", "dynamic": ["default"] },
+		"highlight.js/lib/languages/dart.js": { "package": "pi-scriptgo/deps/hljs", "dynamic": ["default"] },
+		"highlight.js/lib/languages/go.js": { "package": "pi-scriptgo/deps/hljs", "dynamic": ["default"] },
+		"highlight.js/lib/languages/groovy.js": { "package": "pi-scriptgo/deps/hljs", "dynamic": ["default"] },
+		"highlight.js/lib/languages/java.js": { "package": "pi-scriptgo/deps/hljs", "dynamic": ["default"] },
+		"highlight.js/lib/languages/javascript.js": { "package": "pi-scriptgo/deps/hljs", "dynamic": ["default"] },
+		"highlight.js/lib/languages/json.js": { "package": "pi-scriptgo/deps/hljs", "dynamic": ["default"] },
+		"highlight.js/lib/languages/kotlin.js": { "package": "pi-scriptgo/deps/hljs", "dynamic": ["default"] },
+		"highlight.js/lib/languages/lua.js": { "package": "pi-scriptgo/deps/hljs", "dynamic": ["default"] },
+		"highlight.js/lib/languages/nix.js": { "package": "pi-scriptgo/deps/hljs", "dynamic": ["default"] },
+		"highlight.js/lib/languages/perl.js": { "package": "pi-scriptgo/deps/hljs", "dynamic": ["default"] },
+		"highlight.js/lib/languages/php.js": { "package": "pi-scriptgo/deps/hljs", "dynamic": ["default"] },
+		"highlight.js/lib/languages/python.js": { "package": "pi-scriptgo/deps/hljs", "dynamic": ["default"] },
+		"highlight.js/lib/languages/ruby.js": { "package": "pi-scriptgo/deps/hljs", "dynamic": ["default"] },
+		"highlight.js/lib/languages/rust.js": { "package": "pi-scriptgo/deps/hljs", "dynamic": ["default"] },
+		"highlight.js/lib/languages/scala.js": { "package": "pi-scriptgo/deps/hljs", "dynamic": ["default"] },
+		"highlight.js/lib/languages/swift.js": { "package": "pi-scriptgo/deps/hljs", "dynamic": ["default"] },
+		"highlight.js/lib/languages/typescript.js": { "package": "pi-scriptgo/deps/hljs", "dynamic": ["default"] },
+		"typebox": {
+			"package": "pi-scriptgo/deps/typebox",
+			"alias": "bind_typebox",
+			"dynamic": ["Type"]
+		},
+		"typebox/compile": {
+			"package": "pi-scriptgo/deps/typebox/compile",
+			"alias": "bind_typebox_compile",
+			"dynamic": ["Compile"]
+		},
+		"typebox/error": {
+			"package": "pi-scriptgo/deps/typebox/compile",
+			"alias": "bind_typebox_error"
+		},
+		"typebox/value": {
+			"package": "pi-scriptgo/deps/typebox/compile",
+			"alias": "bind_typebox_value"
+		},
+		"proper-lockfile": {
+			"package": "pi-scriptgo/deps/proper-lockfile",
+			"alias": "bind_proper_lockfile",
+			"dynamic": ["default", "lock", "lockSync"]
+		},
+		"@silvia-odwyer/photon-node": {
+			"package": "pi-scriptgo/deps/photon",
+			"alias": "bind_photon",
+			"types": {
+				"PhotonImage": "*PhotonImage"
+			},
+			"dynamic": ["SamplingFilter"]
+		},
+		"http-proxy-agent": {
+			"package": "pi-scriptgo/deps/http-proxy-agent",
+			"alias": "bind_http_proxy",
+			"types": {
+				"HttpProxyAgent": "*HttpProxyAgent"
+			}
+		},
+		"https-proxy-agent": {
+			"package": "pi-scriptgo/deps/https-proxy-agent",
+			"alias": "bind_https_proxy",
+			"types": {
+				"HttpsProxyAgent": "*HttpsProxyAgent"
+			}
+		},
+		"undici": {
+			"package": "pi-scriptgo/deps/undici",
+			"alias": "bind_undici",
+			"types": {
+				"Client": "*Client",
+				"Pool": "*Pool",
+				"EnvHttpProxyAgent": "*EnvHttpProxyAgent",
+				"Dispatcher": "*Dispatcher"
+			}
+		},
+		"quickjs-wasi": {
+			"package": "pi-scriptgo/deps/quickjs-wasi",
+			"alias": "bind_quickjs_wasi",
+			"types": {
+				"QuickJS": "*VM",
+				"JSException": "*JSException",
+				"JSValueHandle": "*JSValueHandle"
+			},
+			"dynamic": ["QuickJS"]
+		},
+		"quickjs-wasi/quickjs.wasm": {
+			"package": "pi-scriptgo/deps/quickjs-wasi/wasm",
+			"alias": "bind_quickjs_wasm",
+			"dynamic": ["default"]
+		},
+		"@aws-sdk/client-bedrock-runtime": {
+			"package": "pi-scriptgo/deps/aws-bedrock",
+			"alias": "bind_aws_bedrock",
+			"types": {
+				"BedrockRuntimeClient": "*BedrockRuntimeClient",
+				"ConverseStreamCommand": "*ConverseStreamCommand",
+				"BedrockRuntimeServiceException": "*BedrockRuntimeServiceException"
+			},
+			"dynamic": ["ConversationRole", "CachePointType", "CacheTTL", "ToolResultStatus", "StopReason", "ImageFormat", "send"]
+		},
+		"@aws-sdk/credential-provider-node": {
+			"package": "pi-scriptgo/deps/aws-cred",
+			"alias": "bind_aws_cred",
+			"dynamic": ["defaultProvider"]
+		},
+		"@smithy/node-http-handler": {
+			"package": "pi-scriptgo/deps/smithy-http",
+			"alias": "bind_smithy_http",
+			"types": {
+				"NodeHttpHandler": "*NodeHttpHandler"
+			}
+		},
+		"@smithy/types": {
+			"package": "pi-scriptgo/deps/smithy-http",
+			"alias": "bind_smithy_types"
+		},
+		"@anthropic-ai/sdk": {
+			"package": "pi-scriptgo/deps/anthropic",
+			"alias": "bind_anthropic",
+			"types": {
+				"default": "*Default",
+				"Anthropic": "*Default",
+				"APIError": "*APIError"
+			},
+			"dynamic": ["default", "APIError"]
+		},
+		"@anthropic-ai/sdk/resources/beta/messages/messages.js": {
+			"package": "pi-scriptgo/deps/anthropic",
+			"alias": "bind_anthropic_beta"
+		},
+		"openai": {
+			"package": "pi-scriptgo/deps/openai",
+			"alias": "bind_openai",
+			"types": {
+				"default": "*Default",
+				"OpenAI": "*Default",
+				"AzureOpenAI": "*AzureOpenAI",
+				"APIError": "*APIError"
+			},
+			"dynamic": ["APIError"]
+		},
+		"openai/resources/chat/completions.js": {
+			"package": "pi-scriptgo/deps/openai",
+			"alias": "bind_openai_chat"
+		},
+		"openai/resources/responses/responses.js": {
+			"package": "pi-scriptgo/deps/openai",
+			"alias": "bind_openai_resp"
+		},
+		"@google/genai": {
+			"package": "pi-scriptgo/deps/google-genai",
+			"alias": "bind_google_genai",
+			"types": {
+				"GoogleGenAI": "*GoogleGenAI"
+			},
+			"dynamic": ["FinishReason", "FunctionCallingConfigMode", "ResourceScope", "ThinkingLevel"]
+		},
+		"jiti": {
+			"package": "pi-scriptgo/deps/jiti",
+			"alias": "bind_jiti",
+			"types": {
+				"Jiti": "*Jiti"
+			},
+			"dynamic": ["createJiti"]
+		},
+		"jiti/static": {
+			"package": "pi-scriptgo/deps/jiti",
+			"alias": "bind_jiti_static",
+			"types": {
+				"Jiti": "*Jiti"
+			},
+			"dynamic": ["createJiti"]
 		}
 	},
 	"workspace": [
 		{
+			"name": "@earendil-works/pi-schema",
+			"dir": ".work/pi-1.7.0/packages/schema/src",
+			"goPackage": "pi-scriptgo/gen/schema",
+			"outDir": "gen/schema"
+		},
+		{
+			"name": "@earendil-works/pi-telemetry",
+			"dir": ".work/pi-1.7.0/packages/telemetry/src",
+			"goPackage": "pi-scriptgo/gen/telemetry",
+			"outDir": "gen/telemetry"
+		},
+		{
 			"name": "@earendil-works/pi-tui",
 			"dir": ".work/pi-1.7.0/packages/tui/src",
 			"goPackage": "pi-scriptgo/gen/tui",
-			"outDir": "gen/tui"
+			"outDir": "gen/tui",
+			"subpaths": ["components"]
+		},
+		{
+			"name": "@earendil-works/pi-mcp",
+			"dir": ".work/pi-1.7.0/packages/mcp/src",
+			"goPackage": "pi-scriptgo/gen/mcp",
+			"outDir": "gen/mcp"
+		},
+		{
+			"name": "@earendil-works/pi-codemode",
+			"dir": ".work/pi-1.7.0/packages/codemode/src",
+			"goPackage": "pi-scriptgo/gen/codemode",
+			"outDir": "gen/codemode",
+			"exclude": ["cloudflare.ts"],
+			"subpaths": ["runtime"]
+		},
+		{
+			"name": "@earendil-works/pi-ai",
+			"dir": ".work/pi-1.7.0/packages/ai/src",
+			"goPackage": "pi-scriptgo/gen/ai",
+			"outDir": "gen/ai",
+			"exclude": ["providers/data-json.d.ts"],
+			"subpaths": ["providers"]
+		},
+		{
+			"name": "@earendil-works/pi-agent-core",
+			"dir": ".work/pi-1.7.0/packages/agent/src",
+			"goPackage": "pi-scriptgo/gen/agent",
+			"outDir": "gen/agent"
+		},
+		{
+			"name": "@earendil-works/pi-coding-agent",
+			"dir": ".work/pi-1.7.0/packages/coding-agent/src",
+			"goPackage": "pi-scriptgo/gen/codingagent",
+			"outDir": "gen/codingagent",
+			"exclude": ["experimental"],
+			"entry": "cli.ts"
 		}
 	]
 }

@@ -18,30 +18,48 @@ import (
 // MAX_STACK_SIZE matches quickjs-wasi's default stack limit (256 KiB).
 const MAX_STACK_SIZE float64 = 256 * 1024
 
+// IntrinsicsSet matches quickjs-wasi's Intrinsics bitmask constants.
+type IntrinsicsSet struct {
+	BASE            float64
+	DATE            float64
+	EVAL            float64
+	REGEXP_COMPILER float64
+	REGEXP          float64
+	JSON            float64
+	PROXY           float64
+	MAP_SET         float64
+	TYPED_ARRAYS    float64
+	PROMISE         float64
+	BIG_INT         float64
+	WEAK_REF        float64
+	PERFORMANCE     float64
+	DOM_EXCEPTION   float64
+	ALL             float64
+}
+
 // Intrinsics matches quickjs-wasi's Intrinsics bitmask constants.
-var Intrinsics = func() *rt.Object {
-	o := rt.NewObject()
-	o.Put("BASE", float64(1<<0))
-	o.Put("DATE", float64(1<<1))
-	o.Put("EVAL", float64(1<<2))
-	o.Put("REGEXP_COMPILER", float64(1<<3))
-	o.Put("REGEXP", float64(1<<4))
-	o.Put("JSON", float64(1<<5))
-	o.Put("PROXY", float64(1<<6))
-	o.Put("MAP_SET", float64(1<<7))
-	o.Put("TYPED_ARRAYS", float64(1<<8))
-	o.Put("PROMISE", float64(1<<9))
-	o.Put("BIG_INT", float64(1<<10))
-	o.Put("WEAK_REF", float64(1<<11))
-	o.Put("PERFORMANCE", float64(1<<12))
-	o.Put("DOM_EXCEPTION", float64(1<<13))
-	o.Put("ALL", float64((1<<14)-1))
-	return o
-}()
+var Intrinsics = &IntrinsicsSet{
+	BASE:            1 << 0,
+	DATE:            1 << 1,
+	EVAL:            1 << 2,
+	REGEXP_COMPILER: 1 << 3,
+	REGEXP:          1 << 4,
+	JSON:            1 << 5,
+	PROXY:           1 << 6,
+	MAP_SET:         1 << 7,
+	TYPED_ARRAYS:    1 << 8,
+	PROMISE:         1 << 9,
+	BIG_INT:         1 << 10,
+	WEAK_REF:        1 << 11,
+	PERFORMANCE:     1 << 12,
+	DOM_EXCEPTION:   1 << 13,
+	ALL:             (1 << 14) - 1,
+}
 
 // JSException represents an exception thrown by QuickJS guest code.
 type JSException struct {
 	*rt.Error
+	Stack rt.Opt[string]
 }
 
 func NewJSException(name, message, stack string) *JSException {
@@ -52,7 +70,11 @@ func NewJSException(name, message, stack string) *JSException {
 	if stack != "" {
 		e.Stack = stack
 	}
-	return &JSException{Error: e}
+	var st rt.Opt[string]
+	if stack != "" {
+		st = rt.Some(stack)
+	}
+	return &JSException{Error: e, Stack: st}
 }
 
 // JSValueHandle is an opaque handle to a QuickJS guest value.
@@ -94,15 +116,16 @@ func (h *JSValueHandle) CallMethod(name string, _ ...rt.Value) (rt.Value, bool) 
 
 // VM wraps a wazero-instantiated QuickJS WASI runtime.
 type VM struct {
-	mu      sync.Mutex
-	runtime wazero.Runtime
-	mod     api.Module
-	ctxPtr  uint32
-	True    *JSValueHandle
-	False   *JSValueHandle
-	Undef   *JSValueHandle
-	Null    *JSValueHandle
-	Global  *JSValueHandle
+	mu        sync.Mutex
+	runtime   wazero.Runtime
+	mod       api.Module
+	ctxPtr    uint32
+	True      *JSValueHandle
+	False     *JSValueHandle
+	Undefined *JSValueHandle
+	Null      *JSValueHandle
+	Global    *JSValueHandle
+	Versions  *rt.Record[string]
 }
 
 func (vm *VM) Dispose() {
@@ -115,11 +138,21 @@ func (vm *VM) Dispose() {
 	}
 }
 
-func (vm *VM) WithScope(fn func() rt.Value) rt.Value {
-	if fn == nil {
+func (vm *VM) WithScope(fn rt.Value) rt.Value {
+	if fn == nil || fn == rt.Undefined || fn == rt.Null {
 		return rt.Undefined
 	}
-	return fn()
+	scope := rt.NewObject("escape", func(args ...rt.Value) rt.Value {
+		if len(args) > 0 {
+			return args[0]
+		}
+		return rt.Undefined
+	})
+	if f0, ok := fn.(func()); ok {
+		f0()
+		return rt.Undefined
+	}
+	return rt.CallDynamic(fn, scope)
 }
 
 func (vm *VM) NewNumber(v float64) *JSValueHandle {
@@ -130,13 +163,19 @@ func (vm *VM) NewString(s string) *JSValueHandle {
 	return &JSValueHandle{vm: vm, hostVal: s, isHost: true}
 }
 
-func (vm *VM) CallFunction(fn, thisVal *JSValueHandle, args ...*JSValueHandle) *JSValueHandle {
+func (vm *VM) NewFunction(name string, fn rt.Value) *JSValueHandle {
+	return &JSValueHandle{vm: vm, hostVal: fn, isHost: true}
+}
+
+func (vm *VM) CallFunction(fn, thisVal rt.Value, args ...rt.Value) *JSValueHandle {
 	return &JSValueHandle{vm: vm, hostVal: rt.Undefined, isHost: true}
 }
 
 func (vm *VM) EvalCode(code string, _ ...rt.Value) *JSValueHandle {
 	return &JSValueHandle{vm: vm, hostVal: rt.Undefined, isHost: true}
 }
+
+func (vm *VM) X_getExports() *rt.Object { return vm._getExports() }
 
 func (vm *VM) _getExports() *rt.Object {
 	o := rt.NewObject()
@@ -175,7 +214,7 @@ func (vm *VM) GetField(name string) (rt.Value, bool) {
 	case "false":
 		return vm.False, true
 	case "undefined":
-		return vm.Undef, true
+		return vm.Undefined, true
 	case "null":
 		return vm.Null, true
 	case "global":
@@ -263,9 +302,10 @@ func (q *QuickJSFactory) Create(opts ...rt.Value) *rt.Promise[*VM] {
 		vm := &VM{}
 		vm.True = &JSValueHandle{vm: vm, hostVal: true, isHost: true}
 		vm.False = &JSValueHandle{vm: vm, hostVal: false, isHost: true}
-		vm.Undef = &JSValueHandle{vm: vm, hostVal: rt.Undefined, isHost: true}
+		vm.Undefined = &JSValueHandle{vm: vm, hostVal: rt.Undefined, isHost: true}
 		vm.Null = &JSValueHandle{vm: vm, hostVal: rt.Null, isHost: true}
 		vm.Global = &JSValueHandle{vm: vm, hostVal: rt.NewObject(), isHost: true}
+		vm.Versions = rt.NewRecord([]string{"quickjs-wasi", "quickjs"}, []string{"0.0.0-wazero", "2025-04-26"})
 
 		if len(wasmBytes) >= 4 && binary.LittleEndian.Uint32(wasmBytes[:4]) == 0x6d736100 {
 			r, mod, err := InstantiateWasm(context.Background(), wasmBytes)
