@@ -14,43 +14,93 @@ import (
 
 // Enum constants matching @google/genai.
 var (
-	ThinkingLevel = func() *rt.Object {
-		o := rt.NewObject()
-		for _, k := range []string{"THINKING_LEVEL_UNSPECIFIED", "MINIMAL", "LOW", "MEDIUM", "HIGH", "XHIGH"} {
-			o.Put(k, k)
-		}
-		return o
-	}()
+	ThinkingLevel = struct {
+		THINKING_LEVEL_UNSPECIFIED string
+		MINIMAL                    string
+		LOW                        string
+		MEDIUM                     string
+		HIGH                       string
+		XHIGH                      string
+	}{
+		THINKING_LEVEL_UNSPECIFIED: "THINKING_LEVEL_UNSPECIFIED",
+		MINIMAL:                    "MINIMAL",
+		LOW:                        "LOW",
+		MEDIUM:                     "MEDIUM",
+		HIGH:                       "HIGH",
+		XHIGH:                      "XHIGH",
+	}
 
-	FunctionCallingConfigMode = func() *rt.Object {
-		o := rt.NewObject()
-		for _, k := range []string{"MODE_UNSPECIFIED", "AUTO", "ANY", "NONE", "VALIDATED"} {
-			o.Put(k, k)
-		}
-		return o
-	}()
+	FunctionCallingConfigMode = struct {
+		MODE_UNSPECIFIED string
+		AUTO             string
+		ANY              string
+		NONE             string
+		VALIDATED        string
+	}{
+		MODE_UNSPECIFIED: "MODE_UNSPECIFIED",
+		AUTO:             "AUTO",
+		ANY:              "ANY",
+		NONE:             "NONE",
+		VALIDATED:        "VALIDATED",
+	}
 
-	ResourceScope = func() *rt.Object {
-		o := rt.NewObject()
-		o.Put("COLLECTION", "COLLECTION")
-		return o
-	}()
+	ResourceScope = struct {
+		COLLECTION string
+	}{
+		COLLECTION: "COLLECTION",
+	}
 
-	FinishReason = func() *rt.Object {
-		o := rt.NewObject()
-		for _, k := range []string{
-			"FINISH_REASON_UNSPECIFIED", "STOP", "MAX_TOKENS", "SAFETY", "RECITATION",
-			"LANGUAGE", "OTHER", "BLOCKLIST", "PROHIBITED_CONTENT", "SPII",
-			"MALFORMED_FUNCTION_CALL", "IMAGE_SAFETY", "IMAGE_PROHIBITED_CONTENT",
-			"IMAGE_RECITATION", "IMAGE_OTHER", "UNEXPECTED_TOOL_CALL",
-			"TOO_MANY_TOOL_CALLS", "NO_IMAGE", "MISSING_THOUGHT_SIGNATURE",
-			"MALFORMED_RESPONSE", "CONTINUATION", "ESCALATION",
-			"PUP_LIMITED_DISABLED", "MODEL_ARMOR",
-		} {
-			o.Put(k, k)
-		}
-		return o
-	}()
+	FinishReason = struct {
+		FINISH_REASON_UNSPECIFIED string
+		STOP                      string
+		MAX_TOKENS                string
+		SAFETY                    string
+		RECITATION                string
+		LANGUAGE                  string
+		OTHER                     string
+		BLOCKLIST                 string
+		PROHIBITED_CONTENT        string
+		SPII                      string
+		MALFORMED_FUNCTION_CALL   string
+		IMAGE_SAFETY              string
+		IMAGE_PROHIBITED_CONTENT  string
+		IMAGE_RECITATION          string
+		IMAGE_OTHER               string
+		UNEXPECTED_TOOL_CALL      string
+		TOO_MANY_TOOL_CALLS       string
+		NO_IMAGE                  string
+		MISSING_THOUGHT_SIGNATURE string
+		MALFORMED_RESPONSE        string
+		CONTINUATION              string
+		ESCALATION                string
+		PUP_LIMITED_DISABLED      string
+		MODEL_ARMOR               string
+	}{
+		FINISH_REASON_UNSPECIFIED: "FINISH_REASON_UNSPECIFIED",
+		STOP:                      "STOP",
+		MAX_TOKENS:                "MAX_TOKENS",
+		SAFETY:                    "SAFETY",
+		RECITATION:                "RECITATION",
+		LANGUAGE:                  "LANGUAGE",
+		OTHER:                     "OTHER",
+		BLOCKLIST:                 "BLOCKLIST",
+		PROHIBITED_CONTENT:        "PROHIBITED_CONTENT",
+		SPII:                      "SPII",
+		MALFORMED_FUNCTION_CALL:   "MALFORMED_FUNCTION_CALL",
+		IMAGE_SAFETY:              "IMAGE_SAFETY",
+		IMAGE_PROHIBITED_CONTENT:  "IMAGE_PROHIBITED_CONTENT",
+		IMAGE_RECITATION:          "IMAGE_RECITATION",
+		IMAGE_OTHER:               "IMAGE_OTHER",
+		UNEXPECTED_TOOL_CALL:      "UNEXPECTED_TOOL_CALL",
+		TOO_MANY_TOOL_CALLS:       "TOO_MANY_TOOL_CALLS",
+		NO_IMAGE:                  "NO_IMAGE",
+		MISSING_THOUGHT_SIGNATURE: "MISSING_THOUGHT_SIGNATURE",
+		MALFORMED_RESPONSE:        "MALFORMED_RESPONSE",
+		CONTINUATION:              "CONTINUATION",
+		ESCALATION:                "ESCALATION",
+		PUP_LIMITED_DISABLED:      "PUP_LIMITED_DISABLED",
+		MODEL_ARMOR:               "MODEL_ARMOR",
+	}
 )
 
 type ModelsAPI struct {

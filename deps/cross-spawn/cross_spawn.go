@@ -8,7 +8,7 @@ import (
 
 // Default implements `crossSpawn(command, args?, options?)`.
 func Default(command string, args *rt.Array[string], options ...rt.Value) *node_child_process.ChildProcess {
-	return node_child_process.Spawn(command, args, options...)
+	return node_child_process.Spawn(command, append([]rt.Value{args}, options...)...)
 }
 
 // Sync implements `crossSpawn.sync(command, args?, options?)`.

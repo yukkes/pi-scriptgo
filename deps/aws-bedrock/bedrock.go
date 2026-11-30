@@ -26,48 +26,60 @@ import (
 
 // Enum constants matching @aws-sdk/client-bedrock-runtime.
 var (
-	ConversationRole = func() *rt.Object {
-		o := rt.NewObject()
-		o.Put("USER", "user")
-		o.Put("ASSISTANT", "assistant")
-		return o
-	}()
-	CachePointType = func() *rt.Object {
-		o := rt.NewObject()
-		o.Put("DEFAULT", "default")
-		return o
-	}()
-	CacheTTL = func() *rt.Object {
-		o := rt.NewObject()
-		o.Put("FIVE_MINUTES", "5m")
-		o.Put("ONE_HOUR", "1h")
-		return o
-	}()
-	ToolResultStatus = func() *rt.Object {
-		o := rt.NewObject()
-		o.Put("SUCCESS", "success")
-		o.Put("ERROR", "error")
-		return o
-	}()
-	StopReason = func() *rt.Object {
-		o := rt.NewObject()
-		o.Put("END_TURN", "end_turn")
-		o.Put("TOOL_USE", "tool_use")
-		o.Put("MAX_TOKENS", "max_tokens")
-		o.Put("STOP_SEQUENCE", "stop_sequence")
-		o.Put("GUARDRAIL_INTERVENED", "guardrail_intervened")
-		o.Put("CONTENT_FILTERED", "content_filtered")
-		o.Put("MODEL_CONTEXT_WINDOW_EXCEEDED", "model_context_window_exceeded")
-		return o
-	}()
-	ImageFormat = func() *rt.Object {
-		o := rt.NewObject()
-		o.Put("PNG", "png")
-		o.Put("JPEG", "jpeg")
-		o.Put("GIF", "gif")
-		o.Put("WEBP", "webp")
-		return o
-	}()
+	ConversationRole = struct {
+		USER      string
+		ASSISTANT string
+	}{
+		USER:      "user",
+		ASSISTANT: "assistant",
+	}
+	CachePointType = struct {
+		DEFAULT string
+	}{
+		DEFAULT: "default",
+	}
+	CacheTTL = struct {
+		FIVE_MINUTES string
+		ONE_HOUR     string
+	}{
+		FIVE_MINUTES: "5m",
+		ONE_HOUR:     "1h",
+	}
+	ToolResultStatus = struct {
+		SUCCESS string
+		ERROR   string
+	}{
+		SUCCESS: "success",
+		ERROR:   "error",
+	}
+	StopReason = struct {
+		END_TURN                      string
+		TOOL_USE                      string
+		MAX_TOKENS                    string
+		STOP_SEQUENCE                 string
+		GUARDRAIL_INTERVENED          string
+		CONTENT_FILTERED              string
+		MODEL_CONTEXT_WINDOW_EXCEEDED string
+	}{
+		END_TURN:                      "end_turn",
+		TOOL_USE:                      "tool_use",
+		MAX_TOKENS:                    "max_tokens",
+		STOP_SEQUENCE:                 "stop_sequence",
+		GUARDRAIL_INTERVENED:          "guardrail_intervened",
+		CONTENT_FILTERED:              "content_filtered",
+		MODEL_CONTEXT_WINDOW_EXCEEDED: "model_context_window_exceeded",
+	}
+	ImageFormat = struct {
+		PNG  string
+		JPEG string
+		GIF  string
+		WEBP string
+	}{
+		PNG:  "png",
+		JPEG: "jpeg",
+		GIF:  "gif",
+		WEBP: "webp",
+	}
 )
 
 // BedrockRuntimeServiceException models AWS Bedrock runtime exceptions.
