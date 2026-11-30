@@ -91,12 +91,17 @@ func Satisfies(version, rng rt.Value, _ ...rt.Value) bool {
 }
 
 // MaxSatisfying implements `semver.maxSatisfying(versions, range, optionsOrLoose?)`.
-func MaxSatisfying(versions *rt.Array[string], rng rt.Value, _ ...rt.Value) rt.Value {
+// MaxSatisfying accepts any array of version strings (string[] or a dynamic array).
+func MaxSatisfying(versions rt.Value, rng rt.Value, _ ...rt.Value) rt.Value {
 	rs, ok := strArg(rng)
-	if !ok || versions == nil {
+	if !ok || rt.IsNullish(versions) {
 		return rt.Null
 	}
-	res, found := nodesemver.MaxSatisfying(versions.Items, rs)
+	var list []string
+	for _, v := range rt.IterValues(versions) {
+		list = append(list, rt.ToString(v))
+	}
+	res, found := nodesemver.MaxSatisfying(list, rs)
 	if !found {
 		return rt.Null
 	}
