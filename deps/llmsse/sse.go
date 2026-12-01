@@ -123,6 +123,11 @@ func NewOpenAIError(status int, hdrs http.Header, rawBody []byte) *APIError {
 	if !rt.Truthy(errJSON) {
 		errMessage = errText
 	}
+	// makeStatusError: a JSON object body without an `error` member is the
+	// error itself.
+	if rt.TypeOf(errJSON) == "object" && !rt.IsNullish(errJSON) && rt.IsNullish(propOrUndefined(errJSON, "error")) {
+		errJSON = rt.NewObject("error", errJSON)
+	}
 	errVal := propOrUndefined(errJSON, "error")
 	e := rt.NewError(makeMessage(status, errVal, errMessage))
 	return &APIError{Error: e, Status: float64(status), props: rt.NewObject(

@@ -20,5 +20,20 @@
 		"agent.test.ts": {
 			"Agent > should update state with mutators": "the test casts an object missing required fields to AgentTool (as any); a Go struct always has every declared field"
 		}
+	},
+	"ai": {
+		"event-stream.test.ts": {
+			"AssistantMessageEventStream timing > sets durationMs on the final done or error message of a response it saw start": "object identity: a spread object literal passed in an event becomes a new typed struct, so the duration is set on the copy"
+		},
+		"openai-responses-partial-json-cleanup.test.ts": {
+			"openai responses partialJson cleanup > removes partialJson from persisted tool-call blocks at output_item.done": "vi.spyOn on a class instance method: a Go method cannot be replaced at run time"
+		},
+		"transcript-tool-changes.test.ts": {
+			"transcript system messages > declares every OpenAI tool in additional_tools at its developer message": "the test types a payload field as string while it holds an array; the Go struct field is a string"
+		},
+		"providers.test.ts": {
+			"builtin providers > resolves vertex via ADC file plus project and location": "the test's fake auth context returns env[name] from a Record<string, string>: TypeScript types that string, so the Go build reads a missing key as \"\" where Node gives undefined",
+			"builtin providers > runs provider-owned Vertex API key and ADC login flows": "the test's fake auth context returns env[name] from a Record<string, string>: TypeScript types that string, so the Go build reads a missing key as \"\" where Node gives undefined"
+		}
 	}
 }
