@@ -14,7 +14,10 @@ PORT=${MOCK_PORT:-18431}
 WORK=$(mktemp -d)
 trap 'kill $MOCK 2>/dev/null; rm -rf "$WORK"' EXIT
 
-mkdir -p "$WORK/agent" "$WORK/cwd"
+mkdir -p "$WORK/agent" "$WORK/cwd" "$WORK/bin"
+# Stub fd and rg so neither pi downloads them (no network, same screens).
+for t in fd rg; do printf '#!/bin/sh\necho "%s 0.0.0"\n' "$t" > "$WORK/bin/$t"; chmod +x "$WORK/bin/$t"; done
+export PATH="$WORK/bin:$PATH"
 cat > "$WORK/agent/models.json" <<J
 { "providers": { "mock": { "baseUrl": "http://127.0.0.1:$PORT/v1", "api": "openai-completions", "apiKey": "x", "models": [ { "id": "mock-model" } ] } } }
 J
@@ -64,7 +67,27 @@ scenario() { # name stdin prompt expected-stdout
 	[ $fail = 0 ] && echo "ok   $name"
 }
 
+tui_scenario() { # interactive mode: type "hi", compare the screen at the reply
+	local name=tui
+	rm -rf "$WORK/agent/sessions"; start_mock "$WORK/go/$name"
+	if ! (cd "$WORK/cwd" && PI_CODING_AGENT_DIR="$WORK/agent" timeout 90 python3 "$HERE/tui.py" "$WORK/go/$name.raw" -- $PI --model mock/mock-model > /dev/null); then
+		echo "FAIL $name: no reply on screen"; fail=1; return
+	fi
+	node "$HERE/screen.mjs" "$WORK/go/$name.raw" "$ROOT/.work/pi-1.7.0" > "$WORK/go/$name.screen"
+	if ! grep -q "Hello from mock" "$WORK/go/$name.screen"; then echo "FAIL $name: reply not on final screen"; fail=1; return; fi
+	if [ -n "${PI_NODE_CLI:-}" ]; then
+		rm -rf "$WORK/agent/sessions"; start_mock "$WORK/node/$name"
+		(cd "$WORK/cwd" && PI_CODING_AGENT_DIR="$WORK/agent" timeout 90 python3 "$HERE/tui.py" "$WORK/node/$name.raw" -- node "$PI_NODE_CLI" --model mock/mock-model > /dev/null)
+		node "$HERE/screen.mjs" "$WORK/node/$name.raw" "$ROOT/.work/pi-1.7.0" > "$WORK/node/$name.screen"
+		if ! diff "$WORK/node/$name.screen" "$WORK/go/$name.screen" > "$WORK/diff"; then
+			echo "FAIL $name: screen differs from Node"; head -30 "$WORK/diff"; fail=1; return
+		fi
+	fi
+	echo "ok   $name"
+}
+
 scenario text "" "hi" "Hello from mock"
 scenario tool-call "" "run TOOL please" "Tool said: tool-output-42"
 scenario stdin "piped" "hi" "Hello from mock"
+tui_scenario
 exit $fail

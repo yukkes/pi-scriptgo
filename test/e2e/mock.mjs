@@ -14,7 +14,7 @@ http.createServer((req, res) => {
     const msgs = j.messages;
     const last = msgs[msgs.length - 1];
     const firstUser = msgs.find((m) => m.role === "user");
-    const userText = typeof firstUser?.content === "string" ? firstUser.content : JSON.stringify(firstUser?.content);
+    const userText = typeof firstUser?.content === "string" ? firstUser.content : JSON.stringify(firstUser?.content ?? "");
     console.error("REQ", msgs.length, "last role", last.role, "tools", (j.tools ?? []).map((t) => t.function.name).join(","));
     res.writeHead(200, { "content-type": "text/event-stream" });
     let events;
