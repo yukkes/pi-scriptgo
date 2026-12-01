@@ -1,0 +1,11 @@
+{
+	"tui": {
+		"native-platform.test.ts": "unsupported Bytes method readBigUInt64LE: binary.readBigUInt64LE(32)",
+		"regression-sigwinch-kill-eacces.test.ts": "cannot use node_process.Kill (value of type func(pid float64, sig ...rt.Value) bool) as func(float64, rt.Value) bool value in variable declaration",
+		"stdin-buffer.test.ts": "t.Mock.Timers undefined (type *testrunner.MockTracker has no field or method Timers)",
+		"terminal-colors.test.ts": "t.Mock.Timers undefined (type *testrunner.MockTracker has no field or method Timers)",
+		"terminal-image.test.ts": "undefined: Math",
+		"terminal.test.ts": "unsupported Object.getOwnPropertyDescriptor: Object.getOwnPropertyDescriptor(process.stdout, \"columns\")",
+		"truncated-text.test.ts": "undefined: bind_chalk.NewChalk"
+	}
+}

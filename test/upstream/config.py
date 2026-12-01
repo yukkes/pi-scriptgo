@@ -1,0 +1,44 @@
+"""Write scriptgo.upstream.json: the build config plus Pi's own test suites
+as workspace packages (gen/upstream/<pkg>), for the upstream test runner.
+
+usage: python3 test/upstream/config.py   (from the pi-scriptgo root)
+"""
+import json, os, re
+
+ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+PKGS = os.path.join(ROOT, ".work/pi-1.7.0/packages")
+
+# Test files that need what the Go build does not provide yet.
+NEEDS = re.compile(r'from "(@xterm/headless|\./virtual-terminal\.ts|node:vm|node:v8|node:net|node:child_process)"')
+
+SUITES = {
+    # package dir: (workspace name of the tests, files to leave out)
+    "tui": ("pi-tui-tests", []),
+}
+
+cfg = json.load(open(os.path.join(ROOT, "scriptgo.json")))
+for pkg, (name, extra) in SUITES.items():
+    tdir = os.path.join(PKGS, pkg, "test")
+    exclude = list(extra) + list(json.loads(os.environ.get("UPSTREAM_EXCLUDED", "{}")).get(pkg, {}))
+    src = lambda f: open(os.path.join(tdir, f)).read()
+    files = sorted(os.listdir(tdir))
+    tests = [f for f in files if f.endswith(".test.ts") and f not in extra and not NEEDS.search(src(f))]
+    for f in files:
+        if os.path.isdir(os.path.join(tdir, f)):
+            exclude.append(f)
+        elif f.endswith(".test.ts"):
+            if f not in tests:
+                exclude.append(f)
+        elif not any(f in src(t) for t in tests) or NEEDS.search(src(f)):
+            # Helpers stay when a kept test imports them; benches and demos go.
+            exclude.append(f)
+    cfg["workspace"].append({
+        "name": name,
+        "dir": os.path.relpath(tdir, ROOT),
+        "goPackage": "pi-scriptgo/gen/upstream/" + pkg,
+        "outDir": "gen/upstream/" + pkg,
+        "exclude": exclude,
+        "tests": True,
+    })
+json.dump(cfg, open(os.path.join(ROOT, "scriptgo.upstream.json"), "w"), indent="\t")
+print("wrote scriptgo.upstream.json")

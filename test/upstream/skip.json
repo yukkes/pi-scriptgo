@@ -1,0 +1,14 @@
+{
+	"tui": {
+		"layout.test.ts": {
+			"viewport layout > paints only clipped rows from very large scroll content": "sparse array of 1e9 elements (Go arrays are dense)"
+		},
+		"input.test.ts": {
+			"Input component > Kill ring > Alt+D handles Unicode word boundaries": "Intl.Segmenter word granularity: ICU splits CJK runs with its ~2MB dictionary; the Go build splits per ideograph",
+			"Input component > Kill ring > Ctrl+W handles Unicode word boundaries": "Intl.Segmenter word granularity: ICU splits CJK runs with its ~2MB dictionary; the Go build splits per ideograph"
+		},
+		"word-navigation.test.ts": {
+			"findWordBackward > CJK mixed": "Intl.Segmenter word granularity: ICU splits CJK runs with its ~2MB dictionary; the Go build splits per ideograph"
+		}
+	}
+}
