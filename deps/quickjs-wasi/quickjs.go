@@ -281,6 +281,11 @@ type QuickJSFactory struct{}
 // QuickJS is the exported `QuickJS` namespace object.
 var QuickJS = &QuickJSFactory{}
 
+// QuickJSCreate is the static `QuickJS.create(options)` (Go has no static
+// methods; scriptgo calls a static method of an adapter class as
+// <Class><Method>).
+func QuickJSCreate(opts ...rt.Value) *rt.Promise[*VM] { return QuickJS.Create(opts...) }
+
 // Create implements `QuickJS.create(options)`.
 func (q *QuickJSFactory) Create(opts ...rt.Value) *rt.Promise[*VM] {
 	return rt.Async(func() (*VM, error) {
