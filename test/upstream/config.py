@@ -27,6 +27,8 @@ cfg["bindings"]["vitest"] = {
     "package": "scriptgo/rt/vitest",
     "alias": "bind_vitest",
     "dynamic": ["describe", "suite", "it", "test", "expect", "vi", "expectTypeOf"],
+    # expect.not is a property: read with rt.GetProp, not a Go method value.
+    "dynamicMembers": ["not"],
 }
 for pkg, (name, extra) in SUITES.items():
     tdir = os.path.join(PKGS, pkg, "test")
