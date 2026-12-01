@@ -41,6 +41,8 @@ type Default struct {
 	Deployment     string
 	Chat           *ChatAPI
 	Responses      *ResponsesAPI
+	// Fetch is the client's `fetch` option: requests go through it.
+	Fetch rt.Value
 }
 
 // AzureOpenAI extends Default with Azure OpenAI endpoint/header semantics.
@@ -65,6 +67,9 @@ func NewDefault(opts ...rt.Value) *Default {
 		}
 		for k, v := range llmsse.ExtractHeaders(rt.GetProp(o, "defaultHeaders")) {
 			c.DefaultHeaders[k] = v
+		}
+		if f := rt.GetProp(o, "fetch"); rt.TypeOf(f) == "function" {
+			c.Fetch = f
 		}
 		for k, v := range llmsse.ExtractHeaders(rt.GetProp(o, "defaultQuery")) {
 			c.DefaultQuery[k] = v
@@ -154,7 +159,7 @@ func (c *Default) postEndpoint(path string, params rt.Value, opts ...rt.Value) *
 			hdrs["accept"] = "text/event-stream"
 		}
 		endpoint := c.buildURL(path, reqOpts)
-		resp, err := llmsse.PostJSON(ctx, endpoint, hdrs, params, func(st int, h http.Header, raw []byte) rt.Value {
+		resp, err := llmsse.PostJSONVia(ctx, c.Fetch, endpoint, hdrs, params, func(st int, h http.Header, raw []byte) rt.Value {
 			return llmsse.NewOpenAIError(st, h, raw)
 		})
 		if err != nil {

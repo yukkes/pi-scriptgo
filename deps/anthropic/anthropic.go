@@ -35,6 +35,8 @@ type Default struct {
 	DefaultHeaders map[string]string
 	Messages       *MessagesAPI
 	Beta           *BetaAPI
+	// Fetch is the client's `fetch` option: requests go through it.
+	Fetch rt.Value
 }
 
 // NewDefault implements `new Anthropic(options?)`.
@@ -53,6 +55,9 @@ func NewDefault(opts ...rt.Value) *Default {
 		}
 		if t := rt.GetProp(o, "authToken"); t != nil && t != rt.Undefined && t != rt.Null {
 			c.AuthToken = rt.ToString(t)
+		}
+		if f := rt.GetProp(o, "fetch"); rt.TypeOf(f) == "function" {
+			c.Fetch = f
 		}
 		if h := rt.GetProp(o, "defaultHeaders"); h != nil && h != rt.Undefined && h != rt.Null {
 			for k, v := range llmsse.ExtractHeaders(h) {
@@ -129,7 +134,7 @@ func (m *MessagesAPI) Create(body rt.Value, opts ...rt.Value) *llmsse.APIPromise
 		// const { betas, ...payload } = body
 		payload := rt.SpreadObject(body)
 		rt.DeleteProp(payload, "betas")
-		resp, err := llmsse.PostJSON(ctx, endpoint, hdrs, payload, func(st int, h http.Header, raw []byte) rt.Value {
+		resp, err := llmsse.PostJSONVia(ctx, m.client.Fetch, endpoint, hdrs, payload, func(st int, h http.Header, raw []byte) rt.Value {
 			return llmsse.NewAnthropicError(st, h, raw)
 		})
 		if err != nil {

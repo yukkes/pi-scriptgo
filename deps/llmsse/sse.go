@@ -351,6 +351,13 @@ func ExtractSignalAndTimeout(reqOpts rt.Value) (context.Context, context.CancelF
 // PostJSON sends a POST request with JSON body and headers, returning the live *http.Response
 // or an *APIError wrapped in *rt.Thrown on non-2xx responses.
 func PostJSON(ctx context.Context, url string, headers map[string]string, body any, wrapErr func(int, http.Header, []byte) rt.Value) (*http.Response, error) {
+	return PostJSONVia(ctx, nil, url, headers, body, wrapErr)
+}
+
+// PostJSONVia is PostJSON through fetch, a JS fetch function the SDK was
+// given (`new OpenAI({ fetch })`), when it is not nil. It is called on the
+// JS thread; this goroutine waits for its response.
+func PostJSONVia(ctx context.Context, fetch rt.Value, url string, headers map[string]string, body any, wrapErr func(int, http.Header, []byte) rt.Value) (*http.Response, error) {
 	// A JS value is sent as JSON.stringify sends it: keys in insertion
 	// order, as the SDKs do. Go maps (built here) are marshalled.
 	var raw []byte
@@ -373,7 +380,12 @@ func PostJSON(ctx context.Context, url string, headers map[string]string, body a
 	for k, v := range headers {
 		req.Header.Set(k, v)
 	}
-	resp, err := DefaultClient.Do(req)
+	var resp *http.Response
+	if fetch != nil {
+		resp, err = callFetch(fetch, url, req.Header, string(raw))
+	} else {
+		resp, err = DefaultClient.Do(req)
+	}
 	if err != nil {
 		return nil, err
 	}
@@ -515,4 +527,32 @@ func (p *APIPromise) CallMethod(name string, args ...rt.Value) (rt.Value, bool) 
 		return p.Catch(f), true
 	}
 	return nil, false
+}
+
+func callFetch(fetch rt.Value, url string, h http.Header, body string) (*http.Response, error) {
+	type result struct {
+		resp *http.Response
+		err  error
+	}
+	ch := make(chan result, 1)
+	rt.Post(func() {
+		hdrs := rt.NewObject()
+		for k := range h {
+			hdrs.Put(strings.ToLower(k), h.Get(k))
+		}
+		init := rt.NewObject("method", "POST", "headers", hdrs, "body", body)
+		rt.RunAsyncVoid(func() {
+			rt.Try(func() {
+				v := rt.AwaitValue(rt.CallDynamic(fetch, url, init))
+				r, ok := v.(*node_fetch.Response)
+				if !ok {
+					ch <- result{err: &rt.Thrown{Value: rt.NewTypeError("fetch did not return a Response")}}
+					return
+				}
+				ch <- result{resp: r.ToHTTPResponse()}
+			}, func(e rt.Value) { ch <- result{err: &rt.Thrown{Value: e}} }, nil)
+		})
+	})
+	r := <-ch
+	return r.resp, r.err
 }
