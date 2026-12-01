@@ -603,3 +603,28 @@ func GenerateAnthropicError(status float64, errVal, message, headers rt.Value) *
 		"type", typ,
 	)}
 }
+
+// MergeHeaders applies JS header options to hdrs as the SDKs' buildHeaders
+// does: names are case-insensitive (stored lower-cased), a null value
+// removes the header (a default the caller suppresses), undefined is skipped.
+func MergeHeaders(hdrs map[string]string, v rt.Value) {
+	if v == nil || v == rt.Undefined || v == rt.Null {
+		return
+	}
+	for _, k := range rt.ObjectKeysAny(v) {
+		val := rt.GetProp(v, k)
+		lk := strings.ToLower(k)
+		for old := range hdrs {
+			if strings.ToLower(old) == lk {
+				delete(hdrs, old)
+			}
+		}
+		if val == rt.Null {
+			continue
+		}
+		if val == nil || val == rt.Undefined {
+			continue
+		}
+		hdrs[lk] = rt.ToString(val)
+	}
+}

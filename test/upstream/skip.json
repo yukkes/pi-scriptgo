@@ -34,6 +34,23 @@
 		"providers.test.ts": {
 			"builtin providers > resolves vertex via ADC file plus project and location": "the test's fake auth context returns env[name] from a Record<string, string>: TypeScript types that string, so the Go build reads a missing key as \"\" where Node gives undefined",
 			"builtin providers > runs provider-owned Vertex API key and ADC login flows": "the test's fake auth context returns env[name] from a Record<string, string>: TypeScript types that string, so the Go build reads a missing key as \"\" where Node gives undefined"
+		},
+		"openrouter-user-models.test.ts": {
+			"personalizeOpenRouterCatalog > returns the catalog unchanged when the endpoint rejects the key or is missing (401)": "identity of an array passed across element types: a []*Model is copied into a []Value for a readonly AnyModel[] parameter",
+			"personalizeOpenRouterCatalog > returns the catalog unchanged when the endpoint rejects the key or is missing (403)": "identity of an array passed across element types: a []*Model is copied into a []Value for a readonly AnyModel[] parameter",
+			"personalizeOpenRouterCatalog > returns the catalog unchanged when the endpoint rejects the key or is missing (404)": "identity of an array passed across element types: a []*Model is copied into a []Value for a readonly AnyModel[] parameter"
+		},
+		"identity.test.ts": {
+			"client identity in requests > merges request identity over the Models and wrapper identities": "identity of a model returned by a test helper whose narrowed type is a separate Go struct: it is copied at the call boundary"
+		},
+		"typesafe-system-one.test.ts": {
+			"TypeSafe System One > trusts OpenRouter's System One cost only with its BYOK accounting, like chat usage": "a required boolean (is_byok) missing from data cast to its interface reads as false in the Go struct, so `=== false` holds"
+		},
+		"uuid.test.ts": {
+			"uuidv7 > generates ordered UUIDv7s while preserving follower timestamps": "module state is shared across test files in one Go process (vitest isolates modules per file): uuidv7's monotonic clock remembers real-time ids made by earlier files"
+		},
+		"oauth-device-code.test.ts": {
+			"OAuth device-code polling > polls immediately and returns the completed value": "a vi.fn returning the test file's own union type is converted to pi-ai's structurally equal union: Go unions of different packages are distinct interfaces, so the dynamic function conversion yields nil"
 		}
 	}
 }

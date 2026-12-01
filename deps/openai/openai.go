@@ -32,15 +32,16 @@ type ResponsesAPI struct {
 
 // Default implements the `OpenAI` default export class.
 type Default struct {
-	BaseURL        string
-	APIKey         string
-	DefaultHeaders map[string]string
-	DefaultQuery   map[string]string
-	IsAzure        bool
-	APIVersion     string
-	Deployment     string
-	Chat           *ChatAPI
-	Responses      *ResponsesAPI
+	BaseURL           string
+	APIKey            string
+	DefaultHeaders    map[string]string
+	defaultHeadersRaw rt.Value
+	DefaultQuery      map[string]string
+	IsAzure           bool
+	APIVersion        string
+	Deployment        string
+	Chat              *ChatAPI
+	Responses         *ResponsesAPI
 	// Fetch is the client's `fetch` option: requests go through it.
 	Fetch rt.Value
 }
@@ -65,9 +66,7 @@ func NewDefault(opts ...rt.Value) *Default {
 		if k := jsconv.StringProp(o, "apiKey", ""); k != "" {
 			c.APIKey = k
 		}
-		for k, v := range llmsse.ExtractHeaders(rt.GetProp(o, "defaultHeaders")) {
-			c.DefaultHeaders[k] = v
-		}
+		c.defaultHeadersRaw = rt.GetProp(o, "defaultHeaders")
 		if f := rt.GetProp(o, "fetch"); rt.TypeOf(f) == "function" {
 			c.Fetch = f
 		}
@@ -138,10 +137,9 @@ func (c *Default) buildHeaders(reqOpts rt.Value) map[string]string {
 	for k, v := range c.DefaultHeaders {
 		hdrs[k] = v
 	}
+	llmsse.MergeHeaders(hdrs, c.defaultHeadersRaw)
 	if reqOpts != nil && reqOpts != rt.Undefined && reqOpts != rt.Null {
-		for k, v := range llmsse.ExtractHeaders(rt.GetProp(reqOpts, "headers")) {
-			hdrs[k] = v
-		}
+		llmsse.MergeHeaders(hdrs, rt.GetProp(reqOpts, "headers"))
 	}
 	return hdrs
 }

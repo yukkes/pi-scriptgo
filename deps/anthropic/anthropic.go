@@ -29,14 +29,16 @@ type BetaAPI struct {
 
 // Default implements the `Anthropic` default export class (also base class for `PiAnthropic`).
 type Default struct {
-	BaseURL        string
-	APIKey         string
-	AuthToken      string
-	DefaultHeaders map[string]string
-	Messages       *MessagesAPI
-	Beta           *BetaAPI
+	BaseURL           string
+	APIKey            string
+	AuthToken         string
+	DefaultHeaders    map[string]string
+	defaultHeadersRaw rt.Value
+	Messages          *MessagesAPI
+	Beta              *BetaAPI
 	// Fetch is the client's `fetch` option: requests go through it.
 	Fetch rt.Value
+	fed   *federation
 }
 
 // NewDefault implements `new Anthropic(options?)`.
@@ -59,11 +61,8 @@ func NewDefault(opts ...rt.Value) *Default {
 		if f := rt.GetProp(o, "fetch"); rt.TypeOf(f) == "function" {
 			c.Fetch = f
 		}
-		if h := rt.GetProp(o, "defaultHeaders"); h != nil && h != rt.Undefined && h != rt.Null {
-			for k, v := range llmsse.ExtractHeaders(h) {
-				c.DefaultHeaders[k] = v
-			}
-		}
+		c.defaultHeadersRaw = rt.GetProp(o, "defaultHeaders")
+		c.fed = parseFederation(rt.GetProp(o, "config"))
 	} else {
 		if k := os.Getenv("ANTHROPIC_API_KEY"); k != "" {
 			c.APIKey = k
@@ -91,10 +90,9 @@ func (c *Default) buildHeaders(reqOpts rt.Value) map[string]string {
 	for k, v := range c.DefaultHeaders {
 		hdrs[k] = v
 	}
+	llmsse.MergeHeaders(hdrs, c.defaultHeadersRaw)
 	if reqOpts != nil && reqOpts != rt.Undefined && reqOpts != rt.Null {
-		for k, v := range llmsse.ExtractHeaders(rt.GetProp(reqOpts, "headers")) {
-			hdrs[k] = v
-		}
+		llmsse.MergeHeaders(hdrs, rt.GetProp(reqOpts, "headers"))
 	}
 	return hdrs
 }
@@ -131,6 +129,15 @@ func (m *MessagesAPI) Create(body rt.Value, opts ...rt.Value) *llmsse.APIPromise
 					}
 				}
 			}
+		}
+		if m.client.fed != nil && m.client.APIKey == "" {
+			token, err := m.client.fed.accessToken(ctx, fetch, m.client.BaseURL)
+			if err != nil {
+				cancel()
+				return nil, nil, err
+			}
+			hdrs["authorization"] = "Bearer " + token
+			addOAuthBeta(hdrs)
 		}
 		// const { betas, ...payload } = body
 		payload := rt.SpreadObject(body)

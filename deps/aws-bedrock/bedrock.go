@@ -17,8 +17,8 @@ import (
 	"time"
 
 	"github.com/aws/aws-sdk-go-v2/aws"
-	v4 "github.com/aws/aws-sdk-go-v2/aws/signer/v4"
 	"github.com/aws/aws-sdk-go-v2/aws/protocol/eventstream"
+	v4 "github.com/aws/aws-sdk-go-v2/aws/signer/v4"
 	"pi-scriptgo/deps/jsconv"
 	smithyhttp "pi-scriptgo/deps/smithy-http"
 	"scriptgo/rt"
@@ -107,18 +107,33 @@ func NewConverseStreamCommand(input rt.Value) *ConverseStreamCommand {
 	return &ConverseStreamCommand{Input: input}
 }
 
-// MiddlewareStack implements the subset of Smithy's client.middlewareStack used by Pi.
+// MiddlewareStack implements the subset of Smithy's client.middlewareStack
+// used by Pi: "build" middlewares see the request headers before signing,
+// "deserialize" middlewares see the raw HTTP response.
 type MiddlewareStack struct {
-	client *BedrockRuntimeClient
+	client      *BedrockRuntimeClient
+	build       []rt.Value
+	deserialize []rt.Value
 }
 
-func (m *MiddlewareStack) Add(fn rt.Value, _ ...rt.Value)           {}
+func (m *MiddlewareStack) Add(fn rt.Value, opts ...rt.Value) {
+	step := "initialize"
+	if len(opts) > 0 {
+		step = jsconv.StringProp(opts[0], "step", step)
+	}
+	switch step {
+	case "build":
+		m.build = append(m.build, fn)
+	case "deserialize":
+		m.deserialize = append(m.deserialize, fn)
+	}
+}
 func (m *MiddlewareStack) AddRelativeTo(fn rt.Value, _ ...rt.Value) {}
 
 func (m *MiddlewareStack) GetField(name string) (rt.Value, bool) {
 	switch name {
 	case "add":
-		return func(args ...rt.Value) rt.Value { return rt.Undefined }, true
+		return func(args ...rt.Value) rt.Value { m.CallMethod(name, args...); return rt.Undefined }, true
 	case "addRelativeTo":
 		return func(args ...rt.Value) rt.Value { return rt.Undefined }, true
 	}
@@ -129,10 +144,32 @@ func (m *MiddlewareStack) HasMethod(name string) bool {
 	return name == "add" || name == "addRelativeTo"
 }
 func (m *MiddlewareStack) CallMethod(name string, args ...rt.Value) (rt.Value, bool) {
-	if name == "add" || name == "addRelativeTo" {
+	switch name {
+	case "add":
+		if len(args) > 0 {
+			m.Add(args[0], args[1:]...)
+		}
+		return rt.Undefined, true
+	case "addRelativeTo":
 		return rt.Undefined, true
 	}
 	return nil, false
+}
+
+// run calls middlewares (outermost first) around last: each is
+// (next) => async (args) => result.
+func runMiddlewares(mws []rt.Value, last func(args rt.Value) rt.Value, args rt.Value) rt.Value {
+	var next rt.Value = func(a ...rt.Value) rt.Value {
+		var arg rt.Value = rt.Undefined
+		if len(a) > 0 {
+			arg = a[0]
+		}
+		return rt.PromiseResolve[rt.Value](last(arg))
+	}
+	for i := len(mws) - 1; i >= 0; i-- {
+		next = rt.CallDynamic(mws[i], next, rt.NewObject())
+	}
+	return rt.AwaitValue(rt.CallDynamic(next, args))
 }
 
 // BedrockRuntimeClient sends signed ConverseStream requests and decodes AWS eventstream frames.
@@ -222,6 +259,36 @@ func (c *BedrockRuntimeClient) CallMethod(name string, args ...rt.Value) (rt.Val
 
 // Send executes a ConverseStreamCommand over HTTP and returns `{ $metadata, stream }`.
 func (c *BedrockRuntimeClient) Send(command rt.Value, opts ...rt.Value) *rt.Promise[*rt.Object] {
+	ms := c.MiddlewareStack
+	if len(ms.build) == 0 && len(ms.deserialize) == 0 {
+		return c.send(command, nil, nil, opts...)
+	}
+	return rt.RunAsync(func() *rt.Object {
+		var input rt.Value = rt.Undefined
+		if cmd, ok := command.(*ConverseStreamCommand); ok && cmd != nil {
+			input = cmd.Input
+		}
+		headers := map[string]string{}
+		if len(ms.build) > 0 {
+			reqHeaders := rt.NewObject()
+			runMiddlewares(ms.build, func(rt.Value) rt.Value { return rt.NewObject() },
+				rt.NewObject("input", input, "request", rt.NewObject("headers", reqHeaders)))
+			for _, k := range reqHeaders.Keys().Items {
+				headers[k] = rt.ToString(reqHeaders.Get(k))
+			}
+		}
+		var raw *rt.Object
+		out := rt.Await(c.send(command, headers, &raw, opts...))
+		if len(ms.deserialize) > 0 {
+			runMiddlewares(ms.deserialize, func(rt.Value) rt.Value {
+				return rt.NewObject("output", out, "response", raw)
+			}, rt.NewObject("input", input))
+		}
+		return out
+	})
+}
+
+func (c *BedrockRuntimeClient) send(command rt.Value, extraHeaders map[string]string, raw **rt.Object, opts ...rt.Value) *rt.Promise[*rt.Object] {
 	return rt.Async(func() (*rt.Object, error) {
 		cmd, ok := command.(*ConverseStreamCommand)
 		if !ok || cmd == nil {
@@ -264,6 +331,9 @@ func (c *BedrockRuntimeClient) Send(command rt.Value, opts ...rt.Value) *rt.Prom
 		for k, v := range c.CustomHeaders {
 			req.Header.Set(k, v)
 		}
+		for k, v := range extraHeaders {
+			req.Header.Set(k, v)
+		}
 
 		if c.BearerToken != "" {
 			req.Header.Set("Authorization", "Bearer "+c.BearerToken)
@@ -292,6 +362,13 @@ func (c *BedrockRuntimeClient) Send(command rt.Value, opts ...rt.Value) *rt.Prom
 			return nil, err
 		}
 		reqID := resp.Header.Get("x-amzn-requestid")
+		if raw != nil {
+			hs := rt.NewObject()
+			for k, vs := range resp.Header {
+				hs.Put(strings.ToLower(k), strings.Join(vs, ", "))
+			}
+			*raw = rt.NewObject("statusCode", float64(resp.StatusCode), "headers", hs)
+		}
 		if resp.StatusCode < 200 || resp.StatusCode >= 300 {
 			rawErr, _ := io.ReadAll(resp.Body)
 			_ = resp.Body.Close()
