@@ -11,5 +11,9 @@ go test -c -o "$out/$pkg.test" "./gen/upstream/$pkg/"
 (cd "gen/upstream/$pkg" && ulimit -v 8000000 && GOMEMLIMIT=3GiB UPSTREAM_RESULTS="$PWD/../../../$out/go_$pkg.json" \
 	timeout 900 "../../../$out/$pkg.test" > "../../../$out/go_$pkg.txt" 2>&1) || true
 files=$(grep -o '"[a-z0-9-]*\.test\.ts"' "gen/upstream/$pkg/runner_test.go" | tr -d '"')
-[ -f "$out/node_$pkg.json" ] && [ -z "$UPSTREAM_NODE" ] || python3 test/upstream/node_results.py "$pkg" "$out/node_$pkg.json" $files
+# Node results are cached until the converted file list changes.
+if [ ! -f "$out/node_$pkg.json" ] || [ -n "$UPSTREAM_NODE" ] || [ "$files" != "$(cat "$out/node_$pkg.files" 2>/dev/null)" ]; then
+	python3 test/upstream/node_results.py "$pkg" "$out/node_$pkg.json" $files
+	echo "$files" > "$out/node_$pkg.files"
+fi
 python3 test/upstream/compare.py "$out/node_$pkg.json" "$out/go_$pkg.json" $2

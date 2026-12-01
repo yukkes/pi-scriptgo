@@ -47,7 +47,12 @@ if sys.argv[1:] == ["--runners"]:
     write_runners()
     sys.exit(0)
 
-for round_ in range(20):
+# --retry PKG...: forget those packages' exclusions and find them again.
+if sys.argv[1:2] == ["--retry"]:
+    for pkg in sys.argv[2:]:
+        excluded.pop(pkg, None)
+
+for round_ in range(60):
     os.environ["UPSTREAM_EXCLUDED"] = json.dumps(excluded)
     subprocess.run([sys.executable, os.path.join(HERE, "config.py")], check=True, cwd=ROOT)
     gen = subprocess.run([SCRIPTGO, "build", "-c", "scriptgo.upstream.json", "-o", "."], cwd=ROOT, capture_output=True, text=True)

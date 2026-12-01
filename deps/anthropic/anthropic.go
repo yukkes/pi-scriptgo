@@ -208,3 +208,8 @@ func (c *Default) GetField(name string) (rt.Value, bool) {
 	return nil, false
 }
 func (c *Default) SetField(string, rt.Value) bool { return false }
+
+// APIErrorGenerate is the static Anthropic.APIError.generate.
+func APIErrorGenerate(status rt.Opt[float64], errVal rt.Value, message rt.Opt[string], headers rt.Value) *APIError {
+	return llmsse.GenerateAnthropicError(status.V, errVal, message.OptValue(), headers)
+}

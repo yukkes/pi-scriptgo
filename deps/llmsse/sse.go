@@ -571,11 +571,35 @@ func callFetch(ctx context.Context, fetch rt.Value, url string, h http.Header, b
 // vi.spyOn / vi.stubGlobal) put there; nil for Go's HTTP client. Called on
 // the JS thread, when the request is made.
 func ClientFetch(option rt.Value) rt.Value {
-	if option != nil {
+	if option != nil && !node_fetch.IsNativeFetch(option) {
 		return option
 	}
-	if f := rt.GlobalThis.Get("fetch"); rt.TypeOf(f) == "function" {
+	if f := node_fetch.StubbedFetch(); f != nil {
 		return f
 	}
 	return nil
+}
+
+// GenerateAnthropicError is the Anthropic SDK's static APIError.generate for
+// an error body a program already holds.
+func GenerateAnthropicError(status float64, errVal, message, headers rt.Value) *APIError {
+	hdrs := http.Header{}
+	if h, ok := headers.(*node_fetch.Headers); ok {
+		hdrs = h.HTTPHeader()
+	} else if !rt.IsNullish(headers) {
+		hdrs = node_fetch.NewHeaders(headers).HTTPHeader()
+	}
+	var typ rt.Value = rt.Null
+	if t := propOrUndefined(propOrUndefined(errVal, "error"), "type"); !rt.IsNullish(t) {
+		typ = t
+	}
+	e := rt.NewError(makeMessage(int(status), errVal, message))
+	return &APIError{Error: e, Status: status, props: rt.NewObject(
+		"status", status,
+		"headers", fetchHeaders(hdrs),
+		"requestID", headerOrNull(hdrs, "request-id"),
+		"workspaceID", headerOrNull(hdrs, "anthropic-workspace-id"),
+		"error", errVal,
+		"type", typ,
+	)}
 }

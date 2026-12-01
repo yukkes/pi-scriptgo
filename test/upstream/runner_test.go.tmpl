@@ -73,7 +73,9 @@ func TestUpstream(t *testing.T) {
 					ran = true
 				}
 			})
-			rt.Drain()
+			// The file is done once its tests ran: a server or timer it left
+			// open does not hold the next file up (vitest moves on too).
+			rt.DrainUntil(func() bool { return ran || initErr != nil })
 			if !ran && initErr == nil {
 				// The event loop ran dry while the file's code still waited.
 				res["<run>"] = "fail"
