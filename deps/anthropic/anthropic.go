@@ -105,6 +105,7 @@ func (m *MessagesAPI) Create(body rt.Value, opts ...rt.Value) *llmsse.APIPromise
 	if len(opts) > 0 {
 		reqOpts = opts[0]
 	}
+	fetch := llmsse.ClientFetch(m.client.Fetch)
 	return llmsse.NewAPIPromise(func(rawOnly bool) (*node_fetch.Response, rt.Value, error) {
 		ctx, cancel := llmsse.ExtractSignalAndTimeout(reqOpts)
 		hdrs := m.client.buildHeaders(reqOpts)
@@ -134,7 +135,7 @@ func (m *MessagesAPI) Create(body rt.Value, opts ...rt.Value) *llmsse.APIPromise
 		// const { betas, ...payload } = body
 		payload := rt.SpreadObject(body)
 		rt.DeleteProp(payload, "betas")
-		resp, err := llmsse.PostJSONVia(ctx, m.client.Fetch, endpoint, hdrs, payload, func(st int, h http.Header, raw []byte) rt.Value {
+		resp, err := llmsse.PostJSONVia(ctx, fetch, endpoint, hdrs, payload, func(st int, h http.Header, raw []byte) rt.Value {
 			return llmsse.NewAnthropicError(st, h, raw)
 		})
 		if err != nil {

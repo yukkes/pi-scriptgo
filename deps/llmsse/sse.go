@@ -382,7 +382,7 @@ func PostJSONVia(ctx context.Context, fetch rt.Value, url string, headers map[st
 	}
 	var resp *http.Response
 	if fetch != nil {
-		resp, err = callFetch(fetch, url, req.Header, string(raw))
+		resp, err = callFetch(ctx, fetch, url, req.Header, string(raw))
 	} else {
 		resp, err = DefaultClient.Do(req)
 	}
@@ -529,7 +529,7 @@ func (p *APIPromise) CallMethod(name string, args ...rt.Value) (rt.Value, bool) 
 	return nil, false
 }
 
-func callFetch(fetch rt.Value, url string, h http.Header, body string) (*http.Response, error) {
+func callFetch(ctx context.Context, fetch rt.Value, url string, h http.Header, body string) (*http.Response, error) {
 	type result struct {
 		resp *http.Response
 		err  error
@@ -553,6 +553,24 @@ func callFetch(fetch rt.Value, url string, h http.Header, body string) (*http.Re
 			}, func(e rt.Value) { ch <- result{err: &rt.Thrown{Value: e}} }, nil)
 		})
 	})
-	r := <-ch
-	return r.resp, r.err
+	select {
+	case r := <-ch:
+		return r.resp, r.err
+	case <-ctx.Done():
+		return nil, ctx.Err()
+	}
+}
+
+// ClientFetch is the fetch function an SDK request goes through: the
+// client's `fetch` option, else a globalThis.fetch a program (or a test's
+// vi.spyOn / vi.stubGlobal) put there; nil for Go's HTTP client. Called on
+// the JS thread, when the request is made.
+func ClientFetch(option rt.Value) rt.Value {
+	if option != nil {
+		return option
+	}
+	if f := rt.GlobalThis.Get("fetch"); rt.TypeOf(f) == "function" {
+		return f
+	}
+	return nil
 }

@@ -151,6 +151,7 @@ func (c *Default) postEndpoint(path string, params rt.Value, opts ...rt.Value) *
 	if len(opts) > 0 {
 		reqOpts = opts[0]
 	}
+	fetch := llmsse.ClientFetch(c.Fetch)
 	return llmsse.NewAPIPromise(func(rawOnly bool) (*node_fetch.Response, rt.Value, error) {
 		ctx, cancel := llmsse.ExtractSignalAndTimeout(reqOpts)
 		hdrs := c.buildHeaders(reqOpts)
@@ -159,7 +160,7 @@ func (c *Default) postEndpoint(path string, params rt.Value, opts ...rt.Value) *
 			hdrs["accept"] = "text/event-stream"
 		}
 		endpoint := c.buildURL(path, reqOpts)
-		resp, err := llmsse.PostJSONVia(ctx, c.Fetch, endpoint, hdrs, params, func(st int, h http.Header, raw []byte) rt.Value {
+		resp, err := llmsse.PostJSONVia(ctx, fetch, endpoint, hdrs, params, func(st int, h http.Header, raw []byte) rt.Value {
 			return llmsse.NewOpenAIError(st, h, raw)
 		})
 		if err != nil {

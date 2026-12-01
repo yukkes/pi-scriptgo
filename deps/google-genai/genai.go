@@ -67,6 +67,8 @@ type GoogleGenAI struct {
 	APIVersion string
 	Headers    map[string]string
 	Models     *ModelsAPI
+	// Fetch is httpOptions.fetch: requests go through it.
+	Fetch rt.Value
 }
 
 // NewGoogleGenAI implements `new GoogleGenAI(options?)`.
@@ -94,6 +96,9 @@ func NewGoogleGenAI(opts ...rt.Value) *GoogleGenAI {
 			for k, v := range llmsse.ExtractHeaders(rt.GetProp(ho, "headers")) {
 				c.Headers[k] = v
 			}
+			if f := rt.GetProp(ho, "fetch"); rt.TypeOf(f) == "function" {
+				c.Fetch = f
+			}
 		}
 	}
 	if c.VertexAI && c.APIVersion == "v1beta" {
@@ -105,6 +110,7 @@ func NewGoogleGenAI(opts ...rt.Value) *GoogleGenAI {
 
 // GenerateContentStream implements `client.models.generateContentStream(params)`.
 func (m *ModelsAPI) GenerateContentStream(params rt.Value) *rt.Promise[*rt.AsyncGenerator[rt.Value]] {
+	fetch := llmsse.ClientFetch(m.client.Fetch)
 	return rt.Async(func() (*rt.AsyncGenerator[rt.Value], error) {
 		cfg := rt.GetProp(params, "config")
 		var sig rt.Value = rt.Undefined
@@ -190,7 +196,7 @@ func (m *ModelsAPI) GenerateContentStream(params rt.Value) *rt.Promise[*rt.Async
 			}
 			body.Put("generationConfig", genCfg)
 		}
-		resp, err := llmsse.PostJSON(ctx, endpoint, hdrs, body, func(st int, h http.Header, raw []byte) rt.Value {
+		resp, err := llmsse.PostJSONVia(ctx, fetch, endpoint, hdrs, body, func(st int, h http.Header, raw []byte) rt.Value {
 			return llmsse.NewGoogleError(st, h, raw)
 		})
 		if err != nil {
