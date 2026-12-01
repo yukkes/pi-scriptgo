@@ -3,7 +3,6 @@
 package openai
 
 import (
-	"encoding/json"
 	"io"
 	"net/http"
 	"net/url"
@@ -155,8 +154,8 @@ func (c *Default) postEndpoint(path string, params rt.Value, opts ...rt.Value) *
 			hdrs["accept"] = "text/event-stream"
 		}
 		endpoint := c.buildURL(path, reqOpts)
-		resp, err := llmsse.PostJSON(ctx, endpoint, hdrs, jsconv.FromRT(params), func(st int, h http.Header, raw []byte) rt.Value {
-			return llmsse.NewAPIError(st, h, raw)
+		resp, err := llmsse.PostJSON(ctx, endpoint, hdrs, params, func(st int, h http.Header, raw []byte) rt.Value {
+			return llmsse.NewOpenAIError(st, h, raw)
 		})
 		if err != nil {
 			cancel()
@@ -175,11 +174,11 @@ func (c *Default) postEndpoint(path string, params rt.Value, opts ...rt.Value) *
 		if err != nil {
 			return nil, nil, err
 		}
-		var parsed any
-		if err := json.Unmarshal(rawBytes, &parsed); err != nil {
+		parsed, err := llmsse.ParseJSON(rawBytes)
+		if err != nil {
 			return nil, nil, err
 		}
-		return fetchResp, jsconv.ToRT(parsed), nil
+		return fetchResp, parsed, nil
 	})
 }
 

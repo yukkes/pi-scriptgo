@@ -81,15 +81,15 @@ func NewGoogleGenAI(opts ...rt.Value) *GoogleGenAI {
 		c.VertexAI = jsconv.BoolProp(o, "vertexai", false)
 		c.Project = jsconv.StringProp(o, "project", "")
 		c.Location = jsconv.StringProp(o, "location", "")
-		if v := jsconv.StringProp(o, "apiVersion", ""); v != "" {
-			c.APIVersion = v
+		if v := rt.GetProp(o, "apiVersion"); !rt.IsNullish(v) {
+			c.APIVersion = rt.ToString(v)
 		}
 		if ho := rt.GetProp(o, "httpOptions"); ho != nil && ho != rt.Undefined && ho != rt.Null {
 			if u := jsconv.StringProp(ho, "baseUrl", ""); u != "" {
 				c.BaseURL = strings.TrimRight(u, "/")
 			}
-			if v := jsconv.StringProp(ho, "apiVersion", ""); v != "" {
-				c.APIVersion = v
+			if v := rt.GetProp(ho, "apiVersion"); !rt.IsNullish(v) {
+				c.APIVersion = rt.ToString(v) // "" when baseUrl carries the version
 			}
 			for k, v := range llmsse.ExtractHeaders(rt.GetProp(ho, "headers")) {
 				c.Headers[k] = v
@@ -125,7 +125,11 @@ func (m *ModelsAPI) GenerateContentStream(params rt.Value) *rt.Promise[*rt.Async
 
 		var endpoint string
 		if m.client.BaseURL != "" {
-			endpoint = fmt.Sprintf("%s/%s/%s:streamGenerateContent?alt=sse", m.client.BaseURL, m.client.APIVersion, modelPath)
+			prefix := m.client.BaseURL
+			if m.client.APIVersion != "" {
+				prefix += "/" + m.client.APIVersion
+			}
+			endpoint = fmt.Sprintf("%s/%s:streamGenerateContent?alt=sse", prefix, modelPath)
 		} else if m.client.VertexAI {
 			loc := m.client.Location
 			if loc == "" {
@@ -152,36 +156,42 @@ func (m *ModelsAPI) GenerateContentStream(params rt.Value) *rt.Promise[*rt.Async
 			hdrs["x-goog-api-key"] = m.client.APIKey
 		}
 
-		// Build REST GenerateContentRequest body from @google/genai GenerateContentParameters.
-		body := map[string]any{}
-		if contents := rt.GetProp(params, "contents"); contents != nil && contents != rt.Undefined && contents != rt.Null {
-			body["contents"] = jsconv.FromRT(contents)
+		// generateContentParametersToMldev: contents, then the request-level
+		// fields of the config in the SDK's order, then generationConfig;
+		// fields the Developer API does not take (abortSignal,
+		// automaticContinuation, ...) are not sent.
+		body := rt.NewObject()
+		if contents := rt.GetProp(params, "contents"); !rt.IsNullish(contents) {
+			body.Put("contents", mapList(tContents(contents), contentToMldev))
 		}
-		if cfgMap, ok := jsconv.FromRT(cfg).(map[string]any); ok {
-			genCfg := map[string]any{}
-			for k, v := range cfgMap {
-				switch k {
-				case "abortSignal", "httpOptions":
+		if !rt.IsNullish(cfg) {
+			genCfg := rt.NewObject()
+			for _, k := range []string{"serviceTier", "systemInstruction", "temperature", "topP", "topK", "candidateCount",
+				"maxOutputTokens", "stopSequences", "responseLogprobs", "logprobs", "presencePenalty", "frequencyPenalty",
+				"seed", "responseMimeType", "responseSchema", "responseJsonSchema", "safetySettings", "tools", "toolConfig",
+				"labels", "cachedContent", "responseModalities", "mediaResolution", "speechConfig", "thinkingConfig",
+				"audioTranscriptionConfig", "imageConfig", "enableEnhancedCivicAnswers", "continuationToken", "store"} {
+				v := rt.GetProp(cfg, k)
+				if rt.IsNullish(v) {
 					continue
+				}
+				switch k {
 				case "systemInstruction":
-					if s, ok := v.(string); ok {
-						body["systemInstruction"] = map[string]any{"parts": []any{map[string]any{"text": s}}}
-					} else {
-						body["systemInstruction"] = v
-					}
-				case "tools", "toolConfig", "safetySettings", "cachedContent", "labels":
-					body[k] = v
+					body.Put(k, contentToMldev(tContent(v)))
+				case "tools":
+					body.Put(k, mapList(v, toolToMldev))
+				case "toolConfig":
+					body.Put(k, toolConfigToMldev(v))
+				case "serviceTier", "safetySettings", "labels", "cachedContent", "continuationToken", "store":
+					body.Put(k, v)
 				default:
-					genCfg[k] = v
+					genCfg.Put(k, v)
 				}
 			}
-			if len(genCfg) > 0 {
-				body["generationConfig"] = genCfg
-			}
+			body.Put("generationConfig", genCfg)
 		}
-
 		resp, err := llmsse.PostJSON(ctx, endpoint, hdrs, body, func(st int, h http.Header, raw []byte) rt.Value {
-			return llmsse.NewAPIError(st, h, raw)
+			return llmsse.NewGoogleError(st, h, raw)
 		})
 		if err != nil {
 			cancel()
@@ -217,3 +227,97 @@ func (c *GoogleGenAI) GetField(name string) (rt.Value, bool) {
 	return nil, false
 }
 func (c *GoogleGenAI) SetField(string, rt.Value) bool { return false }
+
+// tContent is the SDK's ContentUnion normalization: a Content (an object
+// with a parts array) passes through, anything else becomes a user turn.
+func tContent(v rt.Value) rt.Value {
+	if _, ok := v.(string); !ok && rt.IsArray(rt.GetProp(v, "parts")) {
+		return v
+	}
+	return rt.NewObject("role", "user", "parts", tParts(v))
+}
+
+func tParts(v rt.Value) *rt.Array[rt.Value] {
+	if rt.IsArray(v) {
+		var out []rt.Value
+		for _, p := range rt.IterValues(v) {
+			out = append(out, tPart(p))
+		}
+		return rt.NewArray(out...)
+	}
+	return rt.NewArray(tPart(v))
+}
+
+func tPart(v rt.Value) rt.Value {
+	if s, ok := v.(string); ok {
+		return rt.NewObject("text", s)
+	}
+	return v
+}
+
+// The SDK rebuilds each request object field by field (the *ToMldev
+// converters), so the JSON it sends has their key order, not the caller's.
+
+// pick copies the non-nullish fields of v in the given order, converting
+// those that have a converter.
+func pick(v rt.Value, keys []string, conv map[string]func(rt.Value) rt.Value) *rt.Object {
+	out := rt.NewObject()
+	for _, k := range keys {
+		x := rt.GetProp(v, k)
+		if rt.IsNullish(x) {
+			continue
+		}
+		if f := conv[k]; f != nil {
+			x = f(x)
+		}
+		out.Put(k, x)
+	}
+	return out
+}
+
+func mapList(v rt.Value, f func(rt.Value) rt.Value) rt.Value {
+	if !rt.IsArray(v) {
+		return v
+	}
+	var out []rt.Value
+	for _, x := range rt.IterValues(v) {
+		out = append(out, f(x))
+	}
+	return rt.NewArray(out...)
+}
+
+func tContents(v rt.Value) rt.Value {
+	if rt.IsArray(v) {
+		return v
+	}
+	return rt.NewArray(tContent(v))
+}
+
+func contentToMldev(v rt.Value) rt.Value {
+	return pick(v, []string{"parts", "role"}, map[string]func(rt.Value) rt.Value{
+		"parts": func(x rt.Value) rt.Value { return mapList(x, partToMldev) },
+	})
+}
+
+func partToMldev(v rt.Value) rt.Value {
+	return pick(v, []string{"mediaResolution", "toolCall", "toolResponse", "audioTranscription", "codeExecutionResult",
+		"executableCode", "fileData", "functionCall", "functionResponse", "inlineData", "text", "thought",
+		"thoughtSignature", "videoMetadata", "partMetadata", "mediaProcessing", "speechMetadata"},
+		map[string]func(rt.Value) rt.Value{
+			"functionCall": func(x rt.Value) rt.Value { return pick(x, []string{"args", "id", "name"}, nil) },
+		})
+}
+
+func toolToMldev(v rt.Value) rt.Value {
+	return pick(v, []string{"googleMaps", "mcpServers", "codeExecution", "computerUse", "functionDeclarations",
+		"googleSearch", "googleSearchRetrieval", "urlContext", "fileSearch"}, nil)
+}
+
+func toolConfigToMldev(v rt.Value) rt.Value {
+	return pick(v, []string{"functionCallingConfig", "retrievalConfig", "includeServerSideToolInvocations"},
+		map[string]func(rt.Value) rt.Value{
+			"functionCallingConfig": func(x rt.Value) rt.Value {
+				return pick(x, []string{"allowedFunctionNames", "mode"}, nil)
+			},
+		})
+}

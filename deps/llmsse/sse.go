@@ -36,86 +36,161 @@ var DefaultClient = &http.Client{
 	},
 }
 
-// APIError is the shared HTTP error class matching OpenAI / Anthropic / Gemini SDK APIError shapes.
+// APIError is the HTTP error each SDK shim throws. Its message and
+// properties follow the SDK it stands in for (see NewOpenAIError,
+// NewAnthropicError, NewGoogleError), so provider code that inspects
+// status, error, code or type sees what the real SDK would give it.
 type APIError struct {
 	*rt.Error
-	Status    float64
-	Headers   *node_fetch.Headers
-	ErrorBody rt.Value
-	Type      string
-	Code      rt.Value
+	Status float64
+	props  *rt.Object
 }
 
-// NewAPIError constructs an *APIError from an HTTP response status, headers, and raw error body.
+// NewAPIError is NewOpenAIError (kept for callers without a flavor).
 func NewAPIError(status int, hdrs http.Header, rawBody []byte) *APIError {
-	msg := fmt.Sprintf("%d %s", status, http.StatusText(status))
-	var parsed any
-	var errType string
-	var errCode rt.Value = rt.Undefined
-	var errObj rt.Value = rt.Undefined
+	return NewOpenAIError(status, hdrs, rawBody)
+}
 
-	if len(rawBody) > 0 {
-		if json.Unmarshal(rawBody, &parsed) == nil {
-			errObj = jsconv.ToRT(parsed)
-			if m, ok := parsed.(map[string]any); ok {
-				if inner, ok := m["error"].(map[string]any); ok {
-					if s, ok := inner["message"].(string); ok && s != "" {
-						msg = fmt.Sprintf("%d %s", status, s)
-					}
-					if t, ok := inner["type"].(string); ok {
-						errType = t
-					}
-					if c, ok := inner["code"]; ok && c != nil {
-						errCode = jsconv.ToRT(c)
-					}
-				} else if s, ok := m["message"].(string); ok && s != "" {
-					msg = fmt.Sprintf("%d %s", status, s)
-				}
-			}
-		} else {
-			txt := strings.TrimSpace(string(rawBody))
-			if txt != "" {
-				msg = fmt.Sprintf("%d %s", status, txt)
-			}
-		}
-	}
-
-	e := rt.NewError(msg)
-	e.Name = "APIError"
-	e.Code = errCode
+func fetchHeaders(hdrs http.Header) *node_fetch.Headers {
 	fh := node_fetch.NewHeaders()
 	for k, vs := range hdrs {
 		for _, v := range vs {
 			fh.Append(k, v)
 		}
 	}
-	return &APIError{
-		Error:     e,
-		Status:    float64(status),
-		Headers:   fh,
-		ErrorBody: errObj,
-		Type:      errType,
-		Code:      errCode,
+	return fh
+}
+
+// safeJSON is the SDKs' safeJSON: JSON.parse, or undefined when it fails.
+func safeJSON(text string) (v rt.Value) {
+	defer func() {
+		if recover() != nil {
+			v = rt.Undefined
+		}
+	}()
+	return rt.JSONParse(text)
+}
+
+// makeMessage is APIError.makeMessage of the OpenAI and Anthropic SDKs.
+func makeMessage(status int, errVal rt.Value, message rt.Value) string {
+	var msg string
+	if !rt.IsNullish(errVal) && rt.Truthy(rt.GetProp(errVal, "message")) {
+		m := rt.GetProp(errVal, "message")
+		if s, ok := m.(string); ok {
+			msg = s
+		} else {
+			msg = rt.ToString(rt.JSONStringify(m))
+		}
+	} else if rt.Truthy(errVal) {
+		msg = rt.ToString(rt.JSONStringify(errVal))
+	} else if !rt.IsNullish(message) {
+		msg = rt.ToString(message)
 	}
+	switch {
+	case status != 0 && msg != "":
+		return fmt.Sprintf("%d %s", status, msg)
+	case status != 0:
+		return fmt.Sprintf("%d status code (no body)", status)
+	case msg != "":
+		return msg
+	}
+	return "(no status code or body)"
+}
+
+func propOrUndefined(v rt.Value, name string) rt.Value {
+	if rt.IsNullish(v) {
+		return rt.Undefined
+	}
+	if _, ok := v.(*rt.Object); !ok {
+		return rt.Undefined
+	}
+	return rt.GetProp(v, name)
+}
+
+func headerOrNull(h http.Header, name string) rt.Value {
+	if vs, ok := h[http.CanonicalHeaderKey(name)]; ok && len(vs) > 0 {
+		return strings.Join(vs, ", ")
+	}
+	return rt.Null
+}
+
+// NewOpenAIError is APIError.generate of the openai SDK for an HTTP error
+// response: error is the body's "error" member.
+func NewOpenAIError(status int, hdrs http.Header, rawBody []byte) *APIError {
+	errText := string(rawBody)
+	errJSON := safeJSON(errText)
+	var errMessage rt.Value = rt.Undefined
+	if !rt.Truthy(errJSON) {
+		errMessage = errText
+	}
+	errVal := propOrUndefined(errJSON, "error")
+	e := rt.NewError(makeMessage(status, errVal, errMessage))
+	return &APIError{Error: e, Status: float64(status), props: rt.NewObject(
+		"status", float64(status),
+		"headers", fetchHeaders(hdrs),
+		"requestID", headerOrNull(hdrs, "x-request-id"),
+		"error", errVal,
+		"code", propOrUndefined(errVal, "code"),
+		"param", propOrUndefined(errVal, "param"),
+		"type", propOrUndefined(errVal, "type"),
+	)}
+}
+
+// NewAnthropicError is APIError.generate of the Anthropic SDK: error is the
+// whole parsed body and type its error.type.
+func NewAnthropicError(status int, hdrs http.Header, rawBody []byte) *APIError {
+	errText := string(rawBody)
+	errJSON := safeJSON(errText)
+	var errMessage rt.Value = rt.Undefined
+	if !rt.Truthy(errJSON) {
+		errMessage = errText
+	}
+	var typ rt.Value = rt.Null
+	if t := propOrUndefined(propOrUndefined(errJSON, "error"), "type"); !rt.IsNullish(t) {
+		typ = t
+	}
+	e := rt.NewError(makeMessage(status, errJSON, errMessage))
+	return &APIError{Error: e, Status: float64(status), props: rt.NewObject(
+		"status", float64(status),
+		"headers", fetchHeaders(hdrs),
+		"requestID", headerOrNull(hdrs, "request-id"),
+		"workspaceID", headerOrNull(hdrs, "anthropic-workspace-id"),
+		"error", errJSON,
+		"type", typ,
+	)}
+}
+
+// NewGoogleError is throwErrorIfNotOK of @google/genai: an ApiError whose
+// message is the JSON error body (a non-JSON body is wrapped first).
+func NewGoogleError(status int, hdrs http.Header, rawBody []byte) *APIError {
+	var body rt.Value
+	if strings.Contains(hdrs.Get("Content-Type"), "application/json") {
+		body = safeJSON(string(rawBody))
+	} else {
+		body = rt.NewObject("error", rt.NewObject(
+			"message", string(rawBody),
+			"code", float64(status),
+			"status", http.StatusText(status),
+		))
+	}
+	e := rt.NewError(rt.ToString(rt.JSONStringify(body)))
+	e.Name = "ApiError"
+	return &APIError{Error: e, Status: float64(status), props: rt.NewObject("status", float64(status))}
 }
 
 func (e *APIError) GetField(name string) (rt.Value, bool) {
-	switch name {
-	case "status":
-		return e.Status, true
-	case "headers":
-		return e.Headers, true
-	case "error":
-		return e.ErrorBody, true
-	case "type":
-		if e.Type != "" {
-			return e.Type, true
-		}
-		return rt.Undefined, true
-	case "code":
-		return e.Code, true
+	if e.props != nil && e.props.Has(name) {
+		return e.props.Get(name), true
 	}
 	return e.Error.GetField(name)
+}
+
+func (e *APIError) SetField(name string, v rt.Value) bool {
+	if e.props != nil && e.props.Has(name) {
+		e.props.Put(name, v)
+		return true
+	}
+	return e.Error.SetField(name, v)
 }
 
 // SSEEvent holds one decoded Server-Sent Event frame.
@@ -188,16 +263,17 @@ func ReadSSE(ctx context.Context, r io.Reader, onEvent func(SSEEvent) bool) erro
 func SSEJSONGenerator(ctx context.Context, body io.ReadCloser) *rt.AsyncGenerator[rt.Value] {
 	return rt.NewAsyncGenerator(func(yield func(rt.Value)) {
 		defer body.Close()
-		err := ReadSSE(ctx, body, func(ev SSEEvent) bool {
+		// Network reads happen off the JS thread, like Node's socket reads, so
+		// timers and other tasks keep running while the response streams.
+		err := ReadSSE(ctx, asyncReader{body}, func(ev SSEEvent) bool {
 			data := strings.TrimSpace(ev.Data)
 			if data == "" || data == "[DONE]" {
 				return data != "[DONE]"
 			}
-			var parsed any
-			if err := json.Unmarshal([]byte(data), &parsed); err != nil {
+			val, err := ParseJSON([]byte(data))
+			if err != nil {
 				return true
 			}
-			val := jsconv.ToRT(parsed)
 			if obj, ok := val.(*rt.Object); ok && ev.Event != "" {
 				if obj.Get("type") == rt.Undefined {
 					obj.Put("type", ev.Event)
@@ -210,6 +286,34 @@ func SSEJSONGenerator(ctx context.Context, body io.ReadCloser) *rt.AsyncGenerato
 			rt.Throw(rt.NewError("SSE stream error: " + err.Error()))
 		}
 	})
+}
+
+// asyncReader reads from r off the JS thread, suspending the calling async
+// goroutine (which must hold the JS token) until the read completes.
+type asyncReader struct{ r io.Reader }
+
+type readResult struct {
+	n   int
+	err error
+}
+
+func (a asyncReader) Read(p []byte) (int, error) {
+	res := rt.Await(rt.Async(func() (readResult, error) {
+		n, err := a.r.Read(p)
+		return readResult{n, err}, nil
+	}))
+	return res.n, res.err
+}
+
+// ParseJSON is JSON.parse of an SDK response body: objects keep the key
+// order of the text, as in JavaScript.
+func ParseJSON(raw []byte) (v rt.Value, err error) {
+	defer func() {
+		if r := recover(); r != nil {
+			v, err = nil, fmt.Errorf("invalid JSON: %v", r)
+		}
+	}()
+	return rt.JSONParse(string(raw)), nil
 }
 
 // ExtractHeaders copies string headers from a JS object/*rt.Record/*rt.Object into a map.
@@ -247,9 +351,19 @@ func ExtractSignalAndTimeout(reqOpts rt.Value) (context.Context, context.CancelF
 // PostJSON sends a POST request with JSON body and headers, returning the live *http.Response
 // or an *APIError wrapped in *rt.Thrown on non-2xx responses.
 func PostJSON(ctx context.Context, url string, headers map[string]string, body any, wrapErr func(int, http.Header, []byte) rt.Value) (*http.Response, error) {
-	raw, err := json.Marshal(body)
-	if err != nil {
-		return nil, fmt.Errorf("json marshal request: %w", err)
+	// A JS value is sent as JSON.stringify sends it: keys in insertion
+	// order, as the SDKs do. Go maps (built here) are marshalled.
+	var raw []byte
+	var err error
+	switch b := body.(type) {
+	case []byte:
+		raw = b
+	case map[string]any, []any:
+		if raw, err = json.Marshal(b); err != nil {
+			return nil, fmt.Errorf("json marshal request: %w", err)
+		}
+	default:
+		raw = []byte(rt.ToString(rt.JSONStringify(b)))
 	}
 	req, err := http.NewRequestWithContext(ctx, http.MethodPost, url, bytes.NewReader(raw))
 	if err != nil {

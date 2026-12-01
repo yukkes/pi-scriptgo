@@ -1,93 +1,326 @@
 #!/bin/bash
-# End-to-end test of the generated pi binary in print mode (-p) against a
-# mock OpenAI-compatible SSE server (mock.mjs).
+# End-to-end tests of the generated pi binary against a mock LLM server
+# (mock.mjs) that speaks the OpenAI completions/responses, Anthropic and
+# Google protocols.
 #
-#   test/e2e/run.sh                 check expected stdout of each scenario
+#   test/e2e/run.sh [scenario...]   run all (or the named) scenarios and check
+#                                   each one's expectations
 #   PI_NODE_CLI=path/to/dist/cli.js test/e2e/run.sh
-#                                   also run upstream Pi on Node and diff the
-#                                   request bodies and stdout (parity)
+#                                   also run upstream Pi on Node in the same
+#                                   environment and diff everything observable:
+#                                   request bodies, stdout, stderr, exit codes,
+#                                   session files, files in the working
+#                                   directory and TUI screens
+#   KEEP=1                          keep the work directory for inspection
+#
+# Every scenario runs in a fresh agent directory and working directory, so the
+# Go and Node runs see identical inputs.
 set -u
 HERE=$(cd "$(dirname "$0")" && pwd)
 ROOT=$(cd "$HERE/../.." && pwd)
-PI=${PI_BIN:-$ROOT/.work/bin/pi}
+PI_GO=${PI_BIN:-$ROOT/.work/bin/pi}
 PORT=${MOCK_PORT:-18431}
+XTERM_DIR=${XTERM_DIR:-$ROOT/.work/pi-1.7.0}
 WORK=$(mktemp -d)
-trap 'kill $MOCK 2>/dev/null; rm -rf "$WORK"' EXIT
+MOCK=
+cleanup() {
+	[ -n "$MOCK" ] && kill $MOCK 2>/dev/null
+	if [ -n "${KEEP:-}" ]; then echo "work dir: $WORK"; else rm -rf "$WORK"; fi
+}
+trap cleanup EXIT
 
-mkdir -p "$WORK/agent" "$WORK/cwd" "$WORK/bin"
+AGENT=$WORK/agent
+CWD=$WORK/cwd
+mkdir -p "$WORK/bin"
 # Stub fd and rg so neither pi downloads them (no network, same screens).
 for t in fd rg; do printf '#!/bin/sh\necho "%s 0.0.0"\n' "$t" > "$WORK/bin/$t"; chmod +x "$WORK/bin/$t"; done
 export PATH="$WORK/bin:$PATH"
-cat > "$WORK/agent/models.json" <<J
-{ "providers": { "mock": { "baseUrl": "http://127.0.0.1:$PORT/v1", "api": "openai-completions", "apiKey": "x", "models": [ { "id": "mock-model" } ] } } }
-J
+export TZ=UTC LANG=C.UTF-8 PI_OFFLINE=1
+unset ANTHROPIC_API_KEY OPENAI_API_KEY GEMINI_API_KEY
 
-MOCK=
-start_mock() {
-	[ -n "$MOCK" ] && kill $MOCK 2>/dev/null && wait $MOCK 2>/dev/null
+start_mock() { # dumpdir
+	if [ -n "$MOCK" ]; then kill $MOCK 2>/dev/null; wait $MOCK 2>/dev/null; fi
 	mkdir -p "$1"
+	if (echo > /dev/tcp/127.0.0.1/$PORT) 2>/dev/null; then
+		echo "port $PORT is already in use (set MOCK_PORT)" >&2
+		exit 2
+	fi
 	MOCK_DUMP=$1 node "$HERE/mock.mjs" "$PORT" 2>/dev/null &
 	MOCK=$!
 	for _ in $(seq 50); do (echo > /dev/tcp/127.0.0.1/$PORT) 2>/dev/null && return; sleep 0.1; done
+	echo "mock did not start" >&2
 }
 
-run_pi() { # bin dumpdir stdin prompt
-	local bin=$1 dump=$2 input=$3 prompt=$4
-	start_mock "$dump"
-	(cd "$WORK/cwd" && printf '%s' "$input" | PI_CODING_AGENT_DIR="$WORK/agent" timeout 60 $bin -p --model mock/mock-model "$prompt") > "$dump.out" 2>&1
+fresh_env() {
+	rm -rf "$AGENT" "$CWD"
+	mkdir -p "$AGENT" "$CWD"
+	local u=http://127.0.0.1:$PORT
+	cat > "$AGENT/models.json" <<J
+{ "providers": {
+  "mock": { "baseUrl": "$u/v1", "api": "openai-completions", "apiKey": "x",
+    "models": [ { "id": "mock-model" }, { "id": "mock-reasoner", "reasoning": true } ] },
+  "mock-resp": { "baseUrl": "$u/v1", "api": "openai-responses", "apiKey": "x",
+    "models": [ { "id": "resp-model", "reasoning": true } ] },
+  "mock-anth": { "baseUrl": "$u", "api": "anthropic-messages", "apiKey": "x",
+    "models": [ { "id": "anth-model", "reasoning": true } ] },
+  "mock-goog": { "baseUrl": "$u/v1beta", "api": "google-generative-ai", "apiKey": "x",
+    "models": [ { "id": "goog-model", "reasoning": true } ] }
+} }
+J
+	printf 'seed line 1\nseed line 2\n' > "$CWD/seed.txt"
 }
 
-fail=0
-scenario() { # name stdin prompt expected-stdout
-	local name=$1 input=$2 prompt=$3 want=$4
-	rm -rf "$WORK/sessions" "$WORK/agent/sessions"
-	run_pi "$PI" "$WORK/go/$name" "$input" "$prompt"
-	local got
-	got=$(cat "$WORK/go/$name.out")
-	if [ "$got" != "$want" ]; then
-		echo "FAIL $name: stdout"; echo "  want: $want"; echo "  got:  $got" | head -20; fail=1
-	fi
-	if [ -n "${PI_NODE_CLI:-}" ]; then
-		rm -rf "$WORK/agent/sessions"
-		run_pi "node $PI_NODE_CLI" "$WORK/node/$name" "$input" "$prompt"
-		if [ "$(ls "$WORK/node/$name" | wc -l)" != "$(ls "$WORK/go/$name" | wc -l)" ] || [ -z "$(ls "$WORK/node/$name")" ]; then
-			echo "FAIL $name: request count node=$(ls "$WORK/node/$name" | wc -l) go=$(ls "$WORK/go/$name" | wc -l)"; fail=1
-		fi
-		for r in "$WORK/node/$name"/req*.json; do
-			[ -e "$r" ] || continue
-			local b; b=$(basename "$r")
-			if ! diff <(python3 "$HERE/norm.py" "$r") <(python3 "$HERE/norm.py" "$WORK/go/$name/$b" 2>/dev/null) > "$WORK/diff"; then
-				echo "FAIL $name: request $b differs from Node"; head -30 "$WORK/diff"; fail=1
-			fi
+# pi ARGS...: run the pi under test in the working directory; stdin is passed
+# through. Output goes to $OUT/<step>.out/.err/.code, one step per call.
+pi() {
+	STEP=$((STEP + 1))
+	(cd "$CWD" && PI_CODING_AGENT_DIR="$AGENT" timeout 60 $PI "$@") > "$OUT/$STEP.out" 2> "$OUT/$STEP.err"
+	echo $? > "$OUT/$STEP.code"
+}
+
+# tui KEYS-SCRIPT ARGS...: drive interactive pi in a pty (see tui.py) and
+# save the rendered screens.
+tui() {
+	STEP=$((STEP + 1))
+	local keys=$1; shift
+	(cd "$CWD" && PI_CODING_AGENT_DIR="$AGENT" timeout 120 python3 "$HERE/tui.py" "$OUT/$STEP" "$keys" -- $PI "$@") > "$OUT/$STEP.tui.log" 2>&1
+	echo $? > "$OUT/$STEP.code"
+	for raw in "$OUT/$STEP".screen*.raw; do
+		[ -e "$raw" ] && node "$HERE/screen.mjs" "$raw" "$XTERM_DIR" > "${raw%.raw}.txt" && rm "$raw"
+	done
+}
+
+# collect: snapshot sessions and working-directory files after a scenario.
+collect() {
+	local f
+	mkdir -p "$OUT/sessions" "$OUT/files"
+	if [ -d "$AGENT/sessions" ]; then
+		local i=0
+		# Session file names start with their creation time.
+		find "$AGENT/sessions" -name '*.jsonl' | sort | while read -r f; do
+			i=$((i + 1))
+			cp "$f" "$OUT/sessions/s$i.jsonl"
 		done
-		if ! diff -q "$WORK/node/$name.out" "$WORK/go/$name.out" > /dev/null; then
-			echo "FAIL $name: stdout differs from Node"; diff "$WORK/node/$name.out" "$WORK/go/$name.out" | head -10; fail=1
-		fi
+		ls "$AGENT/sessions" > "$OUT/sessions/dirs.txt"
 	fi
-	[ $fail = 0 ] && echo "ok   $name"
+	(cd "$CWD" && find . -type f ! -path './.pi/*' | sort | while read -r f; do echo "== $f"; head -c 20000 "$f"; done) > "$OUT/files/cwd.txt"
 }
 
-tui_scenario() { # interactive mode: type "hi", compare the screen at the reply
-	local name=tui
-	rm -rf "$WORK/agent/sessions"; start_mock "$WORK/go/$name"
-	if ! (cd "$WORK/cwd" && PI_CODING_AGENT_DIR="$WORK/agent" timeout 90 python3 "$HERE/tui.py" "$WORK/go/$name.raw" -- $PI --model mock/mock-model > /dev/null); then
-		echo "FAIL $name: no reply on screen"; fail=1; return
+FAILED=()
+fail() { echo "FAIL $NAME: $*"; FAILED+=("$NAME"); }
+
+# expect FILE REGEX: the Go run's FILE (relative to its output dir) matches.
+expect() {
+	grep -qE -- "$2" "$GO_OUT/$1" 2>/dev/null || { fail "$1 does not match /$2/"; head -c 600 "$GO_OUT/$1" 2>/dev/null | sed 's/^/    /'; }
+}
+expect_not() {
+	! grep -qE -- "$2" "$GO_OUT/$1" 2>/dev/null || fail "$1 matches /$2/"
+}
+
+run_impl() { # impl-dir pi-command scenario-function
+	OUT=$WORK/$1/$NAME
+	PI=$2
+	STEP=0
+	mkdir -p "$OUT"
+	fresh_env
+	start_mock "$OUT/req"
+	"$3" < /dev/null
+	collect
+}
+
+compare() {
+	local g=$WORK/go/$NAME n=$WORK/node/$NAME f rel
+	(cd "$n" && find . -type f | sort) > "$WORK/nfiles"
+	(cd "$g" && find . -type f | sort) > "$WORK/gfiles"
+	if ! diff "$WORK/nfiles" "$WORK/gfiles" > "$WORK/diff"; then
+		fail "different artifacts (< node, > go)"; sed 's/^/    /' "$WORK/diff" | head -20
 	fi
-	node "$HERE/screen.mjs" "$WORK/go/$name.raw" "$ROOT/.work/pi-1.7.0" > "$WORK/go/$name.screen"
-	if ! grep -q "Hello from mock" "$WORK/go/$name.screen"; then echo "FAIL $name: reply not on final screen"; fail=1; return; fi
+	while read -r rel; do
+		f=${rel#./}
+		[ -e "$g/$f" ] || continue
+		if ! diff <(python3 "$HERE/norm.py" "$n/$f" "$WORK") <(python3 "$HERE/norm.py" "$g/$f" "$WORK") > "$WORK/diff"; then
+			fail "$f differs from Node (< node, > go)"; sed 's/^/    /' "$WORK/diff" | head -${DIFF_LINES:-30}
+		fi
+	done < "$WORK/nfiles"
+}
+
+scenario() { # name function
+	NAME=$1
+	if [ ${#ONLY[@]} -gt 0 ] && [[ ! " ${ONLY[*]} " =~ " $NAME " ]]; then return; fi
+	local before=${#FAILED[@]}
+	GO_OUT=$WORK/go/$NAME
+	run_impl go "$PI_GO" "$2"
 	if [ -n "${PI_NODE_CLI:-}" ]; then
-		rm -rf "$WORK/agent/sessions"; start_mock "$WORK/node/$name"
-		(cd "$WORK/cwd" && PI_CODING_AGENT_DIR="$WORK/agent" timeout 90 python3 "$HERE/tui.py" "$WORK/node/$name.raw" -- node "$PI_NODE_CLI" --model mock/mock-model > /dev/null)
-		node "$HERE/screen.mjs" "$WORK/node/$name.raw" "$ROOT/.work/pi-1.7.0" > "$WORK/node/$name.screen"
-		if ! diff "$WORK/node/$name.screen" "$WORK/go/$name.screen" > "$WORK/diff"; then
-			echo "FAIL $name: screen differs from Node"; head -30 "$WORK/diff"; fail=1; return
-		fi
+		run_impl node "node $PI_NODE_CLI" "$2"
+		compare
 	fi
-	echo "ok   $name"
+	"check_$2"
+	[ ${#FAILED[@]} = "$before" ] && echo "ok   $NAME"
 }
 
-scenario text "" "hi" "Hello from mock"
-scenario tool-call "" "run TOOL please" "Tool said: tool-output-42"
-scenario stdin "piped" "hi" "Hello from mock"
-tui_scenario
-exit $fail
+M="--model mock/mock-model"
+
+# ---- print mode ---------------------------------------------------------------
+
+text() { pi -p $M "hi"; }
+check_text() { expect 1.out '^Hello from mock$'; expect 1.code '^0$'; }
+
+tool_call() { pi -p $M "run TOOL please"; }
+check_tool_call() { expect 1.out '^Tool said: tool-output-42$'; }
+
+stdin() { printf 'piped' | pi -p $M "hi"; }
+check_stdin() { expect 1.out 'Hello from mock'; expect req/req1.json 'piped'; }
+
+fs_tools() { pi -p $M "SCRIPT:fs"; }
+check_fs_tools() { expect files/cwd.txt 'BETA'; expect 1.out '^done: '; expect req/req4.json 'BETA'; }
+
+tool_errors() { pi -p $M "SCRIPT:errors"; }
+check_tool_errors() { expect req/req2.json 'ENOENT|not found|No such file'; expect 1.out '^done: '; }
+
+parallel_tools() { pi -p $M "SCRIPT:multi"; }
+check_parallel_tools() { expect req/req2.json 'one'; expect req/req2.json 'two'; }
+
+big_output() { pi -p $M "SCRIPT:big"; }
+check_big_output() { expect req/req2.json 'truncated|Truncated|lines'; }
+
+json_mode() { pi --mode json -p $M "run TOOL please"; }
+check_json_mode() { expect 1.out '"type":"agent_end"'; expect 1.out 'tool_execution_end'; }
+
+thinking() { pi -p --model mock/mock-reasoner --thinking high "THINK"; }
+check_thinking() { expect 1.out 'Thought about it.'; expect req/req1.json 'reasoning'; }
+
+http_error() { pi -p $M "ERROR400"; }
+check_http_error() { expect_not 1.code '^0$'; expect 1.err '400|mock error'; }
+
+for api in resp anth goog; do
+	eval "api_${api}_text() { pi -p --model mock-$api/$api-model 'hi'; }"
+	eval "check_api_${api}_text() { expect 1.out '^Hello from mock\$'; }"
+	eval "api_${api}_tool() { pi -p --model mock-$api/$api-model 'run TOOL please'; }"
+	eval "check_api_${api}_tool() { expect 1.out '^Tool said: tool-output-42\$'; }"
+	eval "api_${api}_fs() { pi --mode json -p --model mock-$api/$api-model 'SCRIPT:fs'; }"
+	eval "check_api_${api}_fs() { expect files/cwd.txt 'BETA'; }"
+	eval "api_${api}_think() { pi --mode json -p --model mock-$api/$api-model --thinking medium 'THINK'; }"
+	eval "check_api_${api}_think() { expect 1.out 'Let me ponder this'; expect 1.out 'Thought about it'; }"
+done
+
+# ---- sessions -----------------------------------------------------------------
+
+session_continue() { pi -p $M "first hi"; pi -p $M -c "run TOOL again"; pi -p $M --continue "and hi"; }
+check_session_continue() { expect req/req2.json 'first hi'; expect req/req3.json 'tool-output-42'; expect 3.out 'Hello from mock'; }
+
+session_flags() {
+	pi -p $M --no-session "ephemeral"
+	pi -p $M --name "My Session" "named"
+	pi -p $M --session-id 0123abcd-0000-4000-8000-000000000001 "by id"
+	pi -p $M --session-id 0123abcd-0000-4000-8000-000000000001 "by id again"
+	pi -p $M --session 0123abcd "partial id"
+}
+check_session_flags() { expect req/req5.json 'by id again'; expect sessions/dirs.txt '.'; }
+
+export_html() {
+	pi -p $M "run TOOL please"
+	local f; f=$(find "$AGENT/sessions" -name '*.jsonl' | head -1)
+	pi --export "$f" "$CWD/out.html"
+}
+check_export_html() { expect 2.code '^0$'; expect files/cwd.txt 'tool-output-42'; }
+
+# ---- prompt assembly ----------------------------------------------------------
+
+system_prompt() {
+	pi -p $M --system-prompt "You are a test." --append-system-prompt "Extra rule." "hi"
+	printf 'Project rule: be brief.\n' > "$CWD/AGENTS.md"
+	pi -p $M "hi"
+	pi -p $M --no-context-files "hi"
+}
+check_system_prompt() { expect req/req1.json 'You are a test'; expect req/req2.json 'be brief'; expect_not req/req3.json 'be brief'; }
+
+tool_flags() {
+	pi -p $M --no-tools "hi"
+	pi -p $M --tools read,ls "hi"
+	pi -p $M --exclude-tools bash,edit "hi"
+	pi -p $M --no-builtin-tools "hi"
+}
+check_tool_flags() { expect_not req/req1.json '"tools"'; expect req/req2.json '"ls"'; expect_not req/req3.json '"bash"'; }
+
+file_args() { printf 'attached content xyz\n' > "$CWD/att.md"; pi -p $M @att.md "summarize"; pi -p $M @missing.md "x"; }
+check_file_args() { expect req/req1.json 'attached content xyz'; }
+
+templates_skills() {
+	mkdir -p "$CWD/tpl" "$CWD/sk/demo"
+	printf -- '---\ndescription: Greets someone\n---\nPlease greet $1 warmly.\n' > "$CWD/tpl/greet.md"
+	printf -- '---\nname: demo\ndescription: A demo skill for tests\n---\n# Demo\nDo demo things.\n' > "$CWD/sk/demo/SKILL.md"
+	pi -p $M --prompt-template "$CWD/tpl" "/greet world"
+	pi -p $M --skill "$CWD/sk/demo" "hi"
+	pi -p $M --skill "$CWD/sk/demo" "/skill:demo now"
+}
+check_templates_skills() { expect req/req1.json 'greet world warmly'; expect req/req2.json 'A demo skill'; expect req/req3.json 'Do demo things'; }
+
+# ---- other CLI entry points ---------------------------------------------------
+
+cli_misc() {
+	pi --version
+	pi --help
+	pi --list-models
+	pi --list-models anth
+	pi -p --model nosuch/model "hi"
+	pi --bogus-flag
+	pi list
+}
+check_cli_misc() { expect 1.out '^[0-9]+\.[0-9]+\.[0-9]+'; expect 3.out 'mock-model'; expect 4.out 'anth-model'; }
+
+rpc() {
+	{
+		echo '{"id":"1","type":"get_state"}'
+		echo '{"id":"2","type":"prompt","message":"run TOOL please"}'
+		sleep 3
+		echo '{"id":"3","type":"get_messages"}'
+		echo '{"id":"4","type":"get_session_stats"}'
+		echo '{"id":"5","type":"set_thinking_level","level":"high"}'
+		echo '{"id":"6","type":"get_available_models"}'
+		echo '{"id":"7","type":"bash","command":"echo from-rpc"}'
+		echo '{"id":"8","type":"nonsense"}'
+		sleep 1
+	} | pi --mode rpc $M
+}
+check_rpc() { expect 1.out '"id":"1"'; expect 1.out 'tool-output-42'; expect 1.out 'from-rpc'; }
+
+# ---- interactive TUI ----------------------------------------------------------
+
+tui_basic() { tui 'type hi; enter; wait Hello from mock; screen' $M; }
+check_tui_basic() { expect 1.screen1.txt 'Hello from mock'; }
+
+tui_tool() { tui 'type run TOOL please; enter; wait Tool said; screen' $M; }
+check_tui_tool() { expect 1.screen1.txt 'Tool said: tool-output-42'; }
+
+tui_think() { tui 'type THINK; enter; wait Thought about it; screen' --model mock/mock-reasoner --thinking high; }
+check_tui_think() { expect 1.screen1.txt 'Thought about it'; }
+
+tui_slash() {
+	tui 'type /; sleep 1; screen; key esc; type /hotkeys; enter; sleep 1; screen; type /session; enter; sleep 1; screen; type /name Renamed; enter; sleep 1; screen' $M
+}
+check_tui_slash() { expect 1.screen3.txt 'Session'; }
+
+tui_model() { tui 'type /model; enter; sleep 1.5; screen; type anth; sleep 1; screen; enter; sleep 1; screen; type hi; enter; wait Hello from mock; screen' $M; }
+check_tui_model() { expect 1.screen4.txt 'Hello from mock'; }
+
+tui_editor() {
+	tui 'type first line; key shift-enter; type second line; sleep 0.5; screen; key ctrl-u; sleep 0.5; screen; type @se; sleep 1; screen; key tab; sleep 0.5; screen' $M
+}
+check_tui_editor() { expect 1.screen1.txt 'second line'; }
+
+tui_resume() { pi -p $M "earlier question"; tui 'sleep 1; screen; type hi; enter; wait Hello from mock; screen' $M -c; }
+check_tui_resume() { expect 2.screen1.txt 'earlier question'; }
+
+ALL=(text tool_call stdin fs_tools tool_errors parallel_tools big_output json_mode thinking http_error
+	api_resp_text api_resp_tool api_resp_fs api_resp_think api_anth_text api_anth_tool api_anth_fs api_anth_think
+	api_goog_text api_goog_tool api_goog_fs api_goog_think
+	session_continue session_flags export_html system_prompt tool_flags file_args templates_skills cli_misc rpc
+	tui_basic tui_tool tui_think tui_slash tui_model tui_editor tui_resume)
+ONLY=("$@")
+for s in "${ALL[@]}"; do scenario "${s//_/-}" "$s"; done
+[ -n "$MOCK" ] && kill $MOCK 2>/dev/null
+if [ ${#FAILED[@]} -gt 0 ]; then
+	echo "failed: $(printf '%s\n' "${FAILED[@]}" | sort -u | tr '\n' ' ')"
+	exit 1
+fi
+echo "all scenarios ok"

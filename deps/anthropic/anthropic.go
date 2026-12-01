@@ -2,7 +2,6 @@
 package anthropic
 
 import (
-	"encoding/json"
 	"io"
 	"net/http"
 	"os"
@@ -127,12 +126,11 @@ func (m *MessagesAPI) Create(body rt.Value, opts ...rt.Value) *llmsse.APIPromise
 				}
 			}
 		}
-		payload := jsconv.FromRT(body)
-		if mp, ok := payload.(map[string]any); ok {
-			delete(mp, "betas")
-		}
+		// const { betas, ...payload } = body
+		payload := rt.SpreadObject(body)
+		rt.DeleteProp(payload, "betas")
 		resp, err := llmsse.PostJSON(ctx, endpoint, hdrs, payload, func(st int, h http.Header, raw []byte) rt.Value {
-			return llmsse.NewAPIError(st, h, raw)
+			return llmsse.NewAnthropicError(st, h, raw)
 		})
 		if err != nil {
 			cancel()
@@ -151,11 +149,11 @@ func (m *MessagesAPI) Create(body rt.Value, opts ...rt.Value) *llmsse.APIPromise
 		if err != nil {
 			return nil, nil, err
 		}
-		var parsed any
-		if err := json.Unmarshal(rawBytes, &parsed); err != nil {
+		parsed, err := llmsse.ParseJSON(rawBytes)
+		if err != nil {
 			return nil, nil, err
 		}
-		return fetchResp, jsconv.ToRT(parsed), nil
+		return fetchResp, parsed, nil
 	})
 }
 

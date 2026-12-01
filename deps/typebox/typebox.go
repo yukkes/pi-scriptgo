@@ -112,6 +112,14 @@ func (b *TypeBuilder) Any(opts ...rt.Value) *rt.Object {
 
 func (b *TypeBuilder) Literal(val rt.Value, opts ...rt.Value) *rt.Object {
 	o := rt.NewObject()
+	switch val.(type) {
+	case string:
+		o.Put("type", "string")
+	case float64:
+		o.Put("type", "number")
+	case bool:
+		o.Put("type", "boolean")
+	}
 	o.Put("const", val)
 	copyOptions(o, opts...)
 	return o
@@ -135,7 +143,7 @@ func (b *TypeBuilder) Enum(vals rt.Value, opts ...rt.Value) *rt.Object {
 
 func (b *TypeBuilder) Optional(schema rt.Value) *rt.Object {
 	o := cloneObject(schema)
-	o.Put(optionalMarker, true)
+	o.DefineHidden(optionalMarker, true) // non-enumerable, as in typebox
 	return o
 }
 
@@ -192,20 +200,17 @@ func (b *TypeBuilder) Object(props rt.Value, opts ...rt.Value) *rt.Object {
 				continue
 			}
 			isOpt := rt.Truthy(rt.GetProp(propSchema, optionalMarker))
-			if isOpt {
-				cloned := cloneObject(propSchema)
-				cloned.Delete(optionalMarker)
-				cleanProps.Put(k, cloned)
-			} else {
-				cleanProps.Put(k, propSchema)
+			cleanProps.Put(k, propSchema)
+			if !isOpt {
 				required = append(required, k)
 			}
 		}
 	}
-	o.Put("properties", cleanProps)
+	// typebox 1.x: { type, required?, properties }
 	if len(required) > 0 {
 		o.Put("required", rt.FromSlice(required))
 	}
+	o.Put("properties", cleanProps)
 	copyOptions(o, opts...)
 	return o
 }

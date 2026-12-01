@@ -109,7 +109,7 @@ func TestCategoryCMockSSEAdapters(t *testing.T) {
 		if !strings.Contains(bodyText, "Hi Claude") || !strings.Contains(bodyText, "message_stop") {
 			t.Fatalf("unexpected anthropic response text: %q", bodyText)
 		}
-		if gotErr == nil || gotErr.Status != 400 || gotErr.Type != "invalid_request_error" {
+		if gotErr == nil || gotErr.Status != 400 || rt.GetProp(gotErr, "type") != "invalid_request_error" {
 			t.Fatalf("unexpected anthropic APIError: %+v", gotErr)
 		}
 	})
