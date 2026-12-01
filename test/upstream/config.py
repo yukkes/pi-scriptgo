@@ -16,6 +16,7 @@ SUITES = {
     "tui": ("pi-tui-tests", []),
     "schema": ("pi-schema-tests", []),
     "agent": ("pi-agent-tests", []),
+    "ai": ("pi-ai-tests", []),
 }
 
 # vi.mock replaces modules at load time, which a compiled program cannot.

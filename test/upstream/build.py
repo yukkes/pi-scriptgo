@@ -27,6 +27,8 @@ def write_runners():
     tmpl = open(os.path.join(HERE, "runner_test.go.tmpl")).read()
     for d in glob.glob(os.path.join(ROOT, "gen/upstream/*/")):
         pkg = os.path.basename(d.rstrip("/"))
+        if not os.path.exists(os.path.join(d, "scriptgo_types.go")):
+            continue  # not generated this round
         types = open(os.path.join(d, "scriptgo_types.go")).read()
         body = types[types.index("func Init() {"):]
         body = body[:body.index("\n}")]
@@ -50,7 +52,12 @@ for round_ in range(20):
     subprocess.run([sys.executable, os.path.join(HERE, "config.py")], check=True, cwd=ROOT)
     gen = subprocess.run([SCRIPTGO, "build", "-c", "scriptgo.upstream.json", "-o", "."], cwd=ROOT, capture_output=True, text=True)
     bad = {}
-    for line in (gen.stderr + gen.stdout).splitlines():
+    for line in re.sub(r"\x1b\[[0-9;]*m", "", gen.stderr + gen.stdout).splitlines():
+        # A type error in a test file (vitest does not type-check them).
+        t = re.match(r".*packages/(\w[\w-]*)/test/([^:]+\.ts):\d+:\d+ - error (TS\d+: .*)", line)
+        if t:
+            bad.setdefault((t.group(1), t.group(2)), "type error " + t.group(3)[:200])
+            continue
         m = re.match(r".*/packages/(\w[\w-]*)/test/([^:]+\.ts):\d+: unsupported (.*)", line)
         if m and "unsupported" in line:
             bad.setdefault((m.group(1), m.group(2)), "unsupported " + m.group(3))
