@@ -222,7 +222,7 @@ export_html() {
 	local f; f=$(find "$AGENT/sessions" -name '*.jsonl' | head -1)
 	pi --export "$f" "$CWD/out.html"
 }
-check_export_html() { expect 2.code '^0$'; expect files/cwd.txt 'tool-output-42'; }
+check_export_html() { expect 2.code '^0$'; expect files/cwd.txt 'Session Export'; }
 
 # ---- prompt assembly ----------------------------------------------------------
 

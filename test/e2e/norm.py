@@ -57,6 +57,8 @@ if out is None:
 if work:
     out = out.replace(work, "<work>")
 out = re.sub(r'[^ "\'(]*/packages/coding-agent/', "<pkg>/", out)
+# A session file name the TUI wrapped across two screen lines.
+out = re.sub(r"_([0-9a-f-]{20,})\n ([0-9a-f-]*)\.jsonl", lambda m: "_" + (m.group(1) + m.group(2)) + ".jsonl\n ", out)
 out = re.sub(r"[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}", lambda m: ordinal("uuid", m.group(0)), out)
 out = re.sub(r"pi-[a-z]+-[0-9a-f]{16}", lambda m: ordinal("tmp", m.group(0)), out)
 out = re.sub(r"\d{4}-\d{2}-\d{2}T\d{2}[:-]\d{2}[:-]\d{2}(?:[.-]\d+)?Z?", "<iso>", out)
