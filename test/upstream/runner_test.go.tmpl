@@ -10,6 +10,14 @@ import (
 
 	"scriptgo/rt"
 	tr "scriptgo/rt/node/testrunner"
+
+	// Node built-ins a test may import() by a computed name.
+	_ "scriptgo/rt/node/crypto"
+	_ "scriptgo/rt/node/fs"
+	_ "scriptgo/rt/node/fspromises"
+	_ "scriptgo/rt/node/os"
+	_ "scriptgo/rt/node/path"
+	_ "scriptgo/rt/node/url"
 )
 
 // upstreamFiles are Pi's test files converted into this package, each with
@@ -46,6 +54,7 @@ func TestUpstream(t *testing.T) {
 			tr.Exclude = skipTests["{{PKG}}"][f.name]
 			var results []tr.Result
 			var initErr rt.Value
+			ran := false
 			rt.RunAsyncVoid(func() {
 				func() {
 					defer func() {
@@ -61,9 +70,15 @@ func TestUpstream(t *testing.T) {
 				}()
 				if initErr == nil {
 					results = tr.Run()
+					ran = true
 				}
 			})
 			rt.Drain()
+			if !ran && initErr == nil {
+				// The event loop ran dry while the file's code still waited.
+				res["<run>"] = "fail"
+				t.Fatalf("the test run did not finish: something awaited a promise that never settles")
+			}
 			if initErr != nil {
 				res["<load>"] = "fail"
 				t.Fatalf("loading the file failed: %s", describe(initErr))

@@ -1,4 +1,14 @@
 {
+	"agent": {
+		"utils/calculate.ts": "unsupported new Function: new Function(`return ${expression}`)"
+	},
+	"schema": {
+		"coerce-typebox.test.ts": "bind_typebox.Type.Symbol undefined (type *typebox.TypeBuilder has no field or method Symbol)",
+		"coerce.test.ts": "unsupported new EvalError: new EvalError(\"Code generation from strings disallowed for this context\")",
+		"equal.test.ts": "undefined: bind_typebox_value.Value",
+		"typebox-static.test.ts": "bind_typebox.Type.Undefined undefined (type *typebox.TypeBuilder has no field or method Undefined)",
+		"validator.test.ts": "undefined: bind_typebox_value.Check"
+	},
 	"tui": {
 		"native-platform.test.ts": "unsupported Bytes method readBigUInt64LE: binary.readBigUInt64LE(32)",
 		"regression-sigwinch-kill-eacces.test.ts": "cannot use node_process.Kill (value of type func(pid float64, sig ...rt.Value) bool) as func(float64, rt.Value) bool value in variable declaration",

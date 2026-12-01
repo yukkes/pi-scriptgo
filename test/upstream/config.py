@@ -14,15 +14,27 @@ NEEDS = re.compile(r'from "(@xterm/headless|\./virtual-terminal\.ts|node:vm|node
 SUITES = {
     # package dir: (workspace name of the tests, files to leave out)
     "tui": ("pi-tui-tests", []),
+    "schema": ("pi-schema-tests", []),
+    "agent": ("pi-agent-tests", []),
 }
 
+# vi.mock replaces modules at load time, which a compiled program cannot.
+VI_MOCK = re.compile(r"\bvi\.(mock|doMock)\(")
+
 cfg = json.load(open(os.path.join(ROOT, "scriptgo.json")))
+cfg["bindings"]["vitest"] = {
+    "package": "scriptgo/rt/vitest",
+    "alias": "bind_vitest",
+    "dynamic": ["describe", "suite", "it", "test", "expect", "vi", "expectTypeOf"],
+}
 for pkg, (name, extra) in SUITES.items():
     tdir = os.path.join(PKGS, pkg, "test")
     exclude = list(extra) + list(json.loads(os.environ.get("UPSTREAM_EXCLUDED", "{}")).get(pkg, {}))
     src = lambda f: open(os.path.join(tdir, f)).read()
     files = sorted(os.listdir(tdir))
-    tests = [f for f in files if f.endswith(".test.ts") and f not in extra and not NEEDS.search(src(f))]
+    excluded_helpers = [h for h in exclude if h.endswith(".ts") and not h.endswith(".test.ts")]
+    tests = [f for f in files if f.endswith(".test.ts") and f not in extra and not NEEDS.search(src(f)) and not VI_MOCK.search(src(f))
+             and not any(("./" + h.removesuffix(".ts")) in src(f) for h in excluded_helpers)]
     for f in files:
         if os.path.isdir(os.path.join(tdir, f)):
             exclude.append(f)
