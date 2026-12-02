@@ -6,6 +6,8 @@ import (
 	"bytes"
 	"image"
 	_ "image/gif"
+
+	_ "golang.org/x/image/bmp"
 	"image/jpeg"
 	"image/png"
 
@@ -230,12 +232,42 @@ func Flipv(img *PhotonImage) {
 	}
 }
 
+func init() {
+	// Pi loads photon with `await import("@silvia-odwyer/photon-node")`.
+	rt.RegisterBuiltinModule("@silvia-odwyer/photon-node", func() rt.Value { return Module() })
+}
+
+// photonImageClass is the PhotonImage class as a value: `new
+// PhotonImage(pixels, width, height)` and `PhotonImage.new_from_byteslice`.
+type photonImageClass struct{}
+
+func (photonImageClass) Call(args ...rt.Value) rt.Value {
+	arg := func(i int) rt.Value {
+		if i < len(args) {
+			return args[i]
+		}
+		return rt.Undefined
+	}
+	px, ok := arg(0).(*rt.Bytes)
+	if !ok {
+		px = rt.NewUint8Array(arg(0))
+	}
+	return NewPhotonImage(px, rt.ToNumber(arg(1)), rt.ToNumber(arg(2)))
+}
+
+func (photonImageClass) GetField(name string) (rt.Value, bool) {
+	if name == "new_from_byteslice" {
+		return func(b rt.Value) rt.Value { return NewFromByteslice(b) }, true
+	}
+	return nil, false
+}
+
+func (photonImageClass) SetField(string, rt.Value) bool { return false }
+
 // Module returns the dynamic namespace object for `await import("@silvia-odwyer/photon-node")`.
 func Module() *rt.Object {
-	ctor := rt.NewObject()
-	ctor.Put("new_from_byteslice", func(b rt.Value) rt.Value { return NewFromByteslice(b) })
 	mod := rt.NewObject()
-	mod.Put("PhotonImage", ctor)
+	mod.Put("PhotonImage", photonImageClass{})
 	mod.Put("SamplingFilter", SamplingFilter)
 	mod.Put("resize", func(img, w, h rt.Value, f ...rt.Value) rt.Value {
 		return Resize(img.(*PhotonImage), rt.ToNumber(w), rt.ToNumber(h), f...)
