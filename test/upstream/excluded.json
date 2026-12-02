@@ -24,7 +24,7 @@
 		"radius.test.ts": "undefined: fetch",
 		"rpc-jsonl.test.ts": "cannot use node_stream.ReadableFrom(rt.NewArray[string](ws_earendil_works_pi_coding_agent.SerializeJsonLine(rt.NewObject(\"text\", \"a\\u2028b\\u2029c\")))) (value of type *rt.AsyncGenerator[string]) as *stream.Readable value in variable declaration",
 		"status-indicator.test.ts": "indicator.Render undefined (type codingagent.WorkingStatusIndicatorLike has no field or method Render)",
-		"subagent-extension.test.ts": "cannot use captureSettlement(executeSubagent(singleTask(fixtureScenario.IgnoreSigterm(pidFile), rt.NewRecord[rt.Value]([]string{}, []rt.Value{})), &Obj1756{\u2026})) (value of type *rt.Promise[Union1753]) as *rt.Promise[Union1761] value in variable declaration",
+		"subagent-extension.test.ts": "cannot use captureSettlement(executeSubagent(singleTask(fixtureScenario.IgnoreSigterm(pidFile), rt.NewRecord[rt.Value]([]string{}, []rt.Value{})), &Obj1757{\u2026})) (value of type *rt.Promise[Union1754]) as *rt.Promise[Union1762] value in variable declaration",
 		"terminal-question.test.ts": "output.Read undefined (type *stream.PassThrough has no field or method Read)",
 		"tool-execution-component.test.ts": "scenario.Tag_title undefined (type rt.Value has no field or method Tag_title)"
 	},
