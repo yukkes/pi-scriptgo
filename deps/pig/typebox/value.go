@@ -12,7 +12,7 @@ package typebox
 
 import (
 	"maps"
-	"regexp"
+	"pi-scriptgo/deps/pig/schema/ecmaregex"
 	"slices"
 
 	"pi-scriptgo/deps/pig/chord/chordjson"
@@ -268,7 +268,7 @@ func isArrayKind(schema map[string]any) bool {
 	return typeIs(schema, "array") && ok
 }
 
-func recordEntry(schema map[string]any) (*regexp.Regexp, any) {
+func recordEntry(schema map[string]any) (*ecmaregex.Regexp, any) {
 	patterns, _ := objectMap(schema["patternProperties"])
 	for pattern, value := range patterns {
 		expression, err := CompilePattern(pattern)

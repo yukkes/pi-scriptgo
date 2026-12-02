@@ -3,7 +3,7 @@
 package typebox
 
 import (
-	"regexp"
+	"pi-scriptgo/deps/pig/schema/ecmaregex"
 	"sync"
 )
 
@@ -17,20 +17,20 @@ var patterns struct {
 }
 
 type compiledPattern struct {
-	expression *regexp.Regexp
+	expression *ecmaregex.Regexp
 	err        error
 }
 
 // CompilePattern is regexp.Compile for a schema's pattern text (patternProperties keys and the like), cached so a
-// schema checked again does not compile its patterns again. A *regexp.Regexp is safe for concurrent use.
-func CompilePattern(pattern string) (*regexp.Regexp, error) {
+// schema checked again does not compile its patterns again. A *ecmaregex.Regexp is safe for concurrent use.
+func CompilePattern(pattern string) (*ecmaregex.Regexp, error) {
 	patterns.Lock()
 	defer patterns.Unlock()
 	if entry, ok := patterns.byText[pattern]; ok {
 		return entry.expression, entry.err
 	}
 	var entry compiledPattern
-	entry.expression, entry.err = regexp.Compile(pattern) //perf:ok the cache fill: once per distinct pattern text
+	entry.expression, entry.err = ecmaregex.Compile(pattern) //perf:ok the cache fill: once per distinct pattern text
 	if patterns.byText == nil {
 		patterns.byText = map[string]compiledPattern{}
 	} else if len(patterns.byText) >= patternCacheLimit {

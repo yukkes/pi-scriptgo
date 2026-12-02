@@ -82,7 +82,28 @@ syncGoDir("schema/internal/ecmaregex", "pig/schema/ecmaregex");
 syncGoDir("schema/formats/internal/idna", "pig/schema/formats/idna");
 syncGoDir("schema", "pig/schema");
 syncGoDir("schema/formats", "pig/schema/formats");
-syncGoDir("internal/typebox", "pig/typebox");
+// A schema pattern is an ECMAScript regular expression with the u flag, as
+// typebox's UnicodeRegExp makes it (lookaheads included): CompilePattern
+// compiles it with PiG's ecmaregex rather than Go's RE2 regexp, and the
+// patterns typebox builds itself use ECMAScript syntax (\u{..}, not \x{..}).
+syncGoDir("internal/typebox", "pig/typebox", new Set(), (s) => {
+	if (!s.includes("*regexp.Regexp") && !s.includes("CompilePattern")) return s;
+	s = s
+		.replaceAll("*regexp.Regexp", "*ecmaregex.Regexp")
+		.replace("regexp.Compile(pattern)", "ecmaregex.Compile(pattern)")
+		.replaceAll("[^\\x00-\\x{10FFFF}]", "[^\\u{0}-\\u{10FFFF}]");
+	if (!s.includes("ecmaregex.")) return s;
+	const code = s.replace(/\/\/.*$/gm, "").replaceAll("ecmaregex.", "");
+	if (!/\bregexp\./.test(code)) s = s.replace('\t"regexp"\n', "");
+	// Insert the import where gofmt sorts it within the import block.
+	const path = '"pi-scriptgo/deps/pig/schema/ecmaregex"';
+	return s.replace(/^import \(\n([\s\S]*?)\n\)/m, (_, body) => {
+		const lines = body.split("\n");
+		const at = lines.findIndex((l) => l.trim() > path);
+		lines.splice(at < 0 ? lines.length : at, 0, "\t" + path);
+		return "import (\n" + lines.join("\n") + "\n)";
+	});
+});
 syncGoDir("internal/jsarray", "pig/jsarray");
 
 // highlight.js 10.7.3 engine (tui/internal/hljs). Its grammar snapshots are

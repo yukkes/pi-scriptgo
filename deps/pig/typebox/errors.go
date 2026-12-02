@@ -499,7 +499,7 @@ func (w errorWalker) object(context *errorContext, spath *pathSeg, path string, 
 				known = append(known, "^"+regexp.QuoteMeta(key)+"$")
 			}
 		}
-		pattern := `[^\x00-\x{10FFFF}]`
+		pattern := `[^\u{0}-\u{10FFFF}]`
 		if len(known) > 0 {
 			pattern = "(" + strings.Join(known, "|") + ")"
 		}

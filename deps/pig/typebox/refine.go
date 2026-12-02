@@ -12,6 +12,7 @@ package typebox
 // `$ref` resolves a "#" fragment pointer, an `$id` or an `$anchor` of the root schema; $recursiveRef, $dynamicRef and refs into other documents resolve to nothing.
 
 import (
+	"pi-scriptgo/deps/pig/schema/ecmaregex"
 	"reflect"
 	"regexp"
 	"strconv"
@@ -318,7 +319,7 @@ func (w errorWalker) checkPush(context *checkContext, schema, value any) bool {
 }
 
 // additionalMatcher is additionalProperties.mjs GetPropertiesPattern: the keys that properties and patternProperties name.
-func additionalMatcher(n node) *regexp.Regexp {
+func additionalMatcher(n node) *ecmaregex.Regexp {
 	var known []string
 	if patterns, ok := n.child("patternProperties"); ok {
 		known = append(known, patterns.keys()...)
@@ -328,7 +329,7 @@ func additionalMatcher(n node) *regexp.Regexp {
 			known = append(known, "^"+regexp.QuoteMeta(key)+"$")
 		}
 	}
-	pattern := `[^\x00-\x{10FFFF}]`
+	pattern := `[^\u{0}-\u{10FFFF}]`
 	if len(known) > 0 {
 		pattern = "(" + strings.Join(known, "|") + ")"
 	}
