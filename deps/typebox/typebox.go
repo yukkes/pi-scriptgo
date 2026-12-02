@@ -123,6 +123,8 @@ func (b *TypeBuilder) Literal(val rt.Value, opts ...rt.Value) *rt.Object {
 		o.Put("type", "number")
 	case bool:
 		o.Put("type", "boolean")
+	case *rt.BigInt:
+		o.Put("type", "bigint")
 	}
 	o.Put("const", val)
 	copyOptions(o, opts...)
@@ -220,6 +222,21 @@ func (b *TypeBuilder) Object(props rt.Value, opts ...rt.Value) *rt.Object {
 }
 
 func (b *TypeBuilder) Record(keySchema rt.Value, valueSchema rt.Value, opts ...rt.Value) *rt.Object {
+	// Literal keys (a literal, or a union of them) are required properties.
+	if keys, ok := literalKeys(keySchema); ok {
+		o := rt.NewObject()
+		o.Put("type", "object")
+		req := make([]rt.Value, len(keys))
+		props := rt.NewObject()
+		for i, k := range keys {
+			req[i] = k
+			props.Put(k, valueSchema)
+		}
+		o.Put("required", rt.FromSlice(req))
+		o.Put("properties", props)
+		copyOptions(o, opts...)
+		return o
+	}
 	pattern := "^.*$"
 	if keySchema != nil && keySchema != rt.Undefined && keySchema != rt.Null {
 		if pat := rt.GetProp(keySchema, "pattern"); pat != nil && pat != rt.Undefined && pat != rt.Null {
@@ -244,12 +261,46 @@ func (b *TypeBuilder) Ref(id string, opts ...rt.Value) *rt.Object {
 	return o
 }
 
+// Cyclic(defs, target) is {$defs, $ref: target}, each definition carrying
+// its name as $id, so Type.Ref(name) inside resolves to it.
 func (b *TypeBuilder) Cyclic(defs rt.Value, target string, opts ...rt.Value) *rt.Object {
 	o := rt.NewObject()
-	o.Put("$defs", cloneObject(defs))
-	o.Put("$ref", "#/$defs/"+target)
+	d := rt.NewObject()
+	for _, k := range rt.ObjectKeysAny(defs) {
+		def := cloneObject(rt.GetProp(defs, k))
+		def.Put("$id", k)
+		d.Put(k, def)
+	}
+	o.Put("$defs", d)
+	o.Put("$ref", target)
 	copyOptions(o, opts...)
 	return o
+}
+
+// literalKeys is the keys a Record key schema names when it is a string
+// literal or a union of them.
+func literalKeys(s rt.Value) ([]string, bool) {
+	if s == nil || s == rt.Undefined || s == rt.Null {
+		return nil, false
+	}
+	if c := rt.GetProp(s, "const"); c != nil && c != rt.Undefined {
+		if str, ok := c.(string); ok {
+			return []string{str}, true
+		}
+		return nil, false
+	}
+	if any := rt.GetProp(s, "anyOf"); rt.IsArray(any) {
+		var out []string
+		for _, br := range toArray(any).Items {
+			ks, ok := literalKeys(br)
+			if !ok {
+				return nil, false
+			}
+			out = append(out, ks...)
+		}
+		return out, len(out) > 0
+	}
+	return nil, false
 }
 
 // GetField supports dynamic property access on *TypeBuilder.
