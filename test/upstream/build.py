@@ -11,6 +11,10 @@ import glob, json, os, re, subprocess, sys, time
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 HERE = os.path.join(ROOT, "test/upstream")
+
+# Keep Go's build cache bounded: each round adds fresh entries for the
+# regenerated packages (scriptgo/scripts/trim-go-cache.py).
+subprocess.run([sys.executable, os.path.join(ROOT, "..", "scriptgo", "scripts", "trim-go-cache.py")])
 EXCL = os.path.join(HERE, "excluded.json")
 SCRIPTGO = os.path.join(ROOT, "../scriptgo/.work/bin/scriptgo")
 
