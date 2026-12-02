@@ -29,14 +29,32 @@ func makeErr(code, msg string) *rt.Error {
 	return e
 }
 
-func acquire(target string) (func(), *rt.Error) {
-	if _, err := os.Stat(target); err != nil {
-		if os.IsNotExist(err) {
-			return nil, makeErr("ENOENT", "ENOENT: no such file or directory: "+target)
-		}
-		return nil, makeErr("EACCES", err.Error())
+// realpathOption is options.realpath (default true).
+func realpathOption(opts []rt.Value) bool {
+	if len(opts) == 0 || rt.IsNullish(opts[0]) {
+		return true
 	}
-	lp := lockPath(target)
+	v := rt.GetProp(opts[0], "realpath")
+	return rt.IsNullish(v) || rt.Truthy(v)
+}
+
+// acquire locks target. With realpath (proper-lockfile's default) the file
+// must exist and its real path is locked; without, the path is resolved as
+// given and need not exist yet.
+func acquire(target string, realpath bool) (func(), *rt.Error) {
+	var lp string
+	if realpath {
+		if _, err := os.Stat(target); err != nil {
+			if os.IsNotExist(err) {
+				return nil, makeErr("ENOENT", "ENOENT: no such file or directory, lstat '"+target+"'")
+			}
+			return nil, makeErr("EACCES", err.Error())
+		}
+		lp = lockPath(target)
+	} else {
+		abs, _ := filepath.Abs(target)
+		lp = abs + ".lock"
+	}
 	inProcMu.Lock()
 	if inProcLocks[lp] {
 		inProcMu.Unlock()
@@ -69,8 +87,8 @@ func acquire(target string) (func(), *rt.Error) {
 }
 
 // LockSync implements `lockfile.lockSync(file, options?)`.
-func LockSync(file string, _ ...rt.Value) func() {
-	rel, err := acquire(file)
+func LockSync(file string, opts ...rt.Value) func() {
+	rel, err := acquire(file, realpathOption(opts))
 	if err != nil {
 		rt.Throw(err)
 	}
@@ -78,9 +96,10 @@ func LockSync(file string, _ ...rt.Value) func() {
 }
 
 // Lock implements `lockfile.lock(file, options?)`.
-func Lock(file string, _ ...rt.Value) *rt.Promise[rt.Value] {
+func Lock(file string, opts ...rt.Value) *rt.Promise[rt.Value] {
+	realpath := realpathOption(opts)
 	return rt.Async(func() (rt.Value, error) {
-		rel, err := acquire(file)
+		rel, err := acquire(file, realpath)
 		if err != nil {
 			return nil, &rt.Thrown{Value: err}
 		}
