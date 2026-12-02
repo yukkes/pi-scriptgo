@@ -3,7 +3,7 @@
 package {{PKG}}
 
 import (
-	"encoding/json"
+	encjson "encoding/json"
 	"os"
 	"strings"
 	"testing"
@@ -37,7 +37,7 @@ func TestUpstream(t *testing.T) {
 	// skip.json: {pkg: {file: {test: reason}}}, tests the Go build cannot run.
 	var skipTests map[string]map[string]map[string]string
 	if b, err := os.ReadFile("../../../test/upstream/skip.json"); err == nil {
-		_ = json.Unmarshal(b, &skipTests)
+		_ = encjson.Unmarshal(b, &skipTests)
 	}
 	skip := map[string]bool{}
 	for _, n := range strings.Fields(os.Getenv("UPSTREAM_SKIP")) {
@@ -102,7 +102,7 @@ func TestUpstream(t *testing.T) {
 		})
 	}
 	if p := os.Getenv("UPSTREAM_RESULTS"); p != "" {
-		b, _ := json.MarshalIndent(all, "", "\t")
+		b, _ := encjson.MarshalIndent(all, "", "\t")
 		_ = os.WriteFile(p, b, 0o644)
 	}
 }
