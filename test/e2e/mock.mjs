@@ -12,6 +12,7 @@
 //                  turn, then "done: <last tool result>"
 //   TOOL           one bash call, then "Tool said: <result>"
 //   THINK          a thinking block, then text
+//   ECHO <text>    replies with <text>
 //   MARKDOWN       markdown with headings, a list, a table and highlighted
 //                  code blocks
 //   ERROR<status>  an HTTP error with that status (e.g. ERROR400)
@@ -70,6 +71,7 @@ function plan(userText, toolResults) {
 	}
 	if (userText.includes("THINK")) return { thinking: "Let me ponder this.", text: "Thought about it." };
 	if (userText.includes("MARKDOWN")) return { text: MARKDOWN };
+	if (userText.startsWith("ECHO ")) return { text: "echo: " + userText.slice(5) };
 	return { text: "Hello from mock" };
 }
 const MARKDOWN = [

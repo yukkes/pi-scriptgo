@@ -310,6 +310,13 @@ check_tui_tool() { expect 1.screen1.txt 'Tool said: tool-output-42'; }
 tui_think() { tui 'type THINK; enter; wait Thought about it; screen' --model mock/mock-reasoner --thinking high; }
 check_tui_think() { expect 1.screen1.txt 'Thought about it'; }
 
+EMOJI='ECHO 🎉 👍🏽 👨‍👩‍👧 한국 \u{1F600} end'
+emoji() { pi -p $M "$EMOJI"; pi -p --mode json $M "$EMOJI"; }
+check_emoji() { expect 1.out 'echo: 🎉 👍🏽'; }
+
+tui_emoji() { tui 'type ECHO 🎉 x👍🏽y 한국; sleep 0.5; screen; enter; wait echo:; screen' $M; }
+check_tui_emoji() { expect 1.screen2.txt 'echo: 🎉'; }
+
 markdown() { pi -p $M "MARKDOWN"; }
 check_markdown() { expect 1.out 'Markdown done'; }
 
@@ -336,7 +343,7 @@ ALL=(text tool_call stdin fs_tools tool_errors parallel_tools big_output json_mo
 	api_resp_text api_resp_tool api_resp_fs api_resp_think api_anth_text api_anth_tool api_anth_fs api_anth_think
 	api_goog_text api_goog_tool api_goog_fs api_goog_think
 	session_continue session_flags export_html system_prompt tool_flags file_args templates_skills cli_misc rpc
-	markdown tui_basic tui_tool tui_think tui_markdown tui_slash tui_model tui_editor tui_resume)
+	markdown emoji tui_basic tui_tool tui_think tui_markdown tui_emoji tui_slash tui_model tui_editor tui_resume)
 ONLY=("$@")
 JOBS=${JOBS:-$(nproc)}
 RUN=()
