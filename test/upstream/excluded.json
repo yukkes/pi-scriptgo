@@ -5,17 +5,13 @@
 	"ai": {
 		"constrained-sampling.test.ts": "undefined: AllocatedBytes",
 		"memory-helpers.ts": "unsupported value from a package or Node module: GCProfiler",
-		"mistral-tool-schema.test.ts": "unsupported Object.getOwnPropertySymbols: Object.getOwnPropertySymbols(payloadParameters ?? {})",
 		"openai-codex-stream.test.ts": "unsupported KindClassDeclaration: class MockWebSocket {",
-		"openai-completions-reasoning.test.ts": "undefined: JSON",
 		"streaming-json.test.ts": "undefined: AllocatedBytes",
 		"streaming-tool-arguments.test.ts": "undefined: AllocatedBytes",
 		"validation-probes.test.ts": "bind_typebox.Type.Undefined undefined (type *typebox.TypeBuilder has no field or method Undefined)",
 		"validation.test.ts": "unsupported new EvalError: new EvalError(\"Code generation from strings disallowed for this context\")"
 	},
 	"coding-agent": {
-		"ansi-utils.test.ts": "unsupported global function Object: Object(\"x\")",
-		"auth-storage.test.ts": "undefined: Math",
 		"codemode-worker-admission.test.ts": "unsupported function expression using this: function (this: Worker) {",
 		"documentation.test.ts": "undefined: bind_marked.WalkTokens",
 		"extension-selector.test.ts": "selector.Render undefined (type codingagent.ExtensionSelectorComponentLike has no field or method Render)",
@@ -23,33 +19,26 @@
 		"image-resize-worker-teardown.test.ts": "unsupported function expression using this: function (this: Worker) {",
 		"interactive-mode-compaction.test.ts": "declared and not used: ui",
 		"interactive-mode-extension-changelog.test.ts": "unsupported Object.setPrototypeOf: Object.setPrototypeOf(context, InteractiveMode.prototype)",
-		"mcp-oauth-refresh.test.ts": "declared and not used: browser",
 		"model-runtime-images.test.ts": "cannot use runtime.GetModelsOfType(\"image\", rt.Some(\"openrouter\")) (value of type *rt.Array[rt.Value]) as *rt.Array[*ai.ImageModel] value in variable declaration",
 		"oauth-selector.test.ts": "declared and not used: fakeThis",
-		"package-manager.test.ts": "cannot use ... in call to non-variadic node_events.NewEventEmitter",
 		"radius.test.ts": "undefined: fetch",
 		"rpc-jsonl.test.ts": "cannot use node_stream.ReadableFrom(rt.NewArray[string](ws_earendil_works_pi_coding_agent.SerializeJsonLine(rt.NewObject(\"text\", \"a\\u2028b\\u2029c\")))) (value of type *rt.AsyncGenerator[string]) as *stream.Readable value in variable declaration",
 		"status-indicator.test.ts": "indicator.Render undefined (type codingagent.WorkingStatusIndicatorLike has no field or method Render)",
 		"subagent-extension.test.ts": "cannot use captureSettlement(executeSubagent(singleTask(fixtureScenario.IgnoreSigterm(pidFile), rt.NewRecord[rt.Value]([]string{}, []rt.Value{})), &Obj1756{\u2026})) (value of type *rt.Promise[Union1753]) as *rt.Promise[Union1761] value in variable declaration",
 		"terminal-question.test.ts": "output.Read undefined (type *stream.PassThrough has no field or method Read)",
-		"tool-execution-component.test.ts": "scenario.Tag_title undefined (type rt.Value has no field or method Tag_title)",
-		"tool-search.test.ts": "unsupported new Map entry: ...github.map((entry) => [entry.name, { name: \"mcp__github\", description: \"GitHub server\" }] as cons"
+		"tool-execution-component.test.ts": "scenario.Tag_title undefined (type rt.Value has no field or method Tag_title)"
 	},
 	"schema": {
-		"coerce-typebox.test.ts": "bind_typebox.Type.Symbol undefined (type *typebox.TypeBuilder has no field or method Symbol)",
+		"coerce-typebox.test.ts": "bind_typebox.Type.Symbol undefined (type *\"pi-scriptgo/deps/typebox\".TypeBuilder has no field or method Symbol)",
 		"coerce.test.ts": "unsupported new EvalError: new EvalError(\"Code generation from strings disallowed for this context\")",
 		"equal.test.ts": "undefined: bind_typebox_value.Value",
-		"typebox-static.test.ts": "bind_typebox.Type.Undefined undefined (type *typebox.TypeBuilder has no field or method Undefined)",
+		"typebox-static.test.ts": "bind_typebox.Type.Undefined undefined (type *\"pi-scriptgo/deps/typebox\".TypeBuilder has no field or method Undefined)",
 		"validator.test.ts": "undefined: bind_typebox_value.Check"
 	},
 	"tui": {
-		"native-platform.test.ts": "unsupported Bytes method readBigUInt64LE: binary.readBigUInt64LE(32)",
+		"native-platform.test.ts": "undefined: node_module.Module",
 		"regression-sigwinch-kill-eacces.test.ts": "cannot use node_process.Kill (value of type func(pid float64, sig ...rt.Value) bool) as func(float64, rt.Value) bool value in variable declaration",
-		"stdin-buffer.test.ts": "t.Mock.Timers undefined (type *testrunner.MockTracker has no field or method Timers)",
-		"terminal-colors.test.ts": "t.Mock.Timers undefined (type *testrunner.MockTracker has no field or method Timers)",
-		"terminal-image.test.ts": "undefined: Math",
-		"terminal.test.ts": "unsupported Object.getOwnPropertyDescriptor: Object.getOwnPropertyDescriptor(process.stdout, \"columns\")",
-		"truncated-text.test.ts": "undefined: bind_chalk.NewChalk",
-		"virtual-terminal.ts": "unsupported value from a package or Node module: xterm"
+		"terminal.test.ts": "cannot assign to node_process.Stdin.On (neither addressable nor a map index expression)",
+		"truncated-text.test.ts": "undefined: bind_chalk.NewChalk"
 	}
 }
