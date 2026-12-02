@@ -101,3 +101,82 @@ func (v *Validator) CallMethod(name string, args ...rt.Value) (rt.Value, bool) {
 	}
 	return nil, false
 }
+
+// Check is typebox/value's Check(schema, value).
+func Check(schema, value rt.Value) bool {
+	return pigtb.Check(jsconv.FromRT(schema), jsconv.FromRT(value))
+}
+
+// ValueModule is typebox/value's Value namespace.
+type ValueModule struct{}
+
+// Value is typebox/value's Value.
+var Value = &ValueModule{}
+
+func (*ValueModule) Check(schema, value rt.Value) bool { return Check(schema, value) }
+
+// Equal is Value.Equal: arrays element by element, objects by their own
+// property names (an array's length included, so {} is not []), anything
+// else by ===.
+func (*ValueModule) Equal(a, b rt.Value) bool { return deepEqual(a, b) }
+
+func deepEqual(a, b rt.Value) bool {
+	if rt.IsArray(a) {
+		if !rt.IsArray(b) {
+			return false
+		}
+		n := int(rt.ToNumber(rt.GetProp(a, "length")))
+		if n != int(rt.ToNumber(rt.GetProp(b, "length"))) {
+			return false
+		}
+		for i := 0; i < n; i++ {
+			if !deepEqual(rt.GetIndex(a, float64(i)), rt.GetIndex(b, float64(i))) {
+				return false
+			}
+		}
+		return true
+	}
+	if rt.TypeOf(a) == "object" && a != rt.Null {
+		if rt.TypeOf(b) != "object" || b == rt.Null || rt.IsArray(b) {
+			return false
+		}
+		ka, kb := rt.ObjectKeysAny(a), rt.ObjectKeysAny(b)
+		if len(ka) != len(kb) {
+			return false
+		}
+		for _, k := range ka {
+			if !deepEqual(rt.GetProp(a, k), rt.GetProp(b, k)) {
+				return false
+			}
+		}
+		return true
+	}
+	return rt.StrictEquals(a, b)
+}
+
+func (m *ValueModule) GetField(name string) (rt.Value, bool) {
+	switch name {
+	case "Check":
+		return m.Check, true
+	case "Equal":
+		return m.Equal, true
+	}
+	return nil, false
+}
+func (m *ValueModule) SetField(string, rt.Value) bool { return false }
+func (m *ValueModule) HasMethod(name string) bool     { _, ok := m.GetField(name); return ok }
+func (m *ValueModule) CallMethod(name string, args ...rt.Value) (rt.Value, bool) {
+	arg := func(i int) rt.Value {
+		if i < len(args) {
+			return args[i]
+		}
+		return rt.Undefined
+	}
+	switch name {
+	case "Check":
+		return m.Check(arg(0), arg(1)), true
+	case "Equal":
+		return m.Equal(arg(0), arg(1)), true
+	}
+	return nil, false
+}

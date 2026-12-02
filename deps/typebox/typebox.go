@@ -2,7 +2,11 @@
 // compatible with PiG's internal/typebox validator.
 package typebox
 
-import "scriptgo/rt"
+import (
+	"strings"
+
+	"scriptgo/rt"
+)
 
 const optionalMarker = "~optional"
 
@@ -249,8 +253,105 @@ func (b *TypeBuilder) Cyclic(defs rt.Value, target string, opts ...rt.Value) *rt
 }
 
 // GetField supports dynamic property access on *TypeBuilder.
+func (b *TypeBuilder) Undefined(opts ...rt.Value) *rt.Object { return typed("undefined", opts) }
+func (b *TypeBuilder) Symbol(opts ...rt.Value) *rt.Object    { return typed("symbol", opts) }
+func (b *TypeBuilder) Void(opts ...rt.Value) *rt.Object      { return typed("void", opts) }
+
+// Never is {not: {}}: no value matches.
+func (b *TypeBuilder) Never(opts ...rt.Value) *rt.Object {
+	o := rt.NewObject()
+	o.Put("not", rt.NewObject())
+	copyOptions(o, opts...)
+	return o
+}
+
+// Function is {type: "function", parameters, returnType}.
+func (b *TypeBuilder) Function(params, ret rt.Value, opts ...rt.Value) *rt.Object {
+	o := rt.NewObject()
+	o.Put("type", "function")
+	o.Put("parameters", toArray(params))
+	o.Put("returnType", ret)
+	copyOptions(o, opts...)
+	return o
+}
+
+// Refine is the schema itself: refinements run only in TypeBox's own
+// validator (they are not part of the JSON schema).
+func (b *TypeBuilder) Refine(schema rt.Value, _ ...rt.Value) *rt.Object { return cloneObject(schema) }
+
+// Codec(T).Decode(fn).Encode(fn) is T: the transforms are not part of the
+// JSON schema.
+func (b *TypeBuilder) Codec(schema rt.Value) *rt.Object {
+	var encode rt.Value = func(_ ...rt.Value) rt.Value { return cloneObject(schema) }
+	var decode rt.Value = func(_ ...rt.Value) rt.Value { return rt.NewObject("Encode", encode) }
+	return rt.NewObject("Decode", decode)
+}
+
+// TemplateLiteral("id-${number}") is a string with the pattern TypeBox
+// derives: the literal text as written, each ${kind} as that kind's
+// pattern.
+func (b *TypeBuilder) TemplateLiteral(tmpl rt.Value, opts ...rt.Value) *rt.Object {
+	kinds := map[string]string{
+		"string":  ".*",
+		"number":  "-?(?:0|[1-9][0-9]*)(?:\\.[0-9]+)?",
+		"integer": "-?(?:0|[1-9][0-9]*)",
+		"bigint":  "-?(?:0|[1-9][0-9]*)n",
+		"boolean": "(false|true)",
+	}
+	src := rt.ToString(tmpl)
+	var pat strings.Builder
+	pat.WriteString("^")
+	for {
+		i := strings.Index(src, "${")
+		if i < 0 {
+			break
+		}
+		j := strings.Index(src[i:], "}")
+		if j < 0 {
+			break
+		}
+		pat.WriteString(src[:i])
+		if k, ok := kinds[src[i+2:i+j]]; ok {
+			pat.WriteString(k)
+		} else {
+			pat.WriteString(src[i : i+j+1])
+		}
+		src = src[i+j+1:]
+	}
+	pat.WriteString(src)
+	pat.WriteString("$")
+	o := rt.NewObject()
+	o.Put("type", "string")
+	o.Put("pattern", pat.String())
+	copyOptions(o, opts...)
+	return o
+}
+
+func typed(t string, opts []rt.Value) *rt.Object {
+	o := rt.NewObject()
+	o.Put("type", t)
+	copyOptions(o, opts...)
+	return o
+}
+
 func (b *TypeBuilder) GetField(name string) (rt.Value, bool) {
 	switch name {
+	case "Undefined":
+		return b.Undefined, true
+	case "Symbol":
+		return b.Symbol, true
+	case "Void":
+		return b.Void, true
+	case "Never":
+		return b.Never, true
+	case "Function":
+		return b.Function, true
+	case "Refine":
+		return b.Refine, true
+	case "Codec":
+		return b.Codec, true
+	case "TemplateLiteral":
+		return b.TemplateLiteral, true
 	case "String":
 		return b.String, true
 	case "Number":
@@ -321,6 +422,22 @@ func (b *TypeBuilder) CallMethod(name string, args ...rt.Value) (rt.Value, bool)
 		return nil
 	}
 	switch name {
+	case "Undefined":
+		return b.Undefined(args...), true
+	case "Symbol":
+		return b.Symbol(args...), true
+	case "Void":
+		return b.Void(args...), true
+	case "Never":
+		return b.Never(args...), true
+	case "Function":
+		return b.Function(arg(0), arg(1), rest(2)...), true
+	case "Refine":
+		return b.Refine(arg(0), rest(1)...), true
+	case "Codec":
+		return b.Codec(arg(0)), true
+	case "TemplateLiteral":
+		return b.TemplateLiteral(arg(0), rest(1)...), true
 	case "String":
 		return b.String(args...), true
 	case "Number":

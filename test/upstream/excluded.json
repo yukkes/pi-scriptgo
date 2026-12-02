@@ -8,7 +8,6 @@
 		"openai-codex-stream.test.ts": "unsupported KindClassDeclaration: class MockWebSocket {",
 		"streaming-json.test.ts": "undefined: AllocatedBytes",
 		"streaming-tool-arguments.test.ts": "undefined: AllocatedBytes",
-		"validation-probes.test.ts": "bind_typebox.Type.Undefined undefined (type *typebox.TypeBuilder has no field or method Undefined)",
 		"validation.test.ts": "unsupported new EvalError: new EvalError(\"Code generation from strings disallowed for this context\")"
 	},
 	"coding-agent": {
@@ -29,11 +28,7 @@
 		"tool-execution-component.test.ts": "scenario.Tag_title undefined (type rt.Value has no field or method Tag_title)"
 	},
 	"schema": {
-		"coerce-typebox.test.ts": "bind_typebox.Type.Symbol undefined (type *\"pi-scriptgo/deps/typebox\".TypeBuilder has no field or method Symbol)",
-		"coerce.test.ts": "unsupported new EvalError: new EvalError(\"Code generation from strings disallowed for this context\")",
-		"equal.test.ts": "undefined: bind_typebox_value.Value",
-		"typebox-static.test.ts": "bind_typebox.Type.Undefined undefined (type *\"pi-scriptgo/deps/typebox\".TypeBuilder has no field or method Undefined)",
-		"validator.test.ts": "undefined: bind_typebox_value.Check"
+		"coerce.test.ts": "unsupported new EvalError: new EvalError(\"Code generation from strings disallowed for this context\")"
 	},
 	"tui": {
 		"native-platform.test.ts": "undefined: node_module.Module",
