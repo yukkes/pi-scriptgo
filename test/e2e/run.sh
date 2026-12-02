@@ -12,26 +12,26 @@
 #                                   session files, files in the working
 #                                   directory and TUI screens
 #   KEEP=1                          keep the work directory for inspection
+#   JOBS=N                          scenarios run in parallel (default: CPUs)
 #
 # Every scenario runs in a fresh agent directory and working directory, so the
-# Go and Node runs see identical inputs.
+# Go and Node runs see identical inputs. Scenarios run in parallel, each with
+# its own directories, mock server and port; their output is printed in order.
 set -u
 HERE=$(cd "$(dirname "$0")" && pwd)
 ROOT=$(cd "$HERE/../.." && pwd)
 PI_GO=${PI_BIN:-$ROOT/.work/bin/pi}
-PORT=${MOCK_PORT:-18431}
+PORT_BASE=${MOCK_PORT:-18431}
 XTERM_DIR=${XTERM_DIR:-$ROOT/.work/pi-1.7.0}
 WORK=$(mktemp -d)
 MOCK=
 cleanup() {
-	[ -n "$MOCK" ] && kill $MOCK 2>/dev/null
+	jobs -p | xargs -r kill 2>/dev/null
 	if [ -n "${KEEP:-}" ]; then echo "work dir: $WORK"; else rm -rf "$WORK"; fi
 }
 trap cleanup EXIT
 
-AGENT=$WORK/agent
-CWD=$WORK/cwd
-mkdir -p "$WORK/bin"
+mkdir -p "$WORK/bin" "$WORK/log"
 # Stub fd and rg so neither pi downloads them (no network, same screens).
 for t in fd rg; do printf '#!/bin/sh\necho "%s 0.0.0"\n' "$t" > "$WORK/bin/$t"; chmod +x "$WORK/bin/$t"; done
 export PATH="$WORK/bin:$PATH"
@@ -39,7 +39,7 @@ export TZ=UTC LANG=C.UTF-8 PI_OFFLINE=1
 unset ANTHROPIC_API_KEY OPENAI_API_KEY GEMINI_API_KEY
 
 start_mock() { # dumpdir
-	if [ -n "$MOCK" ]; then kill $MOCK 2>/dev/null; wait $MOCK 2>/dev/null; fi
+	stop_mock
 	mkdir -p "$1"
 	if (echo > /dev/tcp/127.0.0.1/$PORT) 2>/dev/null; then
 		echo "port $PORT is already in use (set MOCK_PORT)" >&2
@@ -47,8 +47,12 @@ start_mock() { # dumpdir
 	fi
 	MOCK_DUMP=$1 node "$HERE/mock.mjs" "$PORT" 2>/dev/null &
 	MOCK=$!
-	for _ in $(seq 50); do (echo > /dev/tcp/127.0.0.1/$PORT) 2>/dev/null && return; sleep 0.1; done
+	for _ in $(seq 200); do (echo > /dev/tcp/127.0.0.1/$PORT) 2>/dev/null && return; sleep 0.1; done
 	echo "mock did not start" >&2
+}
+
+stop_mock() {
+	if [ -n "$MOCK" ]; then kill $MOCK 2>/dev/null; wait $MOCK 2>/dev/null; MOCK=; fi
 }
 
 fresh_env() {
@@ -130,32 +134,37 @@ run_impl() { # impl-dir pi-command scenario-function
 
 compare() {
 	local g=$WORK/go/$NAME n=$WORK/node/$NAME f rel
-	(cd "$n" && find . -type f | sort) > "$WORK/nfiles"
-	(cd "$g" && find . -type f | sort) > "$WORK/gfiles"
-	if ! diff "$WORK/nfiles" "$WORK/gfiles" > "$WORK/diff"; then
-		fail "different artifacts (< node, > go)"; sed 's/^/    /' "$WORK/diff" | head -20
+	(cd "$n" && find . -type f | sort) > "$WORK/log/$NAME.nfiles"
+	(cd "$g" && find . -type f | sort) > "$WORK/log/$NAME.gfiles"
+	if ! diff "$WORK/log/$NAME.nfiles" "$WORK/log/$NAME.gfiles" > "$WORK/log/$NAME.diff"; then
+		fail "different artifacts (< node, > go)"; sed 's/^/    /' "$WORK/log/$NAME.diff" | head -20
 	fi
 	while read -r rel; do
 		f=${rel#./}
 		[ -e "$g/$f" ] || continue
-		if ! diff <(python3 "$HERE/norm.py" "$n/$f" "$WORK") <(python3 "$HERE/norm.py" "$g/$f" "$WORK") > "$WORK/diff"; then
-			fail "$f differs from Node (< node, > go)"; sed 's/^/    /' "$WORK/diff" | head -${DIFF_LINES:-30}
+		if ! diff <(python3 "$HERE/norm.py" "$n/$f" "$SW") <(python3 "$HERE/norm.py" "$g/$f" "$SW") > "$WORK/log/$NAME.diff"; then
+			fail "$f differs from Node (< node, > go)"; sed 's/^/    /' "$WORK/log/$NAME.diff" | head -${DIFF_LINES:-30}
 		fi
-	done < "$WORK/nfiles"
+	done < "$WORK/log/$NAME.nfiles"
 }
 
-scenario() { # name function
-	NAME=$1
-	if [ ${#ONLY[@]} -gt 0 ] && [[ ! " ${ONLY[*]} " =~ " $NAME " ]]; then return; fi
-	local before=${#FAILED[@]}
+scenario() { # name function port: runs in its own subshell; exit 1 on failure
+	NAME=$1 PORT=$3
+	# Its own temporary directory, as short as $WORK: paths on TUI screens
+	# wrap at the same place as in a sequential run.
+	SW=$(mktemp -d)
+	AGENT=$SW/agent CWD=$SW/cwd
 	GO_OUT=$WORK/go/$NAME
 	run_impl go "$PI_GO" "$2"
 	if [ -n "${PI_NODE_CLI:-}" ]; then
 		run_impl node "node $PI_NODE_CLI" "$2"
 		compare
 	fi
+	stop_mock
+	[ -n "${KEEP:-}" ] || rm -rf "$SW"
 	"check_$2"
-	[ ${#FAILED[@]} = "$before" ] && echo "ok   $NAME"
+	[ ${#FAILED[@]} = 0 ] && echo "ok   $NAME"
+	[ ${#FAILED[@]} = 0 ]
 }
 
 M="--model mock/mock-model"
@@ -317,8 +326,24 @@ ALL=(text tool_call stdin fs_tools tool_errors parallel_tools big_output json_mo
 	session_continue session_flags export_html system_prompt tool_flags file_args templates_skills cli_misc rpc
 	tui_basic tui_tool tui_think tui_slash tui_model tui_editor tui_resume)
 ONLY=("$@")
-for s in "${ALL[@]}"; do scenario "${s//_/-}" "$s"; done
-[ -n "$MOCK" ] && kill $MOCK 2>/dev/null
+JOBS=${JOBS:-$(nproc)}
+RUN=()
+i=0
+for s in "${ALL[@]}"; do
+	name=${s//_/-}
+	if [ ${#ONLY[@]} -gt 0 ] && [[ ! " ${ONLY[*]} " =~ " $name " ]]; then continue; fi
+	while [ "$(jobs -rp | wc -l)" -ge "$JOBS" ]; do wait -n; done
+	# A port something else listens on (a stale mock) is skipped.
+	while (echo > /dev/tcp/127.0.0.1/$((PORT_BASE + i))) 2>/dev/null; do i=$((i + 1)); done
+	( scenario "$name" "$s" $((PORT_BASE + i)) > "$WORK/log/$name" 2>&1 ) &
+	RUN+=("$name")
+	i=$((i + 1))
+done
+wait
+for name in "${RUN[@]}"; do
+	cat "$WORK/log/$name"
+	grep -q "^ok   $name\$" "$WORK/log/$name" || FAILED+=("$name")
+done
 if [ ${#FAILED[@]} -gt 0 ]; then
 	echo "failed: $(printf '%s\n' "${FAILED[@]}" | sort -u | tr '\n' ' ')"
 	exit 1
