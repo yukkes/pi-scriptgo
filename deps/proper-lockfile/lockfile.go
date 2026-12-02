@@ -2,9 +2,11 @@
 package properlockfile
 
 import (
+	"math"
 	"os"
 	"path/filepath"
 	"sync"
+	"time"
 
 	"github.com/gofrs/flock"
 	"scriptgo/rt"
@@ -98,8 +100,15 @@ func LockSync(file string, opts ...rt.Value) func() {
 // Lock implements `lockfile.lock(file, options?)`.
 func Lock(file string, opts ...rt.Value) *rt.Promise[rt.Value] {
 	realpath := realpathOption(opts)
+	retry := retryOption(opts)
 	return rt.Async(func() (rt.Value, error) {
 		rel, err := acquire(file, realpath)
+		// A lock another holder has is tried again, as proper-lockfile does
+		// with its retries option.
+		for attempt := 0; err != nil && err.Code == "ELOCKED" && attempt < retry.retries; attempt++ {
+			time.Sleep(retry.delay(attempt))
+			rel, err = acquire(file, realpath)
+		}
 		if err != nil {
 			return nil, &rt.Thrown{Value: err}
 		}
@@ -167,3 +176,44 @@ var Default = func() *rt.Object {
 	o.Put("unlock", Unlock)
 	return o
 }()
+
+// retryPolicy is proper-lockfile's retries option (the retry package's):
+// a count, or {retries, factor, minTimeout, maxTimeout}.
+type retryPolicy struct {
+	retries          int
+	factor           float64
+	minTimeout, maxT float64
+}
+
+func (r retryPolicy) delay(attempt int) time.Duration {
+	ms := r.minTimeout * math.Pow(r.factor, float64(attempt))
+	if r.maxT > 0 && ms > r.maxT {
+		ms = r.maxT
+	}
+	return time.Duration(ms * float64(time.Millisecond))
+}
+
+func retryOption(opts []rt.Value) retryPolicy {
+	p := retryPolicy{factor: 2, minTimeout: 1000, maxT: math.Inf(1)}
+	if len(opts) == 0 || rt.IsNullish(opts[0]) {
+		return p
+	}
+	v := rt.GetProp(opts[0], "retries")
+	switch {
+	case rt.IsNullish(v):
+	case rt.TypeOf(v) == "number":
+		p.retries = int(rt.ToNumber(v))
+	default:
+		num := func(name string, def float64) float64 {
+			if x := rt.GetProp(v, name); !rt.IsNullish(x) {
+				return rt.ToNumber(x)
+			}
+			return def
+		}
+		p.retries = int(num("retries", 10))
+		p.factor = num("factor", 2)
+		p.minTimeout = num("minTimeout", 1000)
+		p.maxT = num("maxTimeout", math.Inf(1))
+	}
+	return p
+}
