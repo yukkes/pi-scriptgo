@@ -4,6 +4,7 @@ package {{PKG}}
 
 import (
 	encjson "encoding/json"
+	"fmt"
 	"os"
 	"strings"
 	"testing"
@@ -33,6 +34,13 @@ var upstreamFiles = []struct {
 // UPSTREAM_SKIP lists files not to run.
 // UPSTREAM_RESULTS=path writes {file: {test: "pass"|"fail"|"skip"}}.
 func TestUpstream(t *testing.T) {
+	// A test that spawns this binary (as process.execPath) must not start
+	// the whole suite again in the child.
+	if os.Getenv("UPSTREAM_RUNNER") != "" {
+		fmt.Fprintln(os.Stderr, "upstream test runner started inside itself; exiting")
+		os.Exit(2)
+	}
+	os.Setenv("UPSTREAM_RUNNER", "1")
 	all := map[string]map[string]string{}
 	// skip.json: {pkg: {file: {test: reason}}}, tests the Go build cannot run.
 	var skipTests map[string]map[string]map[string]string
