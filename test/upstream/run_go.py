@@ -15,7 +15,10 @@ the seconds one file may take (default 300).
 import concurrent.futures, json, os, re, resource, subprocess, sys
 
 pkg, out, files = sys.argv[1], os.path.abspath(sys.argv[2]), sys.argv[3:]
-cwd = os.path.join("gen", "upstream", pkg)
+# Tests run where vitest runs them: the package's directory in the Pi
+# checkout (process.cwd()/src, fixtures, ...).
+cwd = os.path.join(".work", "pi-1.7.0", "packages", pkg)
+skip_file = os.path.abspath(os.path.join("test", "upstream", "skip.json"))
 binary = os.path.join(out, f"{pkg}.test")
 tmp = os.path.join(out, f"go_{pkg}.d")
 os.makedirs(tmp, exist_ok=True)
@@ -34,7 +37,7 @@ def run(name):
     for p in (res, log):
         if os.path.exists(p):
             os.remove(p)
-    env = dict(os.environ, UPSTREAM_RESULTS=res, GOMEMLIMIT="2GiB")
+    env = dict(os.environ, UPSTREAM_RESULTS=res, UPSTREAM_SKIP_FILE=skip_file, GOMEMLIMIT="2GiB")
     pattern = f"^TestUpstream$/^{re.escape(name)}$"
     with open(log, "w") as f:
         try:

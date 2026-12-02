@@ -44,7 +44,13 @@ func TestUpstream(t *testing.T) {
 	all := map[string]map[string]string{}
 	// skip.json: {pkg: {file: {test: reason}}}, tests the Go build cannot run.
 	var skipTests map[string]map[string]map[string]string
-	if b, err := os.ReadFile("../../../test/upstream/skip.json"); err == nil {
+	// The runner runs in the package's directory of the Pi checkout (as
+	// vitest does); run_go.py names skip.json.
+	skipFile := os.Getenv("UPSTREAM_SKIP_FILE")
+	if skipFile == "" {
+		skipFile = "../../../test/upstream/skip.json"
+	}
+	if b, err := os.ReadFile(skipFile); err == nil {
 		_ = encjson.Unmarshal(b, &skipTests)
 	}
 	skip := map[string]bool{}
