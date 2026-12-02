@@ -60,7 +60,7 @@
 		"diff": {
 			"package": "pi-scriptgo/deps/diff",
 			"alias": "bind_diff",
-			"dynamic": ["FILE_HEADERS_ONLY", "diffLines", "diffWords", "structuredPatch"]
+			"dynamic": ["FILE_HEADERS_ONLY", "diffLines", "diffWords", "structuredPatch", "applyPatch"]
 		},
 		"lovely-mermaid": {
 			"package": "pi-scriptgo/deps/lovely-mermaid",
