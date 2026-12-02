@@ -33,6 +33,56 @@ def stem_key(name):
     return re.sub(r"[^a-z0-9]", "", name.lower().removesuffix(".ts").removesuffix(".test").removesuffix("_test.go").removesuffix(".go").removesuffix("_test"))
 
 
+IMPORT = re.compile(r'(?:from|import)\s*"(\.[^"]+\.ts)"')
+
+
+def imports_of(path):
+    """The .ts files path imports by relative path."""
+    try:
+        text = open(path).read()
+    except OSError:
+        return []
+    return [os.path.normpath(os.path.join(os.path.dirname(path), spec)) for spec in IMPORT.findall(text)]
+
+
+def importers(pkg, rel):
+    """The test files of pkg that import pkg/<rel>, directly or through
+    other modules."""
+    base = os.path.join(ROOT, ".work/pi-1.7.0/packages", pkg)
+    target = os.path.normpath(os.path.join(base, rel))
+    tdir = os.path.join(base, "test")
+    out = []
+    for f in sorted(os.listdir(tdir)):
+        if not f.endswith(".ts"):
+            continue
+        seen, work = set(), [os.path.join(tdir, f)]
+        while work:
+            cur = work.pop()
+            if cur in seen:
+                continue
+            seen.add(cur)
+            if cur == target:
+                out.append(f)
+                break
+            work.extend(i for i in imports_of(cur) if not i.startswith(os.path.join(base, "src")))
+    return out
+
+
+def outside_modules(pkg):
+    """Modules the tests of pkg import from outside test/ and src/, relative
+    to the package."""
+    base = os.path.join(ROOT, ".work/pi-1.7.0/packages", pkg)
+    tdir = os.path.join(base, "test")
+    seen, work = set(), [os.path.join(tdir, f) for f in os.listdir(tdir) if f.endswith(".ts")]
+    while work:
+        cur = work.pop()
+        if cur in seen:
+            continue
+        seen.add(cur)
+        work.extend(i for i in imports_of(cur) if i.startswith(base) and not i.startswith(os.path.join(base, "src")))
+    return [os.path.relpath(p, base) for p in seen if not p.startswith(tdir)]
+
+
 def write_runners():
     """Write runner_test.go into each generated test package: the list of
     test files with their init functions, from the package's Init()."""
@@ -83,6 +133,13 @@ for round_ in range(60):
         m = re.match(r".*/packages/(\w[\w-]*)/test/([^:]+\.ts):\d+: unsupported (.*)", line)
         if m and "unsupported" in line:
             bad.setdefault((m.group(1), m.group(2)), "unsupported " + m.group(3))
+            continue
+        # A module a test imports from outside test/ (../scripts/x.ts): the
+        # tests that import it go.
+        m = re.match(r".*/packages/(\w[\w-]*)/((?!src/)[^:]+\.ts):\d+: unsupported (.*)", line)
+        if m:
+            for f in importers(m.group(1), m.group(2)):
+                bad.setdefault((m.group(1), f), f"{m.group(2)}: unsupported {m.group(3)}")
     write_runners()
     phase("scriptgo")
     lib = subprocess.run(["go", "build", "./gen/upstream/src/..."], cwd=ROOT, capture_output=True, text=True)
@@ -91,6 +148,7 @@ for round_ in range(60):
     phase("go build sources")
     # Compile each test package (in parallel, with every error: -e), into
     # the binary run.sh runs, with the same flags so run.sh reuses it.
+    unplaced = []
     pkgs = [os.path.basename(p) for p in glob.glob(os.path.join(ROOT, "gen/upstream/*")) if os.path.isdir(p) and not p.endswith("/src")]
     os.makedirs(os.path.join(ROOT, OUT), exist_ok=True)
     procs = [subprocess.Popen(["go", "test", "-c", "-gcflags=-e", "-o", os.path.join(OUT, p + ".test"), "./gen/upstream/" + p],
@@ -104,10 +162,25 @@ for round_ in range(60):
         pkg, gofile, err = m.groups()
         tdir = os.path.join(ROOT, ".work/pi-1.7.0/packages", pkg, "test")
         key = stem_key(gofile)
+        hit = False
         for f in os.listdir(tdir):
             if f.endswith(".ts") and stem_key(f) == key:
                 bad.setdefault((pkg, f), err)
+                hit = True
+        if not hit:
+            # A module from outside test/: the file scriptgo generated it from.
+            head = open(os.path.join(ROOT, "gen/upstream", pkg, gofile)).readline()
+            src = re.search(r"from (\S+\.ts)\.", head)
+            for rel in outside_modules(pkg):
+                if src and os.path.basename(rel) == src.group(1):
+                    for f in importers(pkg, rel):
+                        bad.setdefault((pkg, f), f"{rel}: {err}")
+                        hit = True
+        if not hit and line not in unplaced:
+            unplaced.append(line)
     bad = {k: v for k, v in bad.items() if k[1] not in excluded.get(k[0], {})}
+    if not bad and unplaced:
+        sys.exit("compile errors outside the test files:\n" + "\n".join(unplaced[:20]))
     if not bad:
         print("all remaining test files compile")
         break
