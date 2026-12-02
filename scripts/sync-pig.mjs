@@ -41,11 +41,11 @@ function syncFile(relSrc, relDst, transform = (s) => s) {
 	manifest.push(`${sha256(raw)}  ${relSrc}  ->  deps/${relDst}`);
 }
 
-function syncGoDir(relSrcDir, relDstDir, skip = new Set()) {
+function syncGoDir(relSrcDir, relDstDir, skip = new Set(), transform = (s) => s) {
 	const fullSrc = join(pigDir, relSrcDir);
 	for (const entry of readdirSync(fullSrc).sort()) {
 		if (!entry.endsWith(".go") || entry.endsWith("_test.go") || skip.has(entry)) continue;
-		syncFile(join(relSrcDir, entry), join(relDstDir, entry), rewriteImports);
+		syncFile(join(relSrcDir, entry), join(relDstDir, entry), (s) => transform(rewriteImports(s)));
 	}
 }
 
@@ -83,6 +83,17 @@ syncGoDir("schema/formats/internal/idna", "pig/schema/formats/idna");
 syncGoDir("schema", "pig/schema");
 syncGoDir("schema/formats", "pig/schema/formats");
 syncGoDir("internal/typebox", "pig/typebox");
+syncGoDir("internal/jsarray", "pig/jsarray");
+
+// highlight.js 10.7.3 engine (tui/internal/hljs). Its grammar snapshots are
+// regenerated from this Pi release by scripts/gen-hljs-grammars.mjs, both as
+// gzip: the full one is not zstd here (no zstd decoder to link).
+syncGoDir("tui/internal/hljs", "pig/hljs", new Set(), (s) =>
+	s
+		.replace("//go:embed grammars_all.json.zst", "//go:embed grammars_all.json.gz")
+		.replace(/\t"pi-scriptgo\/deps\/pig\/zstdblob"\n/, "")
+		.replaceAll("zstdblob.Decode(allGrammars)", "gunzip(allGrammars)"),
+);
 
 // 4. marked 18.0.11 + marked-cjk-friendly 0.1.2 lexer files
 const toMarkedPkg = (s) =>
@@ -151,4 +162,5 @@ func schemaPath(parent, segment string) string {
 });
 
 writeFileSync(join(depsDir, "SOURCE"), manifest.join("\n") + "\n");
+execFileSync("node", [join(root, "scripts", "gen-hljs-grammars.mjs")], { stdio: "inherit" });
 console.log(`Synced ${manifest.length - 3} files from PiG@${commit.slice(0, 12)}`);
