@@ -143,7 +143,13 @@ compare() {
 		f=${rel#./}
 		[ -e "$g/$f" ] || continue
 		if ! diff <(python3 "$HERE/norm.py" "$n/$f" "$SW") <(python3 "$HERE/norm.py" "$g/$f" "$SW") > "$WORK/log/$NAME.diff"; then
-			fail "$f differs from Node (< node, > go)"; sed 's/^/    /' "$WORK/log/$NAME.diff" | head -${DIFF_LINES:-30}
+			if grep -qxF "$NAME/$f" "$HERE/known-diffs.txt"; then
+				echo "known $NAME: $f differs from Node (known-diffs.txt)"
+			else
+				fail "$f differs from Node (< node, > go)"; sed 's/^/    /' "$WORK/log/$NAME.diff" | head -${DIFF_LINES:-30}
+			fi
+		elif grep -qxF "$NAME/$f" "$HERE/known-diffs.txt"; then
+			echo "note $NAME: $f now matches Node; remove it from known-diffs.txt"
 		fi
 	done < "$WORK/log/$NAME.nfiles"
 }
@@ -304,6 +310,12 @@ check_tui_tool() { expect 1.screen1.txt 'Tool said: tool-output-42'; }
 tui_think() { tui 'type THINK; enter; wait Thought about it; screen' --model mock/mock-reasoner --thinking high; }
 check_tui_think() { expect 1.screen1.txt 'Thought about it'; }
 
+markdown() { pi -p $M "MARKDOWN"; }
+check_markdown() { expect 1.out 'Markdown done'; }
+
+tui_markdown() { tui 'type MARKDOWN; enter; wait Markdown done; screen' $M; }
+check_tui_markdown() { expect 1.screen1.txt 'Markdown done'; }
+
 tui_slash() {
 	tui 'type /; sleep 1; screen; key esc; type /hotkeys; enter; sleep 1; screen; type /session; enter; sleep 1; screen; type /name Renamed; enter; sleep 1; screen' $M
 }
@@ -324,7 +336,7 @@ ALL=(text tool_call stdin fs_tools tool_errors parallel_tools big_output json_mo
 	api_resp_text api_resp_tool api_resp_fs api_resp_think api_anth_text api_anth_tool api_anth_fs api_anth_think
 	api_goog_text api_goog_tool api_goog_fs api_goog_think
 	session_continue session_flags export_html system_prompt tool_flags file_args templates_skills cli_misc rpc
-	tui_basic tui_tool tui_think tui_slash tui_model tui_editor tui_resume)
+	markdown tui_basic tui_tool tui_think tui_markdown tui_slash tui_model tui_editor tui_resume)
 ONLY=("$@")
 JOBS=${JOBS:-$(nproc)}
 RUN=()

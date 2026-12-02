@@ -12,6 +12,8 @@
 //                  turn, then "done: <last tool result>"
 //   TOOL           one bash call, then "Tool said: <result>"
 //   THINK          a thinking block, then text
+//   MARKDOWN       markdown with headings, a list, a table and highlighted
+//                  code blocks
 //   ERROR<status>  an HTTP error with that status (e.g. ERROR400)
 //   anything else  "Hello from mock"
 //
@@ -67,8 +69,35 @@ function plan(userText, toolResults) {
 		return { text: "Tool said: " + last.trim() };
 	}
 	if (userText.includes("THINK")) return { thinking: "Let me ponder this.", text: "Thought about it." };
+	if (userText.includes("MARKDOWN")) return { text: MARKDOWN };
 	return { text: "Hello from mock" };
 }
+const MARKDOWN = [
+	"# Title",
+	"",
+	"Some **bold**, *italic* and `inline code`, then a [link](https://example.com).",
+	"",
+	"- one",
+	"- two",
+	"  1. nested",
+	"",
+	"| a | b |",
+	"|---|---|",
+	"| 1 | 2 |",
+	"",
+	"```ts",
+	"const answer: number = 42; // comment",
+	'function greet(name: string) { return `hi ${name}`; }',
+	"```",
+	"",
+	"```python",
+	'def f(x):\n    """doc"""\n    return x * 2',
+	"```",
+	"",
+	"> quoted",
+	"",
+	"Markdown done.",
+].join("\n");
 let toolTurns = 0;
 
 const textOf = (c) =>

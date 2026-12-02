@@ -1,0 +1,6 @@
+# Differences from Node the Go build has for now, as <scenario>/<file>.
+# compare reports them as known instead of failing. Remove a line once fixed.
+#
+# Code blocks: the hljs binding (deps/hljs) highlights with chroma, not
+# highlight.js, so token colors differ (punctuation, function names, params).
+tui-markdown/1.screen1.txt
