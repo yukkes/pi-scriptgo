@@ -91,7 +91,7 @@ scriptgo.json             Workspace layout and npm-to-Go binding configuration
 | `typebox`, `typebox/compile` | `deps/typebox` → `deps/pig/typebox` + `deps/pig/schema` | B |
 | `partial-json` | `deps/partial-json` (from PiG `ai/streaming_json.go`) | B |
 | `openai`, `@anthropic-ai/sdk`, `@google/genai` | `deps/openai`, `deps/anthropic`, `deps/google-genai` over shared `deps/llmsse` (`net/http` + W3C SSE parser, no official Go SDKs) | C |
-| `jiti` | `deps/jiti` — in-process embedded `goja` engine (esbuild transforms TypeScript) | D |
+| `jiti` | `deps/jiti` — in-process embedded `goja` engine with built-in TypeScript stripper & ESM/async-generator lowering | D |
 
 ## 4. Success Criteria and Stop Conditions
 

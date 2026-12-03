@@ -12,7 +12,6 @@ import (
 	"unsafe"
 
 	"github.com/dop251/goja"
-	"github.com/evanw/esbuild/pkg/api"
 	"scriptgo/rt"
 	node_fetch "scriptgo/rt/node/fetch"
 	_ "scriptgo/rt/node/net"
@@ -20,8 +19,9 @@ import (
 )
 
 // The goja backend runs extensions in-process on an embedded JS engine: each
-// TypeScript or JavaScript file is transformed to CommonJS by esbuild and
-// evaluated in one goja runtime shared by every loader. Values cross between
+// TypeScript or JavaScript file is transformed to CommonJS by the built-in
+// lightweight TypeScript stripper (transpile.go) and evaluated in one goja
+// runtime shared by every loader. Values cross between
 // the engine and the converted program through proxies (objects, arrays,
 // functions, promises), so an extension calls the program's API objects and
 // the program calls the extension's functions and objects in place.
@@ -191,6 +191,114 @@ func newEngine() *engine {
 		};
 	})`)
 	g := vm.GlobalObject()
+	_, _ = vm.RunString(`
+		var __pi_importDefault = function(m) {
+			if (m && (typeof m === "object" || typeof m === "function")) {
+				if (m.__esModule) return m.default;
+				if ("default" in m) return m.default;
+			}
+			return m;
+		};
+		var __pi_exportStar = function(from, to) {
+			if (!from || (typeof from !== "object" && typeof from !== "function")) return;
+			for (var k in from) {
+				if (k !== "default" && k !== "__esModule" && !Object.prototype.hasOwnProperty.call(to, k)) {
+					(function(key) {
+						Object.defineProperty(to, key, { enumerable: true, configurable: true, get: function() { return from[key]; } });
+					})(k);
+				}
+			}
+		};
+		if (typeof Symbol !== "undefined" && !Symbol.asyncIterator) {
+			Object.defineProperty(Symbol, "asyncIterator", { value: Symbol.for("Symbol.asyncIterator") });
+		}
+		var __pi_asyncIter = function(x) {
+			if (x == null) throw new TypeError("Object is not async iterable");
+			var asyncSym = typeof Symbol !== "undefined" && (Symbol.asyncIterator || Symbol.for("Symbol.asyncIterator"));
+			if (asyncSym && typeof x[asyncSym] === "function") return x[asyncSym]();
+			if (typeof Symbol !== "undefined" && typeof x[Symbol.iterator] === "function") {
+				var it = x[Symbol.iterator]();
+				return {
+					next: function(v) { return Promise.resolve(it.next(v)); },
+					return: function(v) { return it.return ? Promise.resolve(it.return(v)) : Promise.resolve({ done: true, value: v }); },
+					throw: function(e) { return it.throw ? Promise.resolve(it.throw(e)) : Promise.reject(e); }
+				};
+			}
+			throw new TypeError("Object is not async iterable");
+		};
+		function __PiAwait(v) { this.v = v; }
+		function __PiYield(v) { this.v = v; }
+		function __PiYieldStar(v) { this.v = v; }
+		var __pi_await = function(v) { return new __PiAwait(v); };
+		var __pi_yield = function(v) { return new __PiYield(v); };
+		var __pi_yieldStar = function(v) { return new __PiYieldStar(v); };
+		var __pi_asyncGen = function(genFn, self) {
+			var g = genFn.call(self);
+			var asyncSym = typeof Symbol !== "undefined" && (Symbol.asyncIterator || Symbol.for("Symbol.asyncIterator"));
+			var delegated = null;
+			var queue = Promise.resolve();
+			function step(method, arg) {
+				var run = function() {
+					return new Promise(function(resolve, reject) {
+						function resume(m, a) {
+							if (delegated) {
+								var fn = m === "next" ? delegated.next : m === "throw" ? delegated.throw : delegated.return;
+								if (!fn) {
+									delegated = null;
+									if (m === "throw" || m === "return") { resume(m, a); return; }
+								}
+								Promise.resolve().then(function() { return fn.call(delegated, a); }).then(function(res) {
+									if (res && res.done) {
+										delegated = null;
+										if (m === "return") { resume("return", res.value); return; }
+										resume("next", res.value);
+									} else {
+										resolve(res);
+									}
+								}, function(err) {
+									delegated = null;
+									resume("throw", err);
+								});
+								return;
+							}
+							var res;
+							try { res = g[m](a); } catch (e) { reject(e); return; }
+							if (res.done) {
+								Promise.resolve(res.value).then(function(v) { resolve({ value: v, done: true }); }, reject);
+								return;
+							}
+							var val = res.value;
+							if (val instanceof __PiAwait) {
+								Promise.resolve(val.v).then(function(v) { resume("next", v); }, function(err) { resume("throw", err); });
+								return;
+							}
+							if (val instanceof __PiYield) {
+								Promise.resolve(val.v).then(function(v) { resolve({ value: v, done: false }); }, function(err) { resume("throw", err); });
+								return;
+							}
+							if (val instanceof __PiYieldStar) {
+								try { delegated = __pi_asyncIter(val.v); } catch (e) { resume("throw", e); return; }
+								resume("next", undefined);
+								return;
+							}
+							resolve({ value: val, done: false });
+						}
+						resume(method, arg);
+					});
+				};
+				var p = queue.then(run, run);
+				queue = p.then(function() {}, function() {});
+				return p;
+			}
+			var ag = {
+				next: function(v) { return step("next", v); },
+				throw: function(e) { return step("throw", e); },
+				return: function(v) { return step("return", v); }
+			};
+			if (asyncSym) ag[asyncSym] = function() { return ag; };
+			return ag;
+		};
+	`)
 	g.Set("console", e.toJS(rt.ConsoleObject()))
 	g.Set("process", e.toJS(node_process.Self()))
 	mkTimeout := fn(`(function(id, unrefFn, refFn){
@@ -1418,34 +1526,7 @@ func (l *loader) load(file string) goja.Value {
 
 // transform is a module's source as CommonJS goja runs.
 func transform(file, src string) string {
-	loader := api.LoaderJS
-	switch filepath.Ext(file) {
-	case ".ts", ".mts", ".cts":
-		loader = api.LoaderTS
-	case ".tsx":
-		loader = api.LoaderTSX
-	case ".jsx":
-		loader = api.LoaderJSX
-	}
-	fileURL := (&url.URL{Scheme: "file", Path: file}).String()
-	r := api.Transform(src, api.TransformOptions{
-		Loader:     loader,
-		Format:     api.FormatCommonJS,
-		Target:     api.ES2017,
-		Sourcefile: file,
-		Define: map[string]string{
-			"import.meta.url":      jsonString(fileURL),
-			"import.meta.filename": jsonString(file),
-			"import.meta.dirname":  jsonString(filepath.Dir(file)),
-			"globalThis":           "__pi_globalThis",
-			"global":               "__pi_globalThis",
-		},
-	})
-	if len(r.Errors) > 0 {
-		msgs := api.FormatMessages(r.Errors, api.FormatMessagesOptions{Kind: api.ErrorMessage})
-		rt.Throw(rt.NewSyntaxError(strings.Join(msgs, "\n")))
-	}
-	return rewriteDynamicImport(string(r.Code))
+	return transpile(file, src)
 }
 
 func jsonString(s string) string {

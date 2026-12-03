@@ -1,6 +1,6 @@
 // Package jiti binds `jiti` and `jiti/static` (`createJiti`) to an extension
 // loader that runs extensions in-process on an embedded JS engine (goja, with
-// esbuild transforming TypeScript): no Node.js binary is needed (engine.go).
+// a built-in lightweight TypeScript stripper): no Node.js binary is needed (engine.go).
 package jiti
 
 import (

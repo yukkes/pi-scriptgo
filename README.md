@@ -11,7 +11,7 @@ Automated zero-patch Go port of [Pi Coding Agent](https://github.com/earendil-wo
   - **Category A (Stdlib & Go packages)**: `proper-lockfile` (`gofrs/flock`), `@silvia-odwyer/photon-node` (`golang.org/x/image`), `quickjs-wasi` (`tetratelabs/wazero`), AWS Bedrock (`aws-sdk-go-v2` SigV4 + binary EventStream), `undici` / proxy agents (`net/http`).
   - **Category B (Synced pure-Go packages from PiG)**: 209 files mechanically synced via `scripts/sync-pig.mjs` with `deps/LICENSE.PiG` and SHA-256 `deps/SOURCE` manifest, providing `yaml`, `minimatch`, `diff`, `semver`, `ignore`, `cross-spawn`, `hosted-git-info`, `marked`, `marked-cjk-friendly`, `get-east-asian-width`, `lovely-mermaid`, `typebox`, `partial-json`, `chalk`, and `highlight.js` 10.7.3 (PiG's Go port of its engine, with grammar snapshots generated from the Pi release by `scripts/gen-hljs-grammars.mjs`).
   - **Category C (Custom thin HTTP/SSE LLM adapters)**: Direct `net/http` + shared SSE parser (`deps/llmsse`) for `openai`, `@anthropic-ai/sdk`, and `@google/genai` — no bulky official Go SDKs.
-  - **Category D (Runtime extensions `jiti`)**: extensions run in-process on an embedded engine (goja, esbuild for TypeScript; `deps/jiti/engine.go`): no Node.js needed.
+  - **Category D (Runtime extensions `jiti`)**: extensions run in-process on an embedded engine (goja with a built-in lightweight TypeScript stripper and ESM/async-generator lowering; `deps/jiti/engine.go`, `deps/jiti/transpile.go`): no Node.js or esbuild needed.
 - **Node parity verified**: Adapter parity suites and Milestone 1 (`tui`) match Node 24 byte-for-byte, with unstripped `tui` `.text` at 1.81× PiG (within the 2.0× gate).
 
 ## Repository Layout
@@ -39,9 +39,11 @@ scriptgo build -c scriptgo.json -o .
 # 4. Build the standalone pi binary (DCE-clean goja build via -modfile)
 scripts/build-pi.sh
 
-# 5. Run adapter & TUI parity tests
+# 5. Run adapter, extension, and E2E tests
 go test -v ./deps/...
 go test -v ./deps/jiti
+test/extensions/run.sh
+test/e2e/run.sh
 ```
 
 ## Related Projects
