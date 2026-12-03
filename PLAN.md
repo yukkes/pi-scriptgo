@@ -91,7 +91,7 @@ scriptgo.json             Workspace layout and npm-to-Go binding configuration
 | `typebox`, `typebox/compile` | `deps/typebox` → `deps/pig/typebox` + `deps/pig/schema` | B |
 | `partial-json` | `deps/partial-json` (from PiG `ai/streaming_json.go`) | B |
 | `openai`, `@anthropic-ai/sdk`, `@google/genai` | `deps/openai`, `deps/anthropic`, `deps/google-genai` over shared `deps/llmsse` (`net/http` + W3C SSE parser, no official Go SDKs) | C |
-| `jiti` | `deps/jiti` — default Node subprocess bridge (`!goja`) + optional embedded `goja` (`-tags goja`) | D |
+| `jiti` | `deps/jiti` — in-process embedded `goja` engine (esbuild transforms TypeScript) | D |
 
 ## 4. Success Criteria and Stop Conditions
 
@@ -117,12 +117,12 @@ scriptgo.json             Workspace layout and npm-to-Go binding configuration
 1. **Daily tag check**: Detect the latest upstream Pi tag; if no corresponding release exists yet, start a build.
 2. **Fetch & hydrate**: Run `scripts/prepare-src.mjs <tag>` (verifying zero patch files exist) and hydrate upstream provider model JSON (`node catalog/generate.ts --strict --data-only`).
 3. **Scan & check bindings**: Run `scriptgo scan` and `scriptgo bindgen --check`.
-4. **Transpile & build**: Run `scriptgo build -c scriptgo.json -o .` and `go build -trimpath`.
+4. **Transpile & build**: Run `scriptgo build -c scriptgo.json -o .` and `scripts/build-pi.sh -trimpath` (builds with a local `-modfile` replacement of `goja/object_goreflect.go` that disables its unused `reflect.Method` calls so Go linker method DCE stays active).
 5. **Verify**: Run parity tests, E2E suite, `.text` ≤ 40 MB gate, `--version` ≤ 200 ms, and RSS checks. On failure, open an issue listing any new unsupported syntax or changed dependency APIs.
 
 ## 6. Resolved Decisions
 
-1. **Runtime extensions (`jiti`)**: Default to Node subprocess bridge (matching PiG) with an optional `//go:build goja` single-binary embedded engine.
+1. **Runtime extensions (`jiti`)**: In-process embedded goja engine (the Node subprocess bridge was removed once the engine passed the extension tests). `scripts/build-pi.sh` strips goja's unused `reflect.Value.Method` / `reflect.Type.Method` dispatch via a staged `-modfile` replacement to preserve Go linker method DCE (~3.7 MB `.text` savings without vendoring goja).
 2. **LLM provider SDKs (`openai`, `@anthropic-ai/sdk`, `@google/genai`)**: Custom thin `net/http` + shared SSE parser (`deps/llmsse`), no official Go SDKs; AWS Bedrock uses minimal `aws-sdk-go-v2` subpackages.
 3. **Repository visibility**: Public GitHub repositories (`yukkes/scriptgo` and `yukkes/pi-scriptgo`), all documentation, descriptions, and commit history in English.
 

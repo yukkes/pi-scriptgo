@@ -11,14 +11,14 @@ Automated zero-patch Go port of [Pi Coding Agent](https://github.com/earendil-wo
   - **Category A (Stdlib & Go packages)**: `proper-lockfile` (`gofrs/flock`), `@silvia-odwyer/photon-node` (`golang.org/x/image`), `quickjs-wasi` (`tetratelabs/wazero`), AWS Bedrock (`aws-sdk-go-v2` SigV4 + binary EventStream), `undici` / proxy agents (`net/http`).
   - **Category B (Synced pure-Go packages from PiG)**: 209 files mechanically synced via `scripts/sync-pig.mjs` with `deps/LICENSE.PiG` and SHA-256 `deps/SOURCE` manifest, providing `yaml`, `minimatch`, `diff`, `semver`, `ignore`, `cross-spawn`, `hosted-git-info`, `marked`, `marked-cjk-friendly`, `get-east-asian-width`, `lovely-mermaid`, `typebox`, `partial-json`, `chalk`, and `highlight.js` 10.7.3 (PiG's Go port of its engine, with grammar snapshots generated from the Pi release by `scripts/gen-hljs-grammars.mjs`).
   - **Category C (Custom thin HTTP/SSE LLM adapters)**: Direct `net/http` + shared SSE parser (`deps/llmsse`) for `openai`, `@anthropic-ai/sdk`, and `@google/genai` — no bulky official Go SDKs.
-  - **Category D (Runtime extensions `jiti`)**: Default Node subprocess bridge (`deps/jiti/jiti_node.go`) plus optional single-binary embedded engine (`-tags goja`, `deps/jiti/jiti_goja.go`).
+  - **Category D (Runtime extensions `jiti`)**: extensions run in-process on an embedded engine (goja, esbuild for TypeScript; `deps/jiti/engine.go`): no Node.js needed.
 - **Node parity verified**: Adapter parity suites and Milestone 1 (`tui`) match Node 24 byte-for-byte, with unstripped `tui` `.text` at 1.81× PiG (within the 2.0× gate).
 
 ## Repository Layout
 
 - `scriptgo.json` — Workspace and external npm package binding configuration.
 - `deps/` — Thin Go binding adapters, synced PiG pure-Go packages (`deps/pig/`), `deps/LICENSE.PiG`, `deps/SOURCE`, and `deps/BINDGEN_SURFACE.txt`.
-- `scripts/` — Automation scripts (`prepare-src.mjs`, `scan.mjs`, `sync-pig.mjs`).
+- `scripts/` — Automation scripts (`prepare-src.mjs`, `scan.mjs`, `sync-pig.mjs`, `build-pi.sh`).
 - `test/` & `*_test.go` — Node 24 parity tests and adapter test suites.
 - [`PLAN.md`](PLAN.md) — Architecture, dependency mapping, targets, and CI design.
 
@@ -36,9 +36,12 @@ node scripts/prepare-src.mjs 1.7.0
 # 3. Transpile all Pi workspace packages to Go
 scriptgo build -c scriptgo.json -o .
 
-# 4. Run adapter & TUI parity tests
+# 4. Build the standalone pi binary (DCE-clean goja build via -modfile)
+scripts/build-pi.sh
+
+# 5. Run adapter & TUI parity tests
 go test -v ./deps/...
-go test -v -tags goja ./deps/jiti
+go test -v ./deps/jiti
 ```
 
 ## Related Projects
