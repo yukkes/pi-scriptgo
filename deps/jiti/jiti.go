@@ -37,9 +37,7 @@ func (j *Jiti) Import(specifier string, opts ...rt.Value) *rt.Promise[rt.Value] 
 	if len(opts) > 0 {
 		wantDefault = jsconv.BoolProp(opts[0], "default", false)
 	}
-	return rt.Async(func() (rt.Value, error) {
-		return loadModule(j.BaseURL, specifier, wantDefault)
-	})
+	return j.importModule(specifier, wantDefault)
 }
 
 func (j *Jiti) GetField(name string) (rt.Value, bool) {

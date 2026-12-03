@@ -109,20 +109,24 @@
 		"typebox": {
 			"package": "pi-scriptgo/deps/typebox",
 			"default": "Type",
+			"moduleObject": true,
 			"alias": "bind_typebox",
 			"dynamic": ["Type"]
 		},
 		"typebox/compile": {
 			"package": "pi-scriptgo/deps/typebox/compile",
+			"moduleObject": true,
 			"alias": "bind_typebox_compile",
 			"dynamic": ["Compile"]
 		},
 		"typebox/error": {
 			"package": "pi-scriptgo/deps/typebox/compile",
+			"moduleObject": true,
 			"alias": "bind_typebox_error"
 		},
 		"typebox/value": {
 			"package": "pi-scriptgo/deps/typebox/compile",
+			"moduleObject": true,
 			"alias": "bind_typebox_value"
 		},
 		"proper-lockfile": {

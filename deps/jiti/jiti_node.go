@@ -28,6 +28,12 @@ func findNodeBinary() (string, error) {
 	return "", fmt.Errorf("node binary not found in PATH (set PI_NODE_BIN or build with -tags goja)")
 }
 
+func (j *Jiti) importModule(specifier string, wantDefault bool) *rt.Promise[rt.Value] {
+	return rt.Async(func() (rt.Value, error) {
+		return loadModule(j.BaseURL, specifier, wantDefault)
+	})
+}
+
 // loadModule invokes a lightweight Node.js bridge subprocess to inspect and execute
 // a JS/TS extension module and return a callable ExtensionFactory or module namespace.
 func loadModule(baseURL, specifier string, wantDefault bool) (rt.Value, error) {

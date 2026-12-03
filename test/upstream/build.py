@@ -159,7 +159,7 @@ for round_ in range(60):
     unplaced = []
     pkgs = [os.path.basename(p) for p in glob.glob(os.path.join(ROOT, "gen/upstream/*")) if os.path.isdir(p) and not p.endswith("/src")]
     os.makedirs(os.path.join(ROOT, OUT), exist_ok=True)
-    procs = [subprocess.Popen(["go", "test", "-c", "-gcflags=-e", "-o", os.path.join(OUT, p + ".test"), "./gen/upstream/" + p],
+    procs = [subprocess.Popen(["go", "test", "-c", "-gcflags=-e"] + (["-tags", os.environ["GO_TAGS"]] if os.environ.get("GO_TAGS") else []) + ["-o", os.path.join(OUT, p + ".test"), "./gen/upstream/" + p],
                               cwd=ROOT, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True) for p in pkgs]
     out = "".join(p.communicate()[0] for p in procs)
     phase("go test -c")
