@@ -63,7 +63,7 @@ func ToAnsi(artVal rt.Value, themeArgs ...rt.Value) *rt.Array[string] {
 			}
 		}
 		styledVal := rt.GetProp(artVal, "styled")
-		if styledVal != nil && styledVal != rt.Undefined && styledVal != rt.Null {
+		if !rt.IsNullish(styledVal) {
 			rn := int(rt.ToNumber(rt.GetProp(styledVal, "length")))
 			art.Styled = make([][]mermaid.Span, rn)
 			for i := 0; i < rn; i++ {
@@ -77,7 +77,7 @@ func ToAnsi(artVal rt.Value, themeArgs ...rt.Value) *rt.Array[string] {
 						Role: mermaid.Role(jsconv.StringProp(spVal, "role", "")),
 					}
 					clsVal := rt.GetProp(spVal, "classes")
-					if clsVal != nil && clsVal != rt.Undefined && clsVal != rt.Null {
+					if !rt.IsNullish(clsVal) {
 						cn := int(rt.ToNumber(rt.GetProp(clsVal, "length")))
 						sp.Classes = make([]string, cn)
 						for k := 0; k < cn; k++ {

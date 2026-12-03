@@ -40,10 +40,23 @@ func realpathOption(opts []rt.Value) bool {
 	return rt.IsNullish(v) || rt.Truthy(v)
 }
 
+// staleOption is options.stale in milliseconds (proper-lockfile default: 10000).
+func staleOption(opts []rt.Value) time.Duration {
+	ms := 10000.0
+	if len(opts) > 0 && !rt.IsNullish(opts[0]) {
+		if v := rt.GetProp(opts[0], "stale"); !rt.IsNullish(v) {
+			if n := rt.ToNumber(v); n > 0 {
+				ms = n
+			}
+		}
+	}
+	return time.Duration(ms * float64(time.Millisecond))
+}
+
 // acquire locks target. With realpath (proper-lockfile's default) the file
 // must exist and its real path is locked; without, the path is resolved as
 // given and need not exist yet.
-func acquire(target string, realpath bool) (func(), *rt.Error) {
+func acquire(target string, realpath bool, stale time.Duration) (func(), *rt.Error) {
 	var lp string
 	if realpath {
 		if _, err := os.Stat(target); err != nil {
@@ -61,6 +74,18 @@ func acquire(target string, realpath bool) (func(), *rt.Error) {
 	if inProcLocks[lp] {
 		inProcMu.Unlock()
 		return nil, makeErr("ELOCKED", "Lock file is already being held")
+	}
+	// proper-lockfile on Node uses a directory as the lock entry and considers
+	// an existing lock directory stale once its mtime exceeds options.stale.
+	if info, statErr := os.Stat(lp); statErr == nil && info.IsDir() {
+		if time.Since(info.ModTime()) <= stale {
+			inProcMu.Unlock()
+			return nil, makeErr("ELOCKED", "Lock file is already being held")
+		}
+		if rmErr := os.RemoveAll(lp); rmErr != nil {
+			inProcMu.Unlock()
+			return nil, makeErr("EACCES", rmErr.Error())
+		}
 	}
 	fl := flock.New(lp)
 	locked, err := fl.TryLock()
@@ -90,7 +115,7 @@ func acquire(target string, realpath bool) (func(), *rt.Error) {
 
 // LockSync implements `lockfile.lockSync(file, options?)`.
 func LockSync(file string, opts ...rt.Value) func() {
-	rel, err := acquire(file, realpathOption(opts))
+	rel, err := acquire(file, realpathOption(opts), staleOption(opts))
 	if err != nil {
 		rt.Throw(err)
 	}
@@ -100,14 +125,15 @@ func LockSync(file string, opts ...rt.Value) func() {
 // Lock implements `lockfile.lock(file, options?)`.
 func Lock(file string, opts ...rt.Value) *rt.Promise[rt.Value] {
 	realpath := realpathOption(opts)
+	stale := staleOption(opts)
 	retry := retryOption(opts)
 	return rt.Async(func() (rt.Value, error) {
-		rel, err := acquire(file, realpath)
+		rel, err := acquire(file, realpath, stale)
 		// A lock another holder has is tried again, as proper-lockfile does
 		// with its retries option.
 		for attempt := 0; err != nil && err.Code == "ELOCKED" && attempt < retry.retries; attempt++ {
 			time.Sleep(retry.delay(attempt))
-			rel, err = acquire(file, realpath)
+			rel, err = acquire(file, realpath, stale)
 		}
 		if err != nil {
 			return nil, &rt.Thrown{Value: err}
@@ -123,13 +149,16 @@ func Lock(file string, opts ...rt.Value) *rt.Promise[rt.Value] {
 }
 
 // CheckSync implements `lockfile.checkSync(file, options?)`.
-func CheckSync(file string, _ ...rt.Value) bool {
+func CheckSync(file string, opts ...rt.Value) bool {
 	lp := lockPath(file)
 	inProcMu.Lock()
 	held := inProcLocks[lp]
 	inProcMu.Unlock()
 	if held {
 		return true
+	}
+	if info, err := os.Stat(lp); err == nil && info.IsDir() {
+		return time.Since(info.ModTime()) <= staleOption(opts)
 	}
 	fl := flock.New(lp)
 	ok, err := fl.TryLock()
