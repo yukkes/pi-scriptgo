@@ -203,3 +203,197 @@ export default function (api: any) {
 		t.Errorf("cloned = %v, want 1", got)
 	}
 }
+
+func TestGojaDynamicImportExportsWildcardsTimersIterablesNet(t *testing.T) {
+	dir := t.TempDir()
+	// Create a package with wildcard "exports" and local "#..." "imports".
+	pkgDir := filepath.Join(dir, "node_modules", "acme-kit", "dist")
+	if err := os.MkdirAll(pkgDir, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(dir, "node_modules", "acme-kit", "package.json"), []byte(`{
+		"name": "acme-kit",
+		"exports": {
+			"./*": { "import": "./dist/*.js", "default": "./dist/*.js" }
+		}
+	}`), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(pkgDir, "math.js"), []byte(`export const double = (n) => n * 2;`), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	// Root package.json with "#internal/*" imports map.
+	if err := os.MkdirAll(filepath.Join(dir, "src", "lib"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(dir, "package.json"), []byte(`{
+		"name": "ext-pkg",
+		"imports": {
+			"#lib/*": "./src/lib/*.ts"
+		}
+	}`), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(dir, "src", "lib", "greet.ts"), []byte(`export function greet(x: string): string { return "hi:" + x; }`), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(dir, "src", "lazy.ts"), []byte(`export const lazyVal = 99; export default "LAZY";`), 0o644); err != nil {
+		t.Fatal(err)
+	}
+
+	extPath := filepath.Join(dir, "src", "ext.ts")
+	src := `import { double } from "acme-kit/math";
+import { greet } from "#lib/greet";
+import * as net from "node:net";
+import { ReadableStream as WebRS } from "node:stream/web";
+
+class Importer {
+	import(x: string) { return "method:" + x; }
+}
+
+export default function (api: any) {
+	api.register({
+		async run(hostSet: any, hostHeaders: any) {
+			// Dynamic import + ensure non-dynamic import tokens are untouched.
+			const imp = new Importer();
+			const methodRes = imp.import("ok");
+			const literalStr = "import('./nope')";
+			const tplStr = ` + "`" + `prefix ${1 + 2} import("./nope")` + "`" + `;
+			const lazy = await import("./lazy.ts");
+			let rejected = false;
+			try { await import("./does-not-exist.ts"); } catch { rejected = true; }
+
+			// Timers with unref/ref/clearTimeout(obj) and primitive coercion.
+			const t = setTimeout(() => {}, 60_000);
+			const wasRef = t.hasRef();
+			t.unref();
+			const afterUnref = t.hasRef();
+			const idNum = Number(t);
+			clearTimeout(t);
+			clearTimeout(undefined);
+
+			// Host sync iterables.
+			const setItems = [...hostSet];
+			const hdrEntries: string[] = [];
+			for (const [k, v] of hostHeaders) hdrEntries.push(k + "=" + v);
+
+			// ES2024/2025 polyfills.
+			const { promise, resolve } = Promise.withResolvers<number>();
+			resolve(123);
+			const prVal = await promise;
+			const grouped = Object.groupBy(["a", "bb", "c"], (s: string) => s.length);
+			const mGrouped = Map.groupBy([1, 2, 3, 4], (n: number) => n % 2);
+			const unionSize = new Set([1, 2]).union(new Set([2, 3])).size;
+
+			// Web Blob, File, FormData, ReadableStream, DOMException.
+			const blob = new Blob(["hello ", "blob"], { type: "text/plain" });
+			const blobText = await blob.text();
+			const file = new File(["abc"], "f.txt", { type: "text/plain" });
+			const fd = new FormData();
+			fd.append("k", "v1");
+			fd.append("k", "v2");
+			const fdEntries = [...fd].map((p: any) => p[0] + ":" + p[1]).join(",");
+			const rs = new WebRS({ start(c: any) { c.enqueue("chunk"); c.close(); } });
+			const rd = rs.getReader();
+			const chunk = new TextDecoder().decode((await rd.read()).value);
+			const domErr = new DOMException("bad", "AbortError");
+
+			// node:net IP helpers + loopback TCP echo.
+			const ipChecks = [net.isIP("127.0.0.1"), net.isIP("::1"), net.isIP("bad"), net.isIPv4("10.0.0.1"), net.isIPv6("::1")];
+			const echo = await new Promise<string>((res, rej) => {
+				const srv = net.createServer((sock: any) => {
+					sock.on("data", (d: any) => { sock.end("echo:" + d.toString()); });
+				});
+				srv.on("error", rej);
+				srv.listen(0, "127.0.0.1", () => {
+					const port = srv.address().port;
+					const cli = net.createConnection(port, "127.0.0.1");
+					cli.on("error", rej);
+					let buf = "";
+					cli.on("data", (d: any) => { buf += d.toString(); });
+					cli.on("end", () => { srv.close(() => res(buf)); });
+					cli.on("connect", () => { cli.end("ping"); });
+				});
+			});
+
+			return {
+				doubled: double(21),
+				greeted: greet("world"),
+				methodRes,
+				literalStr,
+				tplStr,
+				lazyVal: lazy.lazyVal,
+				lazyDef: lazy.default,
+				rejected,
+				wasRef,
+				afterUnref,
+				idPositive: idNum > 0,
+				setItems: setItems.join(","),
+				hdrEntries: hdrEntries.join(";"),
+				prVal,
+				groupedLen1: grouped["1"].length,
+				mGroupedOdd: mGrouped.get(1).length,
+				unionSize,
+				blobText,
+				fileName: file.name,
+				fdEntries,
+				chunk,
+				domErrName: domErr.name,
+				ipChecks: ipChecks.join(","),
+				echo,
+			};
+		},
+	});
+}
+`
+	if err := os.WriteFile(extPath, []byte(src), 0o644); err != nil {
+		t.Fatal(err)
+	}
+
+	var reg rt.Value
+	api := rt.NewObject("register", func(args ...rt.Value) rt.Value { reg = args[0]; return rt.Undefined })
+	hostSet := rt.NewSet("x", "y")
+	var out rt.Value
+	rt.RunAsyncVoid(func() {
+		loader := jiti.CreateJiti("file:///index.js", rt.NewObject())
+		factory := rt.Await(loader.Import(extPath, rt.NewObject("default", true)))
+		rt.CallDynamic(factory, api)
+		hdrs := rt.NewMap[string, string]()
+		hdrs.Set("a", "1")
+		hdrs.Set("b", "2")
+		out = rt.AwaitValue(rt.CallMethod(reg, "run", hostSet, hdrs))
+	})
+	rt.Drain()
+
+	check := func(k string, want any) {
+		t.Helper()
+		got := rt.GetProp(out, k)
+		if got != want {
+			t.Errorf("%s = %#v, want %#v", k, got, want)
+		}
+	}
+	check("doubled", 42.0)
+	check("greeted", "hi:world")
+	check("methodRes", "method:ok")
+	check("literalStr", "import('./nope')")
+	check("tplStr", `prefix 3 import("./nope")`)
+	check("lazyVal", 99.0)
+	check("lazyDef", "LAZY")
+	check("rejected", true)
+	check("wasRef", true)
+	check("afterUnref", false)
+	check("idPositive", true)
+	check("setItems", "x,y")
+	check("hdrEntries", "a=1;b=2")
+	check("prVal", 123.0)
+	check("groupedLen1", 2.0)
+	check("mGroupedOdd", 2.0)
+	check("unionSize", 3.0)
+	check("blobText", "hello blob")
+	check("fileName", "f.txt")
+	check("fdEntries", "k:v1,k:v2")
+	check("chunk", "chunk")
+	check("domErrName", "AbortError")
+	check("ipChecks", "4,6,0,true,true")
+	check("echo", "echo:ping")
+}

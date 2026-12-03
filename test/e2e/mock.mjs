@@ -50,6 +50,16 @@ const scripts = {
 	ext: [
 		{ name: "greet", args: { who: "Pi" } },
 	],
+	hello: [
+		{ name: "hello", args: { name: "Pi" } },
+	],
+	todo: [
+		{ name: "todo", args: { action: "add", text: "ship it" } },
+		{ name: "todo", args: { action: "list" } },
+	],
+	read_seed: [
+		{ name: "read", args: { path: "seed.txt" } },
+	],
 };
 
 function plan(userText, toolResults) {

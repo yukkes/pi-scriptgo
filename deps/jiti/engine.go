@@ -15,6 +15,7 @@ import (
 	"github.com/evanw/esbuild/pkg/api"
 	"scriptgo/rt"
 	node_fetch "scriptgo/rt/node/fetch"
+	_ "scriptgo/rt/node/net"
 	node_process "scriptgo/rt/node/process"
 )
 
@@ -77,6 +78,8 @@ type engine struct {
 	// then attaches settle callbacks to a JS promise.
 	then goja.Callable
 	noop goja.Callable
+	// makeDynImport creates a per-module __pi_import(spec) wrapper around require.
+	makeDynImport goja.Callable
 	// Identity across the boundary: the JS proxy of each program object, and
 	// the program value each JS object stands for.
 	jsOf  map[any]*goja.Object
@@ -85,9 +88,10 @@ type engine struct {
 	// global is globalThis as modules see it: the engine's built-ins, and
 	// the program's globalThis for every other name (shared state).
 	global *goja.Object
-	// asyncIterProto is the prototype for host objects that implement
-	// async iteration (for await (const x of hostObj)).
+	// Prototypes providing [Symbol.iterator] / [Symbol.asyncIterator] on host objects.
+	syncIterProto  *goja.Object
 	asyncIterProto *goja.Object
+	bothIterProto  *goja.Object
 	// eventsMod is the cached pure-JS node:events module object.
 	eventsMod *goja.Object
 }
@@ -172,9 +176,38 @@ func newEngine() *engine {
 	})()`)
 	e.then = fn(`(function(p, ok, fail){ Promise.resolve(p).then(ok, fail); })`)
 	e.noop = fn(`(function(){})`)
+	e.makeDynImport = fn(`(function(req){
+		return function(spec){
+			return Promise.resolve().then(function(){
+				const m = req(String(spec));
+				if (m && typeof m === "object" && m.__esModule) return m;
+				const ns = Object.create(null);
+				if (m && (typeof m === "object" || typeof m === "function")) {
+					for (const k in m) ns[k] = m[k];
+				}
+				ns.default = m;
+				return ns;
+			});
+		};
+	})`)
 	g := vm.GlobalObject()
 	g.Set("console", e.toJS(rt.ConsoleObject()))
 	g.Set("process", e.toJS(node_process.Self()))
+	mkTimeout := fn(`(function(id, unrefFn, refFn){
+		let refed = true;
+		const t = {
+			_id: id,
+			unref() { if (refed) { refed = false; unrefFn(id); } return this; },
+			ref() { if (!refed) { refed = true; refFn(id); } return this; },
+			hasRef() { return refed; },
+			refresh() { return this; },
+			valueOf() { return id; },
+			[Symbol.toPrimitive]() { return id; },
+		};
+		return t;
+	})`)
+	unrefJS := vm.ToValue(func(id float64) { rt.UnrefTimer(id) })
+	refJS := vm.ToValue(func(id float64) { rt.RefTimer(id) })
 	timer := func(set func(func(), ...float64) float64) func(goja.FunctionCall) goja.Value {
 		return func(c goja.FunctionCall) goja.Value {
 			f, ok := goja.AssertFunction(c.Argument(0))
@@ -182,15 +215,36 @@ func newEngine() *engine {
 				panic(vm.NewTypeError("callback is not a function"))
 			}
 			extra := append([]goja.Value(nil), c.Arguments[min(2, len(c.Arguments)):]...)
-			return vm.ToValue(set(func() { e.callJS(f, goja.Undefined(), extra) }, c.Argument(1).ToFloat()))
+			id := set(func() { e.callJS(f, goja.Undefined(), extra) }, c.Argument(1).ToFloat())
+			t, err := mkTimeout(goja.Undefined(), vm.ToValue(id), unrefJS, refJS)
+			if err != nil {
+				return vm.ToValue(id)
+			}
+			return t
+		}
+	}
+	clearTimer := func(clr func(float64)) func(goja.FunctionCall) goja.Value {
+		return func(c goja.FunctionCall) goja.Value {
+			a := c.Argument(0)
+			if a == nil || goja.IsUndefined(a) || goja.IsNull(a) {
+				return goja.Undefined()
+			}
+			if o, ok := a.(*goja.Object); ok {
+				if id := o.Get("_id"); id != nil && !goja.IsUndefined(id) {
+					clr(id.ToFloat())
+					return goja.Undefined()
+				}
+			}
+			clr(a.ToFloat())
+			return goja.Undefined()
 		}
 	}
 	g.Set("setTimeout", timer(rt.SetTimeout))
 	g.Set("setInterval", timer(rt.SetInterval))
 	g.Set("setImmediate", timer(func(f func(), _ ...float64) float64 { return rt.SetImmediate(f) }))
-	g.Set("clearTimeout", func(id float64) { rt.ClearTimeout(id) })
-	g.Set("clearInterval", func(id float64) { rt.ClearInterval(id) })
-	g.Set("clearImmediate", func(id float64) { rt.ClearImmediate(id) })
+	g.Set("clearTimeout", clearTimer(rt.ClearTimeout))
+	g.Set("clearInterval", clearTimer(rt.ClearInterval))
+	g.Set("clearImmediate", clearTimer(rt.ClearImmediate))
 	g.Set("queueMicrotask", func(c goja.FunctionCall) goja.Value {
 		f, _ := goja.AssertFunction(c.Argument(0))
 		rt.QueueMicrotask(func() { e.callJS(f, goja.Undefined(), nil) })
@@ -223,17 +277,145 @@ func newEngine() *engine {
 	g.Set("Headers", e.toJS(node_fetch.NewHeaders))
 	g.Set("Request", e.toJS(node_fetch.NewRequest))
 	g.Set("Response", e.toJS(node_fetch.NewResponse))
+	g.Set("ReadableStream", e.toJS(node_fetch.NewReadableStream))
+	g.Set("FormData", e.toJS(node_fetch.NewFormData))
 	g.Set("atob", e.toJS(rt.Atob))
 	g.Set("btoa", e.toJS(rt.Btoa))
 	g.Set("structuredClone", e.toJS(rt.StructuredClone[rt.Value]))
-	// Prototype providing [Symbol.asyncIterator]() for host async iterables.
-	makeIterProto := fn(`(function(makeIter){
+	// ES2024/2025 standard library polyfills + Web Blob / File / DOMException.
+	if _, err := vm.RunString(`(function(){
+		if (typeof Promise.withResolvers !== "function") {
+			Promise.withResolvers = function() {
+				let resolve, reject;
+				const promise = new Promise((res, rej) => { resolve = res; reject = rej; });
+				return { promise, resolve, reject };
+			};
+		}
+		if (typeof Object.groupBy !== "function") {
+			Object.groupBy = function(items, cb) {
+				const out = Object.create(null);
+				let i = 0;
+				for (const item of items) {
+					const k = String(cb(item, i++));
+					(out[k] || (out[k] = [])).push(item);
+				}
+				return out;
+			};
+		}
+		if (typeof Map.groupBy !== "function") {
+			Map.groupBy = function(items, cb) {
+				const out = new Map();
+				let i = 0;
+				for (const item of items) {
+					const k = cb(item, i++);
+					let arr = out.get(k);
+					if (!arr) { arr = []; out.set(k, arr); }
+					arr.push(item);
+				}
+				return out;
+			};
+		}
+		const sp = Set.prototype;
+		if (typeof sp.union !== "function") {
+			sp.union = function(other) { const r = new Set(this); for (const v of other) r.add(v); return r; };
+			sp.intersection = function(other) { const r = new Set(); for (const v of this) if (other.has(v)) r.add(v); return r; };
+			sp.difference = function(other) { const r = new Set(this); for (const v of other) r.delete(v); return r; };
+			sp.symmetricDifference = function(other) { const r = new Set(this); for (const v of other) { if (r.has(v)) r.delete(v); else r.add(v); } return r; };
+			sp.isSubsetOf = function(other) { for (const v of this) if (!other.has(v)) return false; return true; };
+			sp.isSupersetOf = function(other) { for (const v of other) if (!this.has(v)) return false; return true; };
+			sp.isDisjointFrom = function(other) { for (const v of this) if (other.has(v)) return false; return true; };
+		}
+		if (typeof globalThis.DOMException !== "function") {
+			class DOMException extends Error {
+				constructor(message = "", name = "Error") {
+					super(String(message));
+					this.name = String(name);
+				}
+			}
+			globalThis.DOMException = DOMException;
+		}
+		if (typeof globalThis.Blob !== "function") {
+			const toBytes = (part) => {
+				if (part instanceof Blob) return part._bytes;
+				if (part instanceof ArrayBuffer) return new Uint8Array(part);
+				if (ArrayBuffer.isView(part)) return new Uint8Array(part.buffer, part.byteOffset, part.byteLength);
+				const enc = new TextEncoder().encode(String(part));
+				return new Uint8Array(enc.buffer, enc.byteOffset || 0, enc.byteLength);
+			};
+			class Blob {
+				constructor(parts = [], options = {}) {
+					const chunks = [];
+					let total = 0;
+					for (const p of parts) {
+						const b = toBytes(p);
+						chunks.push(b);
+						total += b.length;
+					}
+					const out = new Uint8Array(total);
+					let off = 0;
+					for (const c of chunks) { out.set(c, off); off += c.length; }
+					this._bytes = out;
+					this.type = options && options.type ? String(options.type).toLowerCase() : "";
+				}
+				get size() { return this._bytes.length; }
+				async arrayBuffer() { return this._bytes.slice().buffer; }
+				async bytes() { return this._bytes.slice(); }
+				async text() { return new TextDecoder().decode(this._bytes); }
+				slice(start = 0, end = this._bytes.length, type = "") {
+					const sub = this._bytes.slice(start, end);
+					return new Blob([sub], { type });
+				}
+				stream() {
+					const bytes = this._bytes.slice();
+					return new ReadableStream({
+						start(controller) { controller.enqueue(bytes); controller.close(); }
+					});
+				}
+			}
+			class File extends Blob {
+				constructor(parts, name, options = {}) {
+					super(parts, options);
+					this.name = String(name);
+					this.lastModified = options && options.lastModified !== undefined ? Number(options.lastModified) : Date.now();
+				}
+			}
+			globalThis.Blob = Blob;
+			globalThis.File = File;
+		}
+	})()`); err != nil {
+		panic(err)
+	}
+	// Prototypes providing [Symbol.iterator]() and/or [Symbol.asyncIterator]() on host objects.
+	makeIterProto := fn(`(function(makeSync, makeAsync){
 		const proto = Object.create(Object.prototype);
-		const sym = Symbol.asyncIterator || Symbol.for("Symbol.asyncIterator");
-		proto[sym] = function(){ return makeIter(this); };
+		if (makeSync) proto[Symbol.iterator] = function(){ return makeSync(this); };
+		if (makeAsync) {
+			const sym = Symbol.asyncIterator || Symbol.for("Symbol.asyncIterator");
+			proto[sym] = function(){ return makeAsync(this); };
+		}
 		return proto;
 	})`)
-	iterProtoVal, err := makeIterProto(goja.Undefined(), vm.ToValue(func(c goja.FunctionCall) goja.Value {
+	syncMaker := vm.ToValue(func(c goja.FunctionCall) goja.Value {
+		o, _ := c.Argument(0).(*goja.Object)
+		items := rt.IterValues(e.rtOf[o])
+		idx := 0
+		it := vm.NewObject()
+		it.Set("next", func(goja.FunctionCall) goja.Value {
+			res := vm.NewObject()
+			if idx >= len(items) {
+				res.Set("done", true)
+				res.Set("value", goja.Undefined())
+				return res
+			}
+			v := items[idx]
+			idx++
+			res.Set("done", false)
+			res.Set("value", e.toJS(v))
+			return res
+		})
+		return it
+	})
+	asyncMaker := vm.ToValue(func(c goja.FunctionCall) goja.Value {
 		o, _ := c.Argument(0).(*goja.Object)
 		v := e.rtOf[o]
 		ag := rt.AsyncIterValues(v)
@@ -241,11 +423,22 @@ func newEngine() *engine {
 		it.Set("next", e.function(func(_ goja.Value, _ []rt.Value) rt.Value { return ag.Next() }, "next"))
 		it.Set("return", e.function(func(_ goja.Value, _ []rt.Value) rt.Value { return ag.Close() }, "return"))
 		return it
-	}))
+	})
+	pSync, err := makeIterProto(goja.Undefined(), syncMaker, goja.Null())
 	if err != nil {
 		panic(err)
 	}
-	e.asyncIterProto = iterProtoVal.(*goja.Object)
+	pAsync, err := makeIterProto(goja.Undefined(), goja.Null(), asyncMaker)
+	if err != nil {
+		panic(err)
+	}
+	pBoth, err := makeIterProto(goja.Undefined(), syncMaker, asyncMaker)
+	if err != nil {
+		panic(err)
+	}
+	e.syncIterProto = pSync.(*goja.Object)
+	e.asyncIterProto = pAsync.(*goja.Object)
+	e.bothIterProto = pBoth.(*goja.Object)
 	e.eventsMod = e.buildEventsModule()
 	e.global = e.sharedGlobal(g)
 	return e
@@ -458,8 +651,14 @@ func (e *engine) toJS(v rt.Value) goja.Value {
 		o = e.vm.NewDynamicArray(&rtArray{e: e, v: v})
 	default:
 		o = e.vm.NewDynamicObject(&rtObject{e: e, v: v})
-		if isHostAsyncIterable(v) {
+		syncIt, asyncIt := rt.IsIterable(v), isHostAsyncIterable(v)
+		switch {
+		case syncIt && asyncIt:
+			_ = o.SetPrototype(e.bothIterProto)
+		case asyncIt:
 			_ = o.SetPrototype(e.asyncIterProto)
+		case syncIt:
+			_ = o.SetPrototype(e.syncIterProto)
 		}
 	}
 	if keyed {
@@ -865,6 +1064,13 @@ func (l *loader) require(dir, spec string, nativeESM bool) goja.Value {
 	if name == "module" {
 		return l.moduleBuiltin()
 	}
+	if name == "stream/web" {
+		rs := l.e.toJS(node_fetch.NewReadableStream)
+		obj := l.e.vm.NewObject()
+		obj.Set("ReadableStream", rs)
+		obj.Set("default", obj)
+		return obj
+	}
 	if m, ok := rt.BuiltinModule(name); ok {
 		return l.e.toJS(m)
 	}
@@ -880,6 +1086,9 @@ func (l *loader) resolve(dir, spec string) string {
 		if u, err := url.Parse(spec); err == nil {
 			spec = u.Path
 		}
+	}
+	if strings.HasPrefix(spec, "#") {
+		return resolveImports(dir, spec)
 	}
 	if filepath.IsAbs(spec) || strings.HasPrefix(spec, "./") || strings.HasPrefix(spec, "../") || spec == "." || spec == ".." {
 		p := spec
@@ -919,7 +1128,7 @@ func (l *loader) moduleBuiltin() *goja.Object {
 	mod.Set("createRequire", createReq)
 	mod.Set("isBuiltin", func(c goja.FunctionCall) goja.Value {
 		name := strings.TrimPrefix(c.Argument(0).String(), "node:")
-		if name == "process" || name == "events" || name == "module" {
+		if name == "process" || name == "events" || name == "module" || name == "stream/web" {
 			return vm.ToValue(true)
 		}
 		_, ok := rt.BuiltinModule(name)
@@ -1037,15 +1246,7 @@ func packageEntry(root, sub string) string {
 		return ""
 	}
 	if pj.Exports != nil {
-		target := pj.Exports
-		if m, ok := target.(map[string]any); ok {
-			if _, dotted := m["."]; dotted || sub != "." {
-				target = m[sub]
-			}
-		} else if sub != "." {
-			target = nil
-		}
-		if f := exportTarget(target); f != "" {
+		if f := resolveSubpathTarget(pj.Exports, sub, true); f != "" {
 			return resolveFile(filepath.Join(root, f))
 		}
 	}
@@ -1060,6 +1261,96 @@ func packageEntry(root, sub string) string {
 		}
 	}
 	return ""
+}
+
+// resolveImports resolves a package.json `#...` subpath import from the
+// nearest ancestor package.json containing an "imports" map.
+func resolveImports(dir, spec string) string {
+	for d := dir; ; d = filepath.Dir(d) {
+		data, err := os.ReadFile(filepath.Join(d, "package.json"))
+		if err == nil {
+			var pj struct {
+				Imports map[string]any `json:"imports"`
+			}
+			if json.Unmarshal(data, &pj) == nil && len(pj.Imports) > 0 {
+				if target := resolveSubpathTarget(pj.Imports, spec, false); target != "" {
+					if strings.HasPrefix(target, "./") || strings.HasPrefix(target, "../") || filepath.IsAbs(target) {
+						p := target
+						if !filepath.IsAbs(p) {
+							p = filepath.Join(d, target)
+						}
+						return resolveFile(p)
+					}
+					return resolvePackage(d, target)
+				}
+			}
+			return ""
+		}
+		if filepath.Dir(d) == d {
+			return ""
+		}
+	}
+}
+
+// resolveSubpathTarget resolves sub against a package.json "exports" or
+// "imports" value, supporting exact matches and `*` subpath patterns.
+func resolveSubpathTarget(table any, sub string, isExports bool) string {
+	m, ok := table.(map[string]any)
+	if !ok {
+		if isExports && sub == "." {
+			return exportTarget(table)
+		}
+		return ""
+	}
+	// If "exports" is a bare conditions object (no "." or "./" keys), it applies only to ".".
+	if isExports {
+		hasSubpathKey := false
+		for k := range m {
+			if k == "." || strings.HasPrefix(k, "./") {
+				hasSubpathKey = true
+				break
+			}
+		}
+		if !hasSubpathKey {
+			if sub == "." {
+				return exportTarget(m)
+			}
+			return ""
+		}
+	}
+	if exact, exists := m[sub]; exists {
+		return exportTarget(exact)
+	}
+	// Wildcard pattern match (longest prefix, then longest suffix per Node spec).
+	bestPrefix, bestSuffix := -1, -1
+	var bestVal any
+	var bestStar string
+	for k, v := range m {
+		starIdx := strings.IndexByte(k, '*')
+		if starIdx < 0 {
+			continue
+		}
+		prefix, suffix := k[:starIdx], k[starIdx+1:]
+		if len(sub) < len(prefix)+len(suffix) {
+			continue
+		}
+		if !strings.HasPrefix(sub, prefix) || !strings.HasSuffix(sub, suffix) {
+			continue
+		}
+		if len(prefix) > bestPrefix || (len(prefix) == bestPrefix && len(suffix) > bestSuffix) {
+			bestPrefix, bestSuffix = len(prefix), len(suffix)
+			bestVal = v
+			bestStar = sub[len(prefix) : len(sub)-len(suffix)]
+		}
+	}
+	if bestVal == nil {
+		return ""
+	}
+	t := exportTarget(bestVal)
+	if t == "" {
+		return ""
+	}
+	return strings.ReplaceAll(t, "*", bestStar)
 }
 
 func exportTarget(t any) string {
@@ -1106,7 +1397,7 @@ func (l *loader) load(file string) goja.Value {
 	code := transform(file, string(src))
 	// Extra block lets ESM modules declare `const __dirname` / `const __filename`
 	// without colliding with the CommonJS wrapper parameters.
-	fn, err := vm.RunScript(file, "(function(exports, require, module, __filename, __dirname, __pi_globalThis){{"+code+"\n}})")
+	fn, err := vm.RunScript(file, "(function(exports, require, module, __filename, __dirname, __pi_globalThis, __pi_import){{"+code+"\n}})")
 	if err != nil {
 		panic(err)
 	}
@@ -1114,8 +1405,12 @@ func (l *loader) load(file string) goja.Value {
 	dir := filepath.Dir(file)
 	ext := filepath.Ext(file)
 	nativeESM := ext == ".js" || ext == ".mjs"
-	req := func(c goja.FunctionCall) goja.Value { return l.require(dir, c.Argument(0).String(), nativeESM) }
-	if _, err := f(goja.Undefined(), module.Get("exports"), vm.ToValue(req), module, vm.ToValue(file), vm.ToValue(dir), l.e.global); err != nil {
+	reqVal := vm.ToValue(func(c goja.FunctionCall) goja.Value { return l.require(dir, c.Argument(0).String(), nativeESM) })
+	dynImp, err := l.e.makeDynImport(goja.Undefined(), reqVal)
+	if err != nil {
+		panic(err)
+	}
+	if _, err := f(goja.Undefined(), module.Get("exports"), reqVal, module, vm.ToValue(file), vm.ToValue(dir), l.e.global, dynImp); err != nil {
 		panic(err)
 	}
 	return module.Get("exports")
@@ -1150,7 +1445,7 @@ func transform(file, src string) string {
 		msgs := api.FormatMessages(r.Errors, api.FormatMessagesOptions{Kind: api.ErrorMessage})
 		rt.Throw(rt.NewSyntaxError(strings.Join(msgs, "\n")))
 	}
-	return string(r.Code)
+	return rewriteDynamicImport(string(r.Code))
 }
 
 func jsonString(s string) string {
