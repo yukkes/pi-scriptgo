@@ -71,5 +71,8 @@ func Parse(jsonString string, _ ...rt.Value) rt.Value {
 	if !ok {
 		rt.Throw(rt.NewSyntaxError("Unexpected end of partial JSON input"))
 	}
-	return toRTOrdered(nonFiniteToNull(val), p.order, "")
+	// As npm partial-json: -0, Infinity and NaN stay as they are (PiG's
+	// nonFiniteToNull exists for Go's encoding/json; rt values keep them and
+	// JSON.stringify writes them as Node does).
+	return toRTOrdered(val, p.order, "")
 }
