@@ -2,23 +2,13 @@
 	"agent": {
 		"utils/calculate.ts": "unsupported new Function: new Function(`return ${expression}`)"
 	},
-	"ai": {
-		"constrained-sampling.test.ts": "undefined: AllocatedBytes",
-		"memory-helpers.ts": "unsupported value from a package or Node module: GCProfiler",
-		"openai-codex-stream.test.ts": "unsupported KindClassDeclaration: class MockWebSocket {",
-		"streaming-json.test.ts": "undefined: AllocatedBytes",
-		"streaming-tool-arguments.test.ts": "undefined: AllocatedBytes"
-	},
+	"ai": {},
 	"coding-agent": {
 		"codemode-worker-admission.test.ts": "unsupported function expression using this: function (this: Worker) {",
-		"extensions-runner.test.ts": "undefined: runner",
 		"image-resize-worker-teardown.test.ts": "unsupported function expression using this: function (this: Worker) {",
 		"interactive-mode-compaction.test.ts": "declared and not used: ui",
 		"interactive-mode-extension-changelog.test.ts": "unsupported Object.setPrototypeOf: Object.setPrototypeOf(context, InteractiveMode.prototype)",
 		"oauth-selector.test.ts": "declared and not used: fakeThis"
 	},
-	"tui": {
-		"native-platform.test.ts": "undefined: node_module.Module",
-		"terminal.test.ts": "cannot assign to node_process.Stdin.On (neither addressable nor a map index expression)"
-	}
+	"tui": {}
 }
