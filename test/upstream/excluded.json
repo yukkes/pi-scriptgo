@@ -7,33 +7,18 @@
 		"memory-helpers.ts": "unsupported value from a package or Node module: GCProfiler",
 		"openai-codex-stream.test.ts": "unsupported KindClassDeclaration: class MockWebSocket {",
 		"streaming-json.test.ts": "undefined: AllocatedBytes",
-		"streaming-tool-arguments.test.ts": "undefined: AllocatedBytes",
-		"validation.test.ts": "unsupported new EvalError: new EvalError(\"Code generation from strings disallowed for this context\")"
+		"streaming-tool-arguments.test.ts": "undefined: AllocatedBytes"
 	},
 	"coding-agent": {
 		"codemode-worker-admission.test.ts": "unsupported function expression using this: function (this: Worker) {",
-		"documentation.test.ts": "undefined: bind_marked.WalkTokens",
-		"extension-selector.test.ts": "selector.Render undefined (type codingagent.ExtensionSelectorComponentLike has no field or method Render)",
 		"extensions-runner.test.ts": "undefined: runner",
 		"image-resize-worker-teardown.test.ts": "unsupported function expression using this: function (this: Worker) {",
 		"interactive-mode-compaction.test.ts": "declared and not used: ui",
 		"interactive-mode-extension-changelog.test.ts": "unsupported Object.setPrototypeOf: Object.setPrototypeOf(context, InteractiveMode.prototype)",
-		"model-runtime-images.test.ts": "cannot use runtime.GetModelsOfType(\"image\", rt.Some(\"openrouter\")) (value of type *rt.Array[rt.Value]) as *rt.Array[*ai.ImageModel] value in variable declaration",
-		"oauth-selector.test.ts": "declared and not used: fakeThis",
-		"radius.test.ts": "undefined: fetch",
-		"rpc-jsonl.test.ts": "cannot use node_stream.ReadableFrom(rt.NewArray[string](ws_earendil_works_pi_coding_agent.SerializeJsonLine(rt.NewObject(\"text\", \"a\\u2028b\\u2029c\")))) (value of type *rt.AsyncGenerator[string]) as *stream.Readable value in variable declaration",
-		"status-indicator.test.ts": "indicator.Render undefined (type codingagent.WorkingStatusIndicatorLike has no field or method Render)",
-		"subagent-extension.test.ts": "cannot use captureSettlement(executeSubagent(singleTask(fixtureScenario.IgnoreSigterm(pidFile), rt.NewRecord[rt.Value]([]string{}, []rt.Value{})), &ExecuteSubagentOptions{\u2026})) (value of type *rt.Promise[Union1244]) as *rt.Promise[Union1249] value in variable declaration",
-		"terminal-question.test.ts": "output.Read undefined (type *stream.PassThrough has no field or method Read)",
-		"tool-execution-component.test.ts": "scenario.Tag_title undefined (type rt.Value has no field or method Tag_title)"
-	},
-	"schema": {
-		"coerce.test.ts": "unsupported new EvalError: new EvalError(\"Code generation from strings disallowed for this context\")"
+		"oauth-selector.test.ts": "declared and not used: fakeThis"
 	},
 	"tui": {
 		"native-platform.test.ts": "undefined: node_module.Module",
-		"regression-sigwinch-kill-eacces.test.ts": "cannot use node_process.Kill (value of type func(pid float64, sig ...rt.Value) bool) as func(float64, rt.Value) bool value in variable declaration",
-		"terminal.test.ts": "cannot assign to node_process.Stdin.On (neither addressable nor a map index expression)",
-		"truncated-text.test.ts": "undefined: bind_chalk.NewChalk"
+		"terminal.test.ts": "cannot assign to node_process.Stdin.On (neither addressable nor a map index expression)"
 	}
 }

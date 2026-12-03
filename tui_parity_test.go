@@ -41,10 +41,10 @@ func runGoTUI() map[string]any {
 
 	// 3. truncateToWidth
 	results["truncate"] = []string{
-		tui.TruncateToWidth("hello world", 8, "...", false),
-		tui.TruncateToWidth("hello world", 8, "...", true),
-		tui.TruncateToWidth("日本語の文字列を切り詰める", 10, "…", false),
-		tui.TruncateToWidth("\x1b[33mcolored long text\x1b[0m", 10, "...", false),
+		tui.TruncateToWidth("hello world", 8, rt.Some("..."), rt.Some(false)),
+		tui.TruncateToWidth("hello world", 8, rt.Some("..."), rt.Some(true)),
+		tui.TruncateToWidth("日本語の文字列を切り詰める", 10, rt.Some("…"), rt.Some(false)),
+		tui.TruncateToWidth("\x1b[33mcolored long text\x1b[0m", 10, rt.Some("..."), rt.Some(false)),
 	}
 
 	// 4. fuzzyFilter
@@ -63,11 +63,11 @@ func runGoTUI() map[string]any {
 	}
 
 	// 6. Text + Box rendering
-	textComp := tui.NewText("Hello **world** from Pi TUI\nSecond line 日本語", 1, 0, nil)
+	textComp := tui.NewText(rt.Some("Hello **world** from Pi TUI\nSecond line 日本語"), rt.Some(1.0), rt.Some(0.0), nil)
 	results["textRender"] = textComp.Render(20).Items
 
-	box := tui.NewBox(1, 1, nil)
-	box.AddChild(tui.NewText("Inside box content", 0, 0, nil))
+	box := tui.NewBox(rt.Some(1.0), rt.Some(1.0), nil)
+	box.AddChild(tui.NewText(rt.Some("Inside box content"), rt.Some(0.0), rt.Some(0.0), nil))
 	results["boxRender"] = box.Render(24).Items
 
 	// 7. Input editing & rendering

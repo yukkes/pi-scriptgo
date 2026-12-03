@@ -70,6 +70,9 @@
 		"chalk": {
 			"package": "pi-scriptgo/deps/chalk",
 			"alias": "bind_chalk",
+			"types": {
+				"Chalk": "*Chalk"
+			},
 			"dynamic": ["default"]
 		},
 		"highlight.js/lib/core.js": {

@@ -14,12 +14,12 @@ func autocompleteSeparator(r rune) bool {
 	return widthx.IsJSSpace(r) || strings.ContainsRune("，．：；！？（）［］｛｝“”‘’…—", r) || (unicode.IsPunct(r) && widthx.IsCJKBreak(string(r)))
 }
 
-// Lexer exposes inlineTokens for custom Tokenizer subclasses.
-type Lexer struct {
+// InlineLexer exposes inlineTokens for custom Tokenizer subclasses.
+type InlineLexer struct {
 	state *markedInlineState
 }
 
-func (l *Lexer) InlineTokens(src string) *rt.Array[rt.Value] {
+func (l *InlineLexer) InlineTokens(src string) *rt.Array[rt.Value] {
 	st := l.state
 	if st == nil {
 		st = &markedInlineState{}
@@ -30,11 +30,11 @@ func (l *Lexer) InlineTokens(src string) *rt.Array[rt.Value] {
 
 // Tokenizer is marked's base Tokenizer class (subclassed by MarkdownTokenizer).
 type Tokenizer struct {
-	Lexer *Lexer
+	Lexer *InlineLexer
 }
 
 func NewTokenizer(_ ...rt.Value) *Tokenizer {
-	return &Tokenizer{Lexer: &Lexer{}}
+	return &Tokenizer{Lexer: &InlineLexer{}}
 }
 
 func (t *Tokenizer) Url(src string) rt.Value {
@@ -225,4 +225,59 @@ func inlineTokenToJS(tok markedToken) rt.Value {
 		return rt.NewObject("type", "latexInline", "raw", tok.raw, "text", tok.text)
 	}
 	return rt.NewObject("type", "text", "raw", tok.raw, "text", tok.text)
+}
+
+// Lexer is marked's top-level `lexer(src, options?)` function.
+func Lexer(src string, _ ...rt.Value) *rt.Array[rt.Value] {
+	return (&Marked{}).Lexer(src)
+}
+
+// WalkTokens is marked's top-level `walkTokens(tokens, callback)` function.
+func WalkTokens(tokens rt.Value, callback rt.Value) rt.Value {
+	walkTokenList(tokens, callback)
+	return rt.Undefined
+}
+
+func walkTokenList(tokens rt.Value, callback rt.Value) {
+	if !rt.IsArray(tokens) {
+		return
+	}
+	n := int(rt.ToNumber(rt.GetProp(tokens, "length")))
+	for i := 0; i < n; i++ {
+		tok := rt.GetIndex(tokens, float64(i))
+		if rt.IsNullish(tok) {
+			continue
+		}
+		rt.CallDynamic(callback, tok)
+		switch rt.ToString(rt.GetProp(tok, "type")) {
+		case "table":
+			if header := rt.GetProp(tok, "header"); rt.IsArray(header) {
+				hn := int(rt.ToNumber(rt.GetProp(header, "length")))
+				for j := 0; j < hn; j++ {
+					cell := rt.GetIndex(header, float64(j))
+					walkTokenList(rt.GetProp(cell, "tokens"), callback)
+				}
+			}
+			if rows := rt.GetProp(tok, "rows"); rt.IsArray(rows) {
+				rn := int(rt.ToNumber(rt.GetProp(rows, "length")))
+				for j := 0; j < rn; j++ {
+					row := rt.GetIndex(rows, float64(j))
+					if !rt.IsArray(row) {
+						continue
+					}
+					cn := int(rt.ToNumber(rt.GetProp(row, "length")))
+					for k := 0; k < cn; k++ {
+						cell := rt.GetIndex(row, float64(k))
+						walkTokenList(rt.GetProp(cell, "tokens"), callback)
+					}
+				}
+			}
+		case "list":
+			walkTokenList(rt.GetProp(tok, "items"), callback)
+		default:
+			if sub := rt.GetProp(tok, "tokens"); rt.IsArray(sub) {
+				walkTokenList(sub, callback)
+			}
+		}
+	}
 }

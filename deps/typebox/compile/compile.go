@@ -22,7 +22,7 @@ func (v *Validator) Check(value rt.Value) bool {
 	if v == nil {
 		return false
 	}
-	return pigtb.Check(v.schema, jsconv.FromRT(value))
+	return pigtb.Check(v.schema, jsconv.FromRTValue(value))
 }
 
 // Errors implements `validator.Errors(value)`.
@@ -30,7 +30,7 @@ func (v *Validator) Errors(value rt.Value) *rt.Array[rt.Value] {
 	if v == nil {
 		return rt.NewArray[rt.Value]()
 	}
-	errs := pigtb.Errors(v.schema, jsconv.FromRT(value))
+	errs := pigtb.Errors(v.schema, jsconv.FromRTValue(value))
 	elems := make([]rt.Value, len(errs))
 	for i, e := range errs {
 		obj := rt.NewObject()
@@ -104,7 +104,7 @@ func (v *Validator) CallMethod(name string, args ...rt.Value) (rt.Value, bool) {
 
 // Check is typebox/value's Check(schema, value).
 func Check(schema, value rt.Value) bool {
-	return pigtb.Check(jsconv.FromRT(schema), jsconv.FromRT(value))
+	return pigtb.Check(jsconv.FromRTValue(schema), jsconv.FromRTValue(value))
 }
 
 // ValueModule is typebox/value's Value namespace.

@@ -71,8 +71,18 @@ func ToRT(v any) rt.Value {
 
 // FromRT converts a scriptgo rt.Value (including *rt.Object, *rt.Array, *rt.Record,
 // structs with GetField/Keys, or primitives) into plain Go values suitable for
-// PiG packages such as internal/typebox.
+// JSON-oriented Go packages (NaN/Infinity become nil).
 func FromRT(v rt.Value) any {
+	return fromRT(v, false)
+}
+
+// FromRTValue converts a scriptgo rt.Value into plain Go values while preserving
+// non-finite float64 values (NaN, ±Infinity) as float64 rather than nil.
+func FromRTValue(v rt.Value) any {
+	return fromRT(v, true)
+}
+
+func fromRT(v rt.Value, keepNonFinite bool) any {
 	if v == nil || v == rt.Undefined || v == rt.Null {
 		return nil
 	}
@@ -82,7 +92,7 @@ func FromRT(v rt.Value) any {
 	case string:
 		return x
 	case float64:
-		if math.IsNaN(x) || math.IsInf(x, 0) {
+		if !keepNonFinite && (math.IsNaN(x) || math.IsInf(x, 0)) {
 			return nil
 		}
 		return x
@@ -104,7 +114,7 @@ func FromRT(v rt.Value) any {
 			if val == rt.Undefined {
 				continue
 			}
-			m[k] = FromRT(val)
+			m[k] = fromRT(val, keepNonFinite)
 		}
 		return m
 	case *rt.Array[rt.Value]:
@@ -113,7 +123,7 @@ func FromRT(v rt.Value) any {
 		}
 		out := make([]any, len(x.Items))
 		for i, el := range x.Items {
-			out[i] = FromRT(el)
+			out[i] = fromRT(el, keepNonFinite)
 		}
 		return out
 	case *rt.Array[string]:
@@ -131,7 +141,11 @@ func FromRT(v rt.Value) any {
 		}
 		out := make([]any, len(x.Items))
 		for i, el := range x.Items {
-			out[i] = el
+			if !keepNonFinite && (math.IsNaN(el) || math.IsInf(el, 0)) {
+				out[i] = nil
+			} else {
+				out[i] = el
+			}
 		}
 		return out
 	case *rt.Array[bool]:
@@ -154,7 +168,7 @@ func FromRT(v rt.Value) any {
 			if val == rt.Undefined {
 				continue
 			}
-			m[k] = FromRT(val)
+			m[k] = fromRT(val, keepNonFinite)
 		}
 		return m
 	case *rt.Record[string]:
@@ -172,7 +186,7 @@ func FromRT(v rt.Value) any {
 			n := int(rt.ToNumber(rt.GetProp(v, "length")))
 			out := make([]any, n)
 			for i := 0; i < n; i++ {
-				out[i] = FromRT(rt.GetIndex(v, float64(i)))
+				out[i] = fromRT(rt.GetIndex(v, float64(i)), keepNonFinite)
 			}
 			return out
 		}
@@ -184,7 +198,7 @@ func FromRT(v rt.Value) any {
 				if val == rt.Undefined {
 					continue
 				}
-				m[k] = FromRT(val)
+				m[k] = fromRT(val, keepNonFinite)
 			}
 			return m
 		}
