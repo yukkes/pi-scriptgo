@@ -106,6 +106,10 @@ def write_runners():
         names = {stem_key(f): f for f in os.listdir(tdir) if f.endswith(".test.ts")}
         files = ""
         for fn in re.findall(r"\t(Init_\w+)\(\)", body):
+            # A test file's module stem ends in _test; a helper module of the
+            # same name (test-harness.ts beside test-harness.test.ts) does not.
+            if not fn.endswith("_test"):
+                continue
             f = names.get(stem_key(fn.removeprefix("Init_")))
             if f:
                 files += f'\t{{"{f}", {fn}}},\n'
