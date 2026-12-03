@@ -36,3 +36,11 @@ if (nodeModules) {
 } else {
   execFileSync("npm", ["ci", "--ignore-scripts"], { cwd: target, stdio: "inherit" });
 }
+
+// The Node side of the upstream tests resolves @earendil-works/pi-schema
+// through its package entry (dist/), which vitest aliases to no source file:
+// build it, or every test that reaches pi-ai's validation fails to load.
+execFileSync(join(target, "node_modules/.bin/tsc"), ["-p", "tsconfig.build.json"], {
+  cwd: join(target, "packages/schema"),
+  stdio: "inherit",
+});

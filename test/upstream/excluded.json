@@ -6,9 +6,7 @@
 	"coding-agent": {
 		"codemode-worker-admission.test.ts": "unsupported function expression using this: function (this: Worker) {",
 		"image-resize-worker-teardown.test.ts": "unsupported function expression using this: function (this: Worker) {",
-		"interactive-mode-compaction.test.ts": "declared and not used: ui",
-		"interactive-mode-extension-changelog.test.ts": "unsupported Object.setPrototypeOf: Object.setPrototypeOf(context, InteractiveMode.prototype)",
-		"oauth-selector.test.ts": "declared and not used: fakeThis"
+		"interactive-mode-extension-changelog.test.ts": "unsupported Object.setPrototypeOf: Object.setPrototypeOf(context, InteractiveMode.prototype)"
 	},
 	"tui": {}
 }
