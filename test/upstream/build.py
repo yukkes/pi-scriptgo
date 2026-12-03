@@ -159,9 +159,20 @@ for round_ in range(60):
     unplaced = []
     pkgs = [os.path.basename(p) for p in glob.glob(os.path.join(ROOT, "gen/upstream/*")) if os.path.isdir(p) and not p.endswith("/src")]
     os.makedirs(os.path.join(ROOT, OUT), exist_ok=True)
-    procs = [subprocess.Popen(["go", "test", "-c", "-gcflags=-e"] + (["-tags", os.environ["GO_TAGS"]] if os.environ.get("GO_TAGS") else []) + ["-o", os.path.join(OUT, p + ".test"), "./gen/upstream/" + p],
-                              cwd=ROOT, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True) for p in pkgs]
-    out = "".join(p.communicate()[0] for p in procs)
+    # UPSTREAM_PKGS limits the packages compiled; UPSTREAM_BUILD_JOBS how many
+    # compile at once (each compiles in parallel itself: -p UPSTREAM_GO_P), so
+    # a full rebuild stays within memory.
+    if os.environ.get("UPSTREAM_PKGS"):
+        pkgs = [p for p in pkgs if p in os.environ["UPSTREAM_PKGS"].split(",")]
+    tags = ["-tags", os.environ["GO_TAGS"]] if os.environ.get("GO_TAGS") else []
+    gop = ["-p", os.environ["UPSTREAM_GO_P"]] if os.environ.get("UPSTREAM_GO_P") else []
+
+    def compile_pkg(p):
+        return subprocess.run(["go", "test", "-c", "-gcflags=-e"] + tags + gop + ["-o", os.path.join(OUT, p + ".test"), "./gen/upstream/" + p],
+                              cwd=ROOT, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True).stdout
+    import concurrent.futures
+    with concurrent.futures.ThreadPoolExecutor(int(os.environ.get("UPSTREAM_BUILD_JOBS", "2"))) as ex:
+        out = "".join(ex.map(compile_pkg, pkgs))
     phase("go test -c")
     for line in out.splitlines():
         m = re.match(r"(?:vet: )?gen/upstream/([\w-]+)/([\w.]+\.go):\d+:\d+: (.*)", line)

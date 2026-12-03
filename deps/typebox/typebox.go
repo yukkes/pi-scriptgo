@@ -454,9 +454,15 @@ func (b *TypeBuilder) SetField(string, rt.Value) bool { return false }
 
 // HasMethod satisfies rt.Methods.
 func (b *TypeBuilder) HasMethod(name string) bool {
+	if typeBuilderMethods[name] {
+		return true
+	}
 	_, ok := b.GetField(name)
 	return ok
 }
+
+// typeBuilderMethods are the builders CallMethod implements.
+var typeBuilderMethods = map[string]bool{"Any": true, "Array": true, "BigInt": true, "Boolean": true, "Codec": true, "Cyclic": true, "Enum": true, "Function": true, "Integer": true, "Intersect": true, "Literal": true, "Never": true, "Null": true, "Number": true, "Object": true, "Optional": true, "Readonly": true, "Record": true, "Ref": true, "Refine": true, "String": true, "Symbol": true, "TemplateLiteral": true, "Tuple": true, "Undefined": true, "Union": true, "Unknown": true, "Unsafe": true, "Void": true}
 
 // CallMethod supports dynamic method calls on *TypeBuilder.
 func (b *TypeBuilder) CallMethod(name string, args ...rt.Value) (rt.Value, bool) {

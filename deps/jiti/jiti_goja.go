@@ -218,6 +218,10 @@ func (e *engine) toJS(v rt.Value) goja.Value {
 		o = e.errorObject(v)
 	case rt.TypeOf(v) == "function":
 		o = e.function(func(this goja.Value, args []rt.Value) rt.Value { return rt.CallDynamic(v, args...) }, "")
+		if reflect.ValueOf(v).Kind() != reflect.Func {
+			// A function object with members (a callable builder, a mock).
+			o = e.functionObject(o, v)
+		}
 	case rt.IsArray(v):
 		o = e.vm.NewDynamicArray(&rtArray{e: e, v: v})
 	default:
@@ -280,6 +284,26 @@ func (e *engine) function(call func(this goja.Value, args []rt.Value) rt.Value, 
 	return f.(*goja.Object)
 }
 
+// functionObject is f with the members of the program function object v.
+func (e *engine) functionObject(f *goja.Object, v rt.Value) *goja.Object {
+	members := &rtObject{e: e, v: v}
+	p := e.vm.NewProxy(f, &goja.ProxyTrapConfig{
+		Get: func(target *goja.Object, key string, _ goja.Value) goja.Value {
+			if members.Has(key) {
+				return members.Get(key)
+			}
+			return target.Get(key)
+		},
+		Has: func(target *goja.Object, key string) bool {
+			return members.Has(key) || target.Get(key) != nil
+		},
+		Set: func(_ *goja.Object, key string, val goja.Value, _ goja.Value) bool {
+			return members.Set(key, val)
+		},
+	})
+	return e.vm.ToValue(p).(*goja.Object)
+}
+
 // rtObject is a program object seen from JS.
 type rtObject struct {
 	e *engine
@@ -293,11 +317,15 @@ func (o *rtObject) Get(key string) goja.Value {
 		}
 		return goja.Undefined()
 	}
-	if rt.HasMethod(o.v, key) {
+	if v := rt.GetProp(o.v, key); !rt.IsNullish(v) || rt.HasProp(o.v, key) {
+		return o.e.toJS(v)
+	}
+	if m, ok := o.v.(rt.Methods); ok && m.HasMethod(key) {
+		// A method only callable by name: called on the object.
 		recv := o.v
 		return o.e.function(func(_ goja.Value, args []rt.Value) rt.Value { return rt.CallMethod(recv, key, args...) }, key)
 	}
-	return o.e.toJS(rt.GetProp(o.v, key))
+	return goja.Undefined()
 }
 
 func (o *rtObject) Set(key string, val goja.Value) bool {
