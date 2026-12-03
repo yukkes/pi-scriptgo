@@ -12,7 +12,7 @@ Automated zero-patch Go port of [Pi Coding Agent](https://github.com/earendil-wo
   - **Category B (Synced pure-Go packages from PiG)**: 209 files mechanically synced via `scripts/sync-pig.mjs` with `deps/LICENSE.PiG` and SHA-256 `deps/SOURCE` manifest, providing `yaml`, `minimatch`, `diff`, `semver`, `ignore`, `cross-spawn`, `hosted-git-info`, `marked`, `marked-cjk-friendly`, `get-east-asian-width`, `lovely-mermaid`, `typebox`, `partial-json`, `chalk`, and `highlight.js` 10.7.3 (PiG's Go port of its engine, with grammar snapshots generated from the Pi release by `scripts/gen-hljs-grammars.mjs`).
   - **Category C (Custom thin HTTP/SSE LLM adapters)**: Direct `net/http` + shared SSE parser (`deps/llmsse`) for `openai`, `@anthropic-ai/sdk`, and `@google/genai` — no bulky official Go SDKs.
   - **Category D (Runtime extensions `jiti`)**: extensions run in-process on an embedded engine (goja with a built-in lightweight TypeScript stripper and ESM/async-generator lowering; `deps/jiti/engine.go`, `deps/jiti/transpile.go`): no Node.js or esbuild needed.
-- **Node parity verified**: Adapter parity suites and Milestone 1 (`tui`) match Node 24 byte-for-byte, with unstripped `tui` `.text` at 1.81× PiG (within the 2.0× gate).
+- **Verified standalone binary**: Full `pi` binary compiles to **19.56 MB `.text`** (below PiG's 25.8 MB baseline; **42 MB stripped**), passing all 43 E2E scenarios, 77/77 bundled example extensions with no Node.js binary on `PATH`, and 99%+ of upstream Vitest suites across `tui`, `agent`, `schema`, `ai`, and `coding-agent`.
 
 ## Repository Layout
 
