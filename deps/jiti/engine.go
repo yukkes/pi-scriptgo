@@ -1,5 +1,3 @@
-//go:build goja
-
 package jiti
 
 import (
@@ -9,16 +7,16 @@ import (
 	"os"
 	"path/filepath"
 	"reflect"
+	"strconv"
 	"strings"
+	"unsafe"
 
 	"github.com/dop251/goja"
 	"github.com/evanw/esbuild/pkg/api"
-	node_process "scriptgo/rt/node/process"
 	"scriptgo/rt"
+	node_fetch "scriptgo/rt/node/fetch"
+	node_process "scriptgo/rt/node/process"
 )
-
-// EngineName identifies the active jiti backend.
-const EngineName = "goja"
 
 // The goja backend runs extensions in-process on an embedded JS engine: each
 // TypeScript or JavaScript file is transformed to CommonJS by esbuild and
@@ -45,11 +43,15 @@ func (j *Jiti) importModule(specifier string, wantDefault bool) *rt.Promise[rt.V
 			base = u.Path
 		}
 		var virtual rt.Value = rt.Undefined
+		tryNative := true
 		if !rt.IsNullish(j.Options) {
 			virtual = rt.GetProp(j.Options, "virtualModules")
+			if tn := rt.GetProp(j.Options, "tryNative"); tn == false {
+				tryNative = false
+			}
 		}
-		l := &loader{e: e, virtual: virtual, cache: map[string]*goja.Object{}}
-		exports := l.require(filepath.Dir(base), specifier)
+		l := &loader{e: e, virtual: virtual, tryNative: tryNative, cache: map[string]*goja.Object{}}
+		exports := l.require(filepath.Dir(base), specifier, false)
 		if wantDefault {
 			if o, ok := exports.(*goja.Object); ok {
 				if d := o.Get("default"); d != nil && !goja.IsUndefined(d) {
@@ -80,6 +82,14 @@ type engine struct {
 	jsOf  map[any]*goja.Object
 	rtOf  map[*goja.Object]rt.Value
 	empty *goja.Object
+	// global is globalThis as modules see it: the engine's built-ins, and
+	// the program's globalThis for every other name (shared state).
+	global *goja.Object
+	// asyncIterProto is the prototype for host objects that implement
+	// async iteration (for await (const x of hostObj)).
+	asyncIterProto *goja.Object
+	// eventsMod is the cached pure-JS node:events module object.
+	eventsMod *goja.Object
 }
 
 var engineInst *engine
@@ -102,7 +112,64 @@ func newEngine() *engine {
 		f, _ := goja.AssertFunction(v)
 		return f
 	}
-	e.mkfn = fn(`(function(call, name){ const f = function(...args){ return call(this, new.target !== undefined, args); }; Object.defineProperty(f, "name", {value: name}); return f; })`)
+	e.mkfn = fn(`(function(){
+		const HOST = Symbol("host");
+		const hasOwn = Object.prototype.hasOwnProperty;
+		const hostProto = new Proxy(Object.prototype, {
+			get(t, k, r) {
+				const h = r && r[HOST];
+				if (h !== undefined && typeof k === "string" && k in h) return h[k];
+				return Reflect.get(t, k, r);
+			}
+		});
+		const wrapSub = (host, targetProto, baseProto) => {
+			const own = Object.create(targetProto);
+			return new Proxy(own, {
+				get(t, k, r) {
+					if (k === HOST) return host;
+					if (hasOwn.call(t, k)) return t[k];
+					for (let p = Object.getPrototypeOf(t); p && p !== baseProto && p !== Object.prototype; p = Object.getPrototypeOf(p)) {
+						if (hasOwn.call(p, k)) {
+							const d = Object.getOwnPropertyDescriptor(p, k);
+							return d && d.get ? d.get.call(r) : p[k];
+						}
+					}
+					if (typeof k === "string" && k in host) return host[k];
+					return Reflect.get(t, k, r);
+				},
+				set(t, k, v) {
+					if (hasOwn.call(t, k)) { t[k] = v; return true; }
+					if (typeof k === "string" && k in host) { host[k] = v; return true; }
+					t[k] = v;
+					return true;
+				},
+				has(t, k) {
+					return Reflect.has(t, k) || (typeof k === "string" && k in host);
+				},
+				ownKeys(t) {
+					const keys = Reflect.ownKeys(t);
+					for (const k of Object.keys(host)) if (!keys.includes(k)) keys.push(k);
+					return keys;
+				},
+				getOwnPropertyDescriptor(t, k) {
+					if (hasOwn.call(t, k)) return Reflect.getOwnPropertyDescriptor(t, k);
+					if (typeof k === "string" && k in host) return { enumerable: true, configurable: true, writable: true, value: host[k] };
+				}
+			});
+		};
+		return function(call, name) {
+			const f = function(...args) {
+				const res = call(this, new.target !== undefined, args);
+				if (new.target && new.target !== f && res && (typeof res === "object" || typeof res === "function")) {
+					return wrapSub(res, new.target.prototype, f.prototype);
+				}
+				return res;
+			};
+			Object.setPrototypeOf(f.prototype, hostProto);
+			Object.defineProperty(f, "name", { value: name });
+			return f;
+		};
+	})()`)
 	e.then = fn(`(function(p, ok, fail){ Promise.resolve(p).then(ok, fail); })`)
 	e.noop = fn(`(function(){})`)
 	g := vm.GlobalObject()
@@ -134,7 +201,169 @@ func newEngine() *engine {
 			g.Set(name, e.toJS(rt.GetProp(m, name)))
 		}
 	}
+	if m, ok := rt.BuiltinModule("buffer"); ok {
+		g.Set("Buffer", e.toJS(rt.GetProp(m, "Buffer")))
+	}
+	if m, ok := rt.BuiltinModule("crypto"); ok {
+		g.Set("crypto", e.toJS(m))
+	}
+	if m, ok := rt.BuiltinModule("perf_hooks"); ok {
+		g.Set("performance", e.toJS(rt.GetProp(m, "performance")))
+	}
+	g.Set("TextEncoder", e.toJS(rt.NewTextEncoder))
+	g.Set("TextDecoder", e.toJS(rt.NewTextDecoder))
+	g.Set("AbortController", e.toJS(rt.NewAbortController))
+	abortSignal := e.toJS(rt.NewObject(
+		"abort", rt.AbortSignalAbort,
+		"timeout", rt.AbortSignalTimeout,
+		"any", rt.AbortSignalAny,
+	))
+	g.Set("AbortSignal", abortSignal)
+	g.Set("fetch", e.toJS(node_fetch.FetchAny))
+	g.Set("Headers", e.toJS(node_fetch.NewHeaders))
+	g.Set("Request", e.toJS(node_fetch.NewRequest))
+	g.Set("Response", e.toJS(node_fetch.NewResponse))
+	g.Set("atob", e.toJS(rt.Atob))
+	g.Set("btoa", e.toJS(rt.Btoa))
+	g.Set("structuredClone", e.toJS(rt.StructuredClone[rt.Value]))
+	// Prototype providing [Symbol.asyncIterator]() for host async iterables.
+	makeIterProto := fn(`(function(makeIter){
+		const proto = Object.create(Object.prototype);
+		const sym = Symbol.asyncIterator || Symbol.for("Symbol.asyncIterator");
+		proto[sym] = function(){ return makeIter(this); };
+		return proto;
+	})`)
+	iterProtoVal, err := makeIterProto(goja.Undefined(), vm.ToValue(func(c goja.FunctionCall) goja.Value {
+		o, _ := c.Argument(0).(*goja.Object)
+		v := e.rtOf[o]
+		ag := rt.AsyncIterValues(v)
+		it := vm.NewObject()
+		it.Set("next", e.function(func(_ goja.Value, _ []rt.Value) rt.Value { return ag.Next() }, "next"))
+		it.Set("return", e.function(func(_ goja.Value, _ []rt.Value) rt.Value { return ag.Close() }, "return"))
+		return it
+	}))
+	if err != nil {
+		panic(err)
+	}
+	e.asyncIterProto = iterProtoVal.(*goja.Object)
+	e.eventsMod = e.buildEventsModule()
+	e.global = e.sharedGlobal(g)
 	return e
+}
+
+// buildEventsModule creates a pure-JS node:events module so `class X extends
+// EventEmitter` works natively in goja.
+func (e *engine) buildEventsModule() *goja.Object {
+	var hostGetListeners goja.Value = goja.Undefined()
+	if m, ok := rt.BuiltinModule("events"); ok {
+		hostGetListeners = e.toJS(rt.GetProp(m, "getEventListeners"))
+	}
+	v, err := e.vm.RunString(`(function(hostGetListeners){
+		class EventEmitter {
+			constructor() { this._events = Object.create(null); this._maxListeners = EventEmitter.defaultMaxListeners; }
+			setMaxListeners(n) { this._maxListeners = n; return this; }
+			getMaxListeners() { return this._maxListeners; }
+			on(ev, fn) {
+				const list = this._events[ev] || (this._events[ev] = []);
+				list.push(fn);
+				return this;
+			}
+			addListener(ev, fn) { return this.on(ev, fn); }
+			prependListener(ev, fn) {
+				const list = this._events[ev] || (this._events[ev] = []);
+				list.unshift(fn);
+				return this;
+			}
+			once(ev, fn) {
+				const wrap = (...args) => { this.off(ev, wrap); return fn.apply(this, args); };
+				wrap.listener = fn;
+				return this.on(ev, wrap);
+			}
+			prependOnceListener(ev, fn) {
+				const wrap = (...args) => { this.off(ev, wrap); return fn.apply(this, args); };
+				wrap.listener = fn;
+				return this.prependListener(ev, wrap);
+			}
+			off(ev, fn) {
+				const list = this._events[ev];
+				if (!list) return this;
+				const idx = list.findIndex((f) => f === fn || f.listener === fn);
+				if (idx >= 0) list.splice(idx, 1);
+				if (list.length === 0) delete this._events[ev];
+				return this;
+			}
+			removeListener(ev, fn) { return this.off(ev, fn); }
+			removeAllListeners(ev) {
+				if (ev === undefined) this._events = Object.create(null);
+				else delete this._events[ev];
+				return this;
+			}
+			emit(ev, ...args) {
+				const list = this._events[ev];
+				if (!list || list.length === 0) {
+					if (ev === "error") throw (args[0] instanceof Error ? args[0] : new Error("Unhandled error"));
+					return false;
+				}
+				for (const fn of list.slice()) fn.apply(this, args);
+				return true;
+			}
+			listenerCount(ev) { return (this._events[ev] || []).length; }
+			listeners(ev) { return (this._events[ev] || []).map((f) => f.listener || f); }
+			rawListeners(ev) { return (this._events[ev] || []).slice(); }
+			eventNames() { return Object.keys(this._events); }
+		}
+		EventEmitter.defaultMaxListeners = 10;
+		EventEmitter.EventEmitter = EventEmitter;
+		EventEmitter.default = EventEmitter;
+		function getEventListeners(target, name) {
+			if (target && target._events) return target.listeners(name);
+			if (typeof hostGetListeners === "function") return hostGetListeners(target, name);
+			return [];
+		}
+		EventEmitter.getEventListeners = getEventListeners;
+		return EventEmitter;
+	})`)
+	if err != nil {
+		panic(err)
+	}
+	fn, _ := goja.AssertFunction(v)
+	res, err := fn(goja.Undefined(), hostGetListeners)
+	if err != nil {
+		panic(err)
+	}
+	return res.(*goja.Object)
+}
+
+// sharedGlobal is a proxy of the engine's global object g whose names g
+// does not have are the program's globalThis members.
+func (e *engine) sharedGlobal(g *goja.Object) *goja.Object {
+	own := func(key string) bool { return g.Get(key) != nil }
+	p := e.vm.NewProxy(g, &goja.ProxyTrapConfig{
+		Get: func(target *goja.Object, key string, _ goja.Value) goja.Value {
+			if own(key) {
+				return target.Get(key)
+			}
+			return e.toJS(rt.GetProp(rt.GlobalThis, key))
+		},
+		Has: func(target *goja.Object, key string) bool {
+			return own(key) || rt.HasProp(rt.GlobalThis, key)
+		},
+		Set: func(target *goja.Object, key string, val goja.Value, _ goja.Value) bool {
+			if own(key) {
+				return target.Set(key, val) == nil
+			}
+			rt.SetProp(rt.GlobalThis, key, e.toRT(val))
+			return true
+		},
+		DeleteProperty: func(target *goja.Object, key string) bool {
+			if own(key) {
+				return target.Delete(key) == nil
+			}
+			rt.DeleteProp(rt.GlobalThis, key)
+			return true
+		},
+	})
+	return e.vm.ToValue(p).(*goja.Object)
 }
 
 // callJS calls f from the program (a timer, a promise settling): any
@@ -176,6 +405,9 @@ func identityKey(v rt.Value) (any, bool) {
 	switch rv.Kind() {
 	case reflect.Pointer, reflect.Map:
 		return v, true
+	case reflect.Func:
+		// Interface data word is the unique closure/function pointer.
+		return (*[2]uintptr)(unsafe.Pointer(&v))[1], true
 	}
 	return nil, false
 }
@@ -226,6 +458,9 @@ func (e *engine) toJS(v rt.Value) goja.Value {
 		o = e.vm.NewDynamicArray(&rtArray{e: e, v: v})
 	default:
 		o = e.vm.NewDynamicObject(&rtObject{e: e, v: v})
+		if isHostAsyncIterable(v) {
+			_ = o.SetPrototype(e.asyncIterProto)
+		}
 	}
 	if keyed {
 		e.jsOf[key] = o
@@ -310,22 +545,50 @@ type rtObject struct {
 	v rt.Value
 }
 
+func isHostAsyncIterable(v rt.Value) bool {
+	switch v.(type) {
+	case *rt.AsyncGenerator[rt.Value],
+		interface {
+			AsyncIterator() *rt.AsyncGenerator[rt.Value]
+		},
+		interface {
+			AsyncIterator() *rt.AsyncGenerator[string]
+		},
+		interface{ AsyncIteratorDyn() rt.DynIter }:
+		return true
+	}
+	return false
+}
+
 func (o *rtObject) Get(key string) goja.Value {
 	if key == "__esModule" {
 		if _, ok := o.v.(*rt.Object); ok && o.e.isNamespace(o.v) {
 			return o.e.vm.ToValue(true)
 		}
-		return goja.Undefined()
+		return nil
+	}
+	if b, ok := o.v.(*rt.Bytes); ok {
+		switch key {
+		case "buffer":
+			return o.e.vm.ToValue(o.e.vm.NewArrayBuffer(b.Data))
+		case "byteOffset":
+			return o.e.vm.ToValue(0)
+		case "byteLength", "length":
+			return o.e.vm.ToValue(len(b.Data))
+		}
+		if i, err := strconv.Atoi(key); err == nil && i >= 0 && i < len(b.Data) {
+			return o.e.vm.ToValue(int(b.Data[i]))
+		}
 	}
 	if v := rt.GetProp(o.v, key); !rt.IsNullish(v) || rt.HasProp(o.v, key) {
 		return o.e.toJS(v)
 	}
-	if m, ok := o.v.(rt.Methods); ok && m.HasMethod(key) {
-		// A method only callable by name: called on the object.
+	if rt.HasMethod(o.v, key) {
+		// A method callable by name: called on the object.
 		recv := o.v
 		return o.e.function(func(_ goja.Value, args []rt.Value) rt.Value { return rt.CallMethod(recv, key, args...) }, key)
 	}
-	return goja.Undefined()
+	return nil
 }
 
 func (o *rtObject) Set(key string, val goja.Value) bool {
@@ -481,6 +744,19 @@ func (e *engine) toRT(v goja.Value) rt.Value {
 	var r rt.Value
 	if f, ok := goja.AssertFunction(o); ok {
 		r = &jsFunc{e: e, o: o, f: f, this: goja.Undefined()}
+	} else if ab, ok := o.Export().(goja.ArrayBuffer); ok {
+		return rt.BytesFromSlice(ab.Bytes(), false)
+	} else if buf := o.Get("buffer"); buf != nil && !goja.IsUndefined(buf) {
+		if ab, ok := buf.Export().(goja.ArrayBuffer); ok {
+			raw := ab.Bytes()
+			off := int(o.Get("byteOffset").ToInteger())
+			length := int(o.Get("byteLength").ToInteger())
+			if off >= 0 && length >= 0 && off+length <= len(raw) {
+				return rt.BytesFromSlice(raw[off:off+length], false)
+			}
+			return rt.BytesFromSlice(raw, false)
+		}
+		r = &jsObject{e: e, o: o}
 	} else if p, ok := o.Export().(*goja.Promise); ok {
 		r = e.promise(o, p)
 	} else if o.ClassName() == "Array" {
@@ -552,15 +828,26 @@ func (e *engine) promise(o *goja.Object, p *goja.Promise) rt.Value {
 // ---- modules -------------------------------------------------------------
 
 type loader struct {
-	e       *engine
-	virtual rt.Value
-	cache   map[string]*goja.Object
+	e         *engine
+	virtual   rt.Value
+	tryNative bool
+	cache     map[string]*goja.Object
 }
 
 var sourceExts = []string{".ts", ".tsx", ".mts", ".cts", ".js", ".mjs", ".cjs", ".jsx", ".json"}
 
 // require is CommonJS require(spec) from a module in dir.
-func (l *loader) require(dir, spec string) goja.Value {
+// When nativeESM is true (a plain .js/.mjs module with tryNative enabled),
+// a physical node_modules dependency under an ancestor "type":"module"
+// package takes precedence over virtualModules (matching Node's jiti).
+func (l *loader) require(dir, spec string, nativeESM bool) goja.Value {
+	isBare := !filepath.IsAbs(spec) && !strings.HasPrefix(spec, "./") && !strings.HasPrefix(spec, "../") &&
+		spec != "." && spec != ".." && !strings.HasPrefix(spec, "file://") && !strings.HasPrefix(spec, "node:")
+	if nativeESM && l.tryNative && isBare {
+		if f := resolveNativePackage(dir, spec); f != "" {
+			return l.load(f)
+		}
+	}
 	if !rt.IsNullish(l.virtual) && rt.HasProp(l.virtual, spec) {
 		ns := rt.GetProp(l.virtual, spec)
 		if o, ok := ns.(*rt.Object); ok {
@@ -572,10 +859,23 @@ func (l *loader) require(dir, spec string) goja.Value {
 	if name == "process" {
 		return l.e.toJS(node_process.Self())
 	}
+	if name == "events" {
+		return l.e.eventsMod
+	}
+	if name == "module" {
+		return l.moduleBuiltin()
+	}
 	if m, ok := rt.BuiltinModule(name); ok {
 		return l.e.toJS(m)
 	}
-	var file string
+	file := l.resolve(dir, spec)
+	if file == "" {
+		panic(l.e.vm.NewGoError(fmt.Errorf("Cannot find module '%s' from '%s'", spec, dir)))
+	}
+	return l.load(file)
+}
+
+func (l *loader) resolve(dir, spec string) string {
 	if strings.HasPrefix(spec, "file://") {
 		if u, err := url.Parse(spec); err == nil {
 			spec = u.Path
@@ -586,14 +886,90 @@ func (l *loader) require(dir, spec string) goja.Value {
 		if !filepath.IsAbs(p) {
 			p = filepath.Join(dir, spec)
 		}
-		file = resolveFile(p)
-	} else {
-		file = resolvePackage(dir, spec)
+		return resolveFile(p)
 	}
-	if file == "" {
-		panic(l.e.vm.NewGoError(fmt.Errorf("Cannot find module '%s' from '%s'", spec, dir)))
+	return resolvePackage(dir, spec)
+}
+
+// moduleBuiltin returns the node:module builtin wired to this loader.
+func (l *loader) moduleBuiltin() *goja.Object {
+	vm := l.e.vm
+	mod := vm.NewObject()
+	createReq := func(c goja.FunctionCall) goja.Value {
+		base := c.Argument(0).String()
+		if strings.HasPrefix(base, "file://") {
+			if u, err := url.Parse(base); err == nil {
+				base = u.Path
+			}
+		}
+		baseDir := filepath.Dir(base)
+		req := vm.ToValue(func(rc goja.FunctionCall) goja.Value {
+			return l.require(baseDir, rc.Argument(0).String(), false)
+		}).(*goja.Object)
+		req.Set("resolve", func(rc goja.FunctionCall) goja.Value {
+			spec := rc.Argument(0).String()
+			if f := l.resolve(baseDir, spec); f != "" {
+				return vm.ToValue(f)
+			}
+			panic(vm.NewGoError(fmt.Errorf("Cannot find module '%s' from '%s'", spec, baseDir)))
+		})
+		req.Set("cache", vm.NewObject())
+		return req
 	}
-	return l.load(file)
+	mod.Set("createRequire", createReq)
+	mod.Set("isBuiltin", func(c goja.FunctionCall) goja.Value {
+		name := strings.TrimPrefix(c.Argument(0).String(), "node:")
+		if name == "process" || name == "events" || name == "module" {
+			return vm.ToValue(true)
+		}
+		_, ok := rt.BuiltinModule(name)
+		return vm.ToValue(ok)
+	})
+	mod.Set("default", mod)
+	return mod
+}
+
+// resolveNativePackage checks whether dir sits under a package.json with
+// "type":"module" whose own node_modules provides spec.
+func resolveNativePackage(dir, spec string) string {
+	for d := dir; ; d = filepath.Dir(d) {
+		data, err := os.ReadFile(filepath.Join(d, "package.json"))
+		if err == nil {
+			var pj struct {
+				Type string `json:"type"`
+			}
+			if json.Unmarshal(data, &pj) == nil && pj.Type == "module" {
+				pkg, sub := splitPackageSpec(spec)
+				root := filepath.Join(d, "node_modules", pkg)
+				if st, err := os.Stat(root); err == nil && st.IsDir() {
+					if f := packageEntry(root, sub); f != "" {
+						return f
+					}
+					if f := resolveFile(filepath.Join(root, sub)); f != "" {
+						return f
+					}
+				}
+			}
+			return ""
+		}
+		if filepath.Dir(d) == d {
+			return ""
+		}
+	}
+}
+
+func splitPackageSpec(spec string) (pkg, sub string) {
+	pkg, sub = spec, "."
+	parts := strings.SplitN(spec, "/", 3)
+	if strings.HasPrefix(spec, "@") && len(parts) >= 2 {
+		pkg = parts[0] + "/" + parts[1]
+		if len(parts) == 3 {
+			sub = "./" + parts[2]
+		}
+	} else if i := strings.IndexByte(spec, '/'); i >= 0 {
+		pkg, sub = spec[:i], "./"+spec[i+1:]
+	}
+	return pkg, sub
 }
 
 func resolveFile(p string) string {
@@ -629,16 +1005,7 @@ func resolveFile(p string) string {
 
 // resolvePackage finds a bare specifier in the node_modules folders above dir.
 func resolvePackage(dir, spec string) string {
-	pkg, sub := spec, "."
-	parts := strings.SplitN(spec, "/", 3)
-	if strings.HasPrefix(spec, "@") && len(parts) >= 2 {
-		pkg = parts[0] + "/" + parts[1]
-		if len(parts) == 3 {
-			sub = "./" + parts[2]
-		}
-	} else if i := strings.IndexByte(spec, '/'); i >= 0 {
-		pkg, sub = spec[:i], "./"+spec[i+1:]
-	}
+	pkg, sub := splitPackageSpec(spec)
 	for d := dir; ; d = filepath.Dir(d) {
 		root := filepath.Join(d, "node_modules", pkg)
 		if st, err := os.Stat(root); err == nil && st.IsDir() {
@@ -737,14 +1104,18 @@ func (l *loader) load(file string) goja.Value {
 		return v
 	}
 	code := transform(file, string(src))
-	fn, err := vm.RunScript(file, "(function(exports, require, module, __filename, __dirname){"+code+"\n})")
+	// Extra block lets ESM modules declare `const __dirname` / `const __filename`
+	// without colliding with the CommonJS wrapper parameters.
+	fn, err := vm.RunScript(file, "(function(exports, require, module, __filename, __dirname, __pi_globalThis){{"+code+"\n}})")
 	if err != nil {
 		panic(err)
 	}
 	f, _ := goja.AssertFunction(fn)
 	dir := filepath.Dir(file)
-	req := func(c goja.FunctionCall) goja.Value { return l.require(dir, c.Argument(0).String()) }
-	if _, err := f(goja.Undefined(), module.Get("exports"), vm.ToValue(req), module, vm.ToValue(file), vm.ToValue(dir)); err != nil {
+	ext := filepath.Ext(file)
+	nativeESM := ext == ".js" || ext == ".mjs"
+	req := func(c goja.FunctionCall) goja.Value { return l.require(dir, c.Argument(0).String(), nativeESM) }
+	if _, err := f(goja.Undefined(), module.Get("exports"), vm.ToValue(req), module, vm.ToValue(file), vm.ToValue(dir), l.e.global); err != nil {
 		panic(err)
 	}
 	return module.Get("exports")
@@ -765,12 +1136,14 @@ func transform(file, src string) string {
 	r := api.Transform(src, api.TransformOptions{
 		Loader:     loader,
 		Format:     api.FormatCommonJS,
-		Target:     api.ES2020,
+		Target:     api.ES2017,
 		Sourcefile: file,
 		Define: map[string]string{
 			"import.meta.url":      jsonString(fileURL),
 			"import.meta.filename": jsonString(file),
 			"import.meta.dirname":  jsonString(filepath.Dir(file)),
+			"globalThis":           "__pi_globalThis",
+			"global":               "__pi_globalThis",
 		},
 	})
 	if len(r.Errors) > 0 {

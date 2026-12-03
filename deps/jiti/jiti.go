@@ -1,11 +1,6 @@
-// Package jiti binds `jiti` and `jiti/static` (`createJiti`) to an extension loader.
-//
-// By default (without `-tags goja`), extensions are loaded via a Node.js subprocess
-// bridge (matching PiG's extension host model) so external JS/TS extensions have full
-// Node/npm compatibility with zero runtime overhead when no extensions are loaded.
-//
-// Building with `-tags goja` swaps in an embedded github.com/dop251/goja JS engine
-// for standalone single-binary execution with no external Node.js binary required.
+// Package jiti binds `jiti` and `jiti/static` (`createJiti`) to an extension
+// loader that runs extensions in-process on an embedded JS engine (goja, with
+// esbuild transforming TypeScript): no Node.js binary is needed (engine.go).
 package jiti
 
 import (

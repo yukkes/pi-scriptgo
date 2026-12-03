@@ -10,11 +10,6 @@ import (
 )
 
 func TestJitiExtensionLoader(t *testing.T) {
-	if jiti.EngineName == "node-bridge" {
-		if _, err := os.Stat("/home/yuker/.local/node/node-v24.22.3-linux-x64/bin/node"); err == nil {
-			t.Setenv("PI_NODE_BIN", "/home/yuker/.local/node/node-v24.22.3-linux-x64/bin/node")
-		}
-	}
 
 	extFile := filepath.Join(t.TempDir(), "sample-ext.mjs")
 	extSrc := `export default function(pi) {
@@ -50,6 +45,6 @@ func TestJitiExtensionLoader(t *testing.T) {
 	rt.Drain()
 
 	if registeredFlag != "demo-flag" || registeredCmd != "demo-cmd" {
-		t.Fatalf("jiti(%s) did not register expected flag/cmd: flag=%q cmd=%q", jiti.EngineName, registeredFlag, registeredCmd)
+		t.Fatalf("jiti did not register expected flag/cmd: flag=%q cmd=%q", registeredFlag, registeredCmd)
 	}
 }

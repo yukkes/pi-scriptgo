@@ -47,6 +47,9 @@ const scripts = {
 		{ name: "bash", args: { command: "seq 1 3000" } },
 		{ name: "read", args: { path: "seed.txt" } },
 	],
+	ext: [
+		{ name: "greet", args: { who: "Pi" } },
+	],
 };
 
 function plan(userText, toolResults) {

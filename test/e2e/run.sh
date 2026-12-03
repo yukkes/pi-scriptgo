@@ -270,6 +270,34 @@ templates_skills() {
 }
 check_templates_skills() { expect req/req1.json 'greet world warmly'; expect req/req2.json 'A demo skill'; expect req/req3.json 'Do demo things'; }
 
+extensions() {
+	cat > "$CWD/demo-ext.ts" <<'TS'
+import { Type } from "@earendil-works/pi-ai";
+import { defineTool, type ExtensionAPI } from "@earendil-works/pi-coding-agent";
+
+export default function (pi: ExtensionAPI) {
+	pi.registerFlag("ext-greeting", { description: "Greeting word", type: "string", default: "Hello" });
+	pi.registerTool(
+		defineTool({
+			name: "greet",
+			label: "Greet",
+			description: "Greet someone by name",
+			parameters: Type.Object({ who: Type.String() }),
+			async execute(_id, params) {
+				const word = String(pi.getFlag("ext-greeting") ?? "Hello");
+				return {
+					content: [{ type: "text", text: `${word}, ${params.who}!` }],
+					details: { word, who: params.who },
+				};
+			},
+		}),
+	);
+}
+TS
+	pi -p $M -e "$CWD/demo-ext.ts" --ext-greeting "Ahoy" "SCRIPT:ext"
+}
+check_extensions() { expect 1.code '^0$'; expect 1.out '^done: Ahoy, Pi!$'; }
+
 # ---- other CLI entry points ---------------------------------------------------
 
 cli_misc() {
@@ -342,7 +370,7 @@ check_tui_resume() { expect 2.screen1.txt 'earlier question'; }
 ALL=(text tool_call stdin fs_tools tool_errors parallel_tools big_output json_mode thinking http_error
 	api_resp_text api_resp_tool api_resp_fs api_resp_think api_anth_text api_anth_tool api_anth_fs api_anth_think
 	api_goog_text api_goog_tool api_goog_fs api_goog_think
-	session_continue session_flags export_html system_prompt tool_flags file_args templates_skills cli_misc rpc
+	session_continue session_flags export_html system_prompt tool_flags file_args templates_skills extensions cli_misc rpc
 	markdown emoji tui_basic tui_tool tui_think tui_markdown tui_emoji tui_slash tui_model tui_editor tui_resume)
 ONLY=("$@")
 JOBS=${JOBS:-$(nproc)}
