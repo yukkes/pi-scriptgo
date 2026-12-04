@@ -1,0 +1,63 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      pi_version:
+        description: "Upstream Pi release version to build and verify (e.g. 1.7.0, 1.8.0)"
+        required: false
+        default: "1.8.0"
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-and-verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      PI_VERSION: ${{ inputs.pi_version || '1.8.0' }}
+    steps:
+      - name: Checkout pi-scriptgo
+        uses: actions/checkout@v4
+        with:
+          path: pi-scriptgo
+
+      - name: Checkout scriptgo
+        uses: actions/checkout@v4
+        with:
+          repository: yukkes/scriptgo
+          path: scriptgo
+          submodules: recursive
+
+      - name: Setup Go
+        uses: actions/setup-go@v5
+        with:
+          go-version-file: pi-scriptgo/go.mod
+          cache-dependency-path: |
+            pi-scriptgo/go.sum
+            scriptgo/go.sum
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+
+      - name: Build and verify Pi ${{ env.PI_VERSION }} (zero patches)
+        working-directory: pi-scriptgo
+        run: scripts/build-version.sh "$PI_VERSION" --prepare --verify -trimpath
+
+      - name: Run adapter and transpiler unit tests
+        working-directory: pi-scriptgo
+        run: go test ./deps/...
+
+      - name: Verify macOS and Windows cross-compilation
+        working-directory: pi-scriptgo
+        run: |
+          CGO_ENABLED=0 GOOS=darwin GOARCH=arm64 OUT=.work/bin/pi-darwin-arm64 scripts/build-pi.sh -trimpath -ldflags='-s -w'
+          CGO_ENABLED=0 GOOS=windows GOARCH=amd64 OUT=.work/bin/pi-windows-amd64.exe scripts/build-pi.sh -trimpath -ldflags='-s -w'
+          rm -f .work/bin/pi-darwin-arm64 .work/bin/pi-windows-amd64.exe

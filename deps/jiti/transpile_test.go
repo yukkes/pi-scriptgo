@@ -125,7 +125,11 @@ export default async function main() {
 // file in Pi's bundled examples/extensions directory transpiles cleanly and
 // compiles under goja with zero syntax errors.
 func TestTranspileAllPiExampleExtensions(t *testing.T) {
-	extDir := filepath.Join("..", "..", ".work", "pi-1.7.0", "packages", "coding-agent", "examples", "extensions")
+	ver := os.Getenv("PI_VERSION")
+	if ver == "" {
+		ver = "1.7.0"
+	}
+	extDir := filepath.Join("..", "..", ".work", "pi-"+ver, "packages", "coding-agent", "examples", "extensions")
 	if _, err := os.Stat(extDir); err != nil {
 		t.Skip("upstream pi examples/extensions not present")
 	}

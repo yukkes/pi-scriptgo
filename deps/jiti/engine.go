@@ -16,6 +16,7 @@ import (
 	node_fetch "scriptgo/rt/node/fetch"
 	_ "scriptgo/rt/node/net"
 	node_process "scriptgo/rt/node/process"
+	_ "scriptgo/rt/node/util"
 )
 
 // The goja backend runs extensions in-process on an embedded JS engine: each

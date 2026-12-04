@@ -1,0 +1,172 @@
+name: Track Upstream Pi
+
+on:
+  schedule:
+    # Daily check at 06:00 UTC (Linux-only per PLAN.md §5.1 cost guardrails)
+    - cron: "0 6 * * *"
+  workflow_dispatch:
+    inputs:
+      pi_version:
+        description: "Specific upstream Pi version (leave empty to auto-detect latest tag)"
+        required: false
+        default: ""
+      publish_release:
+        description: "Publish GitHub Release with cross-compiled binaries on success"
+        type: boolean
+        default: true
+
+permissions:
+  contents: write
+  issues: write
+
+concurrency:
+  group: track-upstream
+  cancel-in-progress: false
+
+jobs:
+  check-upstream:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      version: ${{ steps.detect.outputs.version }}
+      should_build: ${{ steps.detect.outputs.should_build }}
+    steps:
+      - name: Detect latest upstream Pi release tag
+        id: detect
+        env:
+          GH_TOKEN: ${{ github.token }}
+          INPUT_VERSION: ${{ inputs.pi_version }}
+        run: |
+          if [ -n "$INPUT_VERSION" ]; then
+            VERSION="${INPUT_VERSION#v}"
+            echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+            echo "should_build=true" >> "$GITHUB_OUTPUT"
+            echo "Manual build requested for Pi v$VERSION"
+            exit 0
+          fi
+          TAG=$(git ls-remote --tags --refs https://github.com/earendil-works/pi 'refs/tags/v*' \
+            | awk '{print $2}' \
+            | sed 's|refs/tags/||' \
+            | grep -E '^v[0-9]+\.[0-9]+\.[0-9]+$' \
+            | sort -V \
+            | tail -n 1)
+          if [ -z "$TAG" ]; then
+            echo "No upstream semver tags found" >&2
+            exit 1
+          fi
+          VERSION="${TAG#v}"
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          if gh release view "$TAG" --repo "${{ github.repository }}" >/dev/null 2>&1; then
+            echo "Release $TAG already exists; skipping."
+            echo "should_build=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "New upstream tag detected: $TAG"
+            echo "should_build=true" >> "$GITHUB_OUTPUT"
+          fi
+
+  build-and-release:
+    needs: check-upstream
+    if: needs.check-upstream.outputs.should_build == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 55
+    env:
+      PI_VERSION: ${{ needs.check-upstream.outputs.version }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - name: Checkout pi-scriptgo
+        uses: actions/checkout@v4
+        with:
+          path: pi-scriptgo
+
+      - name: Checkout scriptgo
+        uses: actions/checkout@v4
+        with:
+          repository: yukkes/scriptgo
+          path: scriptgo
+          submodules: recursive
+
+      - name: Setup Go
+        uses: actions/setup-go@v5
+        with:
+          go-version-file: pi-scriptgo/go.mod
+          cache-dependency-path: |
+            pi-scriptgo/go.sum
+            scriptgo/go.sum
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+
+      - name: Run zero-patch build and full verification
+        id: build
+        working-directory: pi-scriptgo
+        run: |
+          set -o pipefail
+          mkdir -p .work
+          scripts/build-version.sh "$PI_VERSION" --prepare --verify -trimpath 2>&1 | tee .work/upstream-build.log
+          go test ./deps/... 2>&1 | tee -a .work/upstream-build.log
+
+      - name: Build stripped release binaries (Linux, macOS, Windows)
+        if: success() && (github.event_name == 'schedule' || inputs.publish_release == true)
+        working-directory: pi-scriptgo
+        run: |
+          mkdir -p dist
+          for target in "linux amd64" "linux arm64" "darwin amd64" "darwin arm64" "windows amd64"; do
+            set -- $target
+            GOOS=$1
+            GOARCH=$2
+            EXT=""
+            if [ "$GOOS" = "windows" ]; then EXT=".exe"; fi
+            OUT="dist/pi-v${PI_VERSION}-${GOOS}-${GOARCH}${EXT}"
+            echo "Building $OUT..."
+            CGO_ENABLED=0 GOOS="$GOOS" GOARCH="$GOARCH" OUT="$OUT" \
+              scripts/build-pi.sh -trimpath -ldflags='-s -w'
+          done
+          (cd dist && sha256sum pi-v${PI_VERSION}-* > SHA256SUMS.txt)
+          ls -lh dist/
+
+      - name: Publish GitHub Release
+        if: success() && (github.event_name == 'schedule' || inputs.publish_release == true)
+        working-directory: pi-scriptgo
+        run: |
+          TAG="v${PI_VERSION}"
+          if gh release view "$TAG" --repo "${{ github.repository }}" >/dev/null 2>&1; then
+            gh release upload "$TAG" dist/* --clobber --repo "${{ github.repository }}"
+          else
+            gh release create "$TAG" dist/* \
+              --repo "${{ github.repository }}" \
+              --title "Pi ${TAG} (pi-scriptgo)" \
+              --notes "Automated zero-patch Go build of upstream [Pi ${TAG}](https://github.com/earendil-works/pi/releases/tag/${TAG}). All Milestone 2 gates (size, startup latency, idle TUI RSS), extension smoke tests (no Node.js), and E2E scenarios passed."
+          fi
+
+      - name: Open tracking issue on failure
+        if: failure()
+        working-directory: pi-scriptgo
+        run: |
+          TITLE="Upstream tracking failed for Pi v${PI_VERSION}"
+          TAIL=""
+          if [ -f .work/upstream-build.log ]; then
+            TAIL=$(tail -n 80 .work/upstream-build.log)
+          fi
+          BODY=$(cat <<EOF
+          Automated zero-patch build/verification failed for upstream Pi \`v${PI_VERSION}\`.
+
+          - Workflow run: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+
+          <details>
+          <summary>Last 80 lines of build log</summary>
+
+          \`\`\`
+          ${TAIL}
+          \`\`\`
+
+          </details>
+          EOF
+          )
+          EXISTING=$(gh issue list --repo "${{ github.repository }}" --state open --search "\"${TITLE}\" in:title" --json number --jq '.[0].number // empty')
+          if [ -n "$EXISTING" ]; then
+            gh issue comment "$EXISTING" --repo "${{ github.repository }}" --body "$BODY"
+          else
+            gh issue create --repo "${{ github.repository }}" --title "$TITLE" --body "$BODY"
+          fi

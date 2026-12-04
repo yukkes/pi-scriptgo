@@ -3,6 +3,7 @@ package deps_test
 import (
 	"bytes"
 	"encoding/json"
+	"os"
 	"os/exec"
 	"path/filepath"
 	"strings"
@@ -41,7 +42,11 @@ func nodeBin(t *testing.T) string {
 func runNodePi(t *testing.T, script string) string {
 	t.Helper()
 	node := nodeBin(t)
-	piRoot, err := filepath.Abs("../.work/pi-1.7.0")
+	ver := os.Getenv("PI_VERSION")
+	if ver == "" {
+		ver = "1.7.0"
+	}
+	piRoot, err := filepath.Abs(filepath.Join("..", ".work", "pi-"+ver))
 	if err != nil {
 		t.Fatal(err)
 	}

@@ -12,21 +12,26 @@ Automated zero-patch Go port of [Pi Coding Agent](https://github.com/earendil-wo
   - **Category B (Synced pure-Go packages from PiG)**: 209 files mechanically synced via `scripts/sync-pig.mjs` with `deps/LICENSE.PiG` and SHA-256 `deps/SOURCE` manifest, providing `yaml`, `minimatch`, `diff`, `semver`, `ignore`, `cross-spawn`, `hosted-git-info`, `marked`, `marked-cjk-friendly`, `get-east-asian-width`, `lovely-mermaid`, `typebox`, `partial-json`, `chalk`, and `highlight.js` 10.7.3 (PiG's Go port of its engine, with grammar snapshots generated from the Pi release by `scripts/gen-hljs-grammars.mjs`).
   - **Category C (Custom thin HTTP/SSE LLM adapters)**: Direct `net/http` + shared SSE parser (`deps/llmsse`) for `openai`, `@anthropic-ai/sdk`, and `@google/genai` — no bulky official Go SDKs.
   - **Category D (Runtime extensions `jiti`)**: extensions run in-process on an embedded engine (goja with a built-in lightweight TypeScript stripper and ESM/async-generator lowering; `deps/jiti/engine.go`, `deps/jiti/transpile.go`): no Node.js or esbuild needed.
-- **Verified standalone binary**: Full `pi` binary compiles to **19.56 MB `.text`** (below PiG's 25.8 MB baseline; **42 MB stripped**), passing all 43 E2E scenarios, 77/77 bundled example extensions with no Node.js binary on `PATH`, and 99%+ of upstream Vitest suites across `tui`, `agent`, `schema`, `ai`, and `coding-agent`.
+- **Verified standalone binary**: Full `pi` binary compiles cleanly with **0 patches** across Pi **1.5.0, 1.6.0, 1.7.0, and 1.8.0** to **18.2–18.7 MiB `.text`** (19.1–19.6 MB, below PiG's 25.8 MB baseline; **40–41 MiB stripped**), **75–89 ms** `--version` latency, and **63–66 MiB** idle TUI RSS (3 s), passing all 43 E2E scenarios, 77/77 bundled example extensions with no Node.js binary on `PATH`, `darwin/arm64` + `windows/amd64` cross-builds, and 99%+ of upstream Vitest suites across `tui`, `agent`, `schema`, `ai`, and `coding-agent`.
 
 ## Repository Layout
 
 - `scriptgo.json` — Workspace and external npm package binding configuration.
 - `deps/` — Thin Go binding adapters, synced PiG pure-Go packages (`deps/pig/`), `deps/LICENSE.PiG`, `deps/SOURCE`, and `deps/BINDGEN_SURFACE.txt`.
-- `scripts/` — Automation scripts (`prepare-src.mjs`, `scan.mjs`, `sync-pig.mjs`, `build-pi.sh`).
+- `scripts/` — Automation scripts (`prepare-src.mjs`, `scan.mjs`, `sync-pig.mjs`, `build-pi.sh`, `check-gates.sh`, `build-version.sh`).
+- `.github/workflows/` — Linux CI (`ci.yml`) and daily upstream Pi release tracker (`track-upstream.yml`).
 - `test/` & `*_test.go` — Node 24 parity tests and adapter test suites.
 - [`PLAN.md`](PLAN.md) — Architecture, dependency mapping, targets, and CI design.
 
 ## Quick Start
 
-Requires Go 1.26+, Node.js 24+, and a sibling checkout of [`scriptgo`](https://github.com/yukkes/scriptgo) (or `SCRIPTGO=/path/to/scriptgo`).
+Requires Go 1.27+, Node.js 24+, and a sibling checkout of [`scriptgo`](https://github.com/yukkes/scriptgo) (or `SCRIPTGO=/path/to/scriptgo`).
 
 ```bash
+# One-command zero-patch build + full verification for any upstream Pi tag (e.g. 1.5.0–1.8.0)
+scripts/build-version.sh 1.8.0 --prepare --verify -trimpath
+
+# Or run individual steps manually:
 # 1. Fetch upstream Pi source (zero patches)
 node scripts/prepare-src.mjs 1.7.0
 
@@ -39,9 +44,9 @@ scriptgo build -c scriptgo.json -o .
 # 4. Build the standalone pi binary (DCE-clean goja build via -modfile)
 scripts/build-pi.sh
 
-# 5. Run adapter, extension, and E2E tests
+# 5. Run gate, adapter, extension, and E2E tests
+scripts/check-gates.sh --with-scan
 go test -v ./deps/...
-go test -v ./deps/jiti
 test/extensions/run.sh
 test/e2e/run.sh
 ```

@@ -67,6 +67,11 @@
 			"alias": "bind_mermaid",
 			"dynamic": ["render"]
 		},
+		"grok-mermaid": {
+			"package": "pi-scriptgo/deps/lovely-mermaid",
+			"alias": "bind_grok_mermaid",
+			"dynamic": ["render"]
+		},
 		"chalk": {
 			"package": "pi-scriptgo/deps/chalk",
 			"alias": "bind_chalk",

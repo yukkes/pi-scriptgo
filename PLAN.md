@@ -2,7 +2,7 @@
 
 Automatically compile Pi Coding Agent (`@earendil-works/pi-coding-agent`) into a native Go binary using [`scriptgo`](https://github.com/yukkes/scriptgo) and Go libraries shared with [PiG](https://github.com/MichaelKinsy/PiG).
 
-**Status**: Milestone 1 (`tui` package) builds with 0 patches, passes 100% Node 24 parity, and measures 1.81× PiG's unstripped `.text` size (within the 2× gate). All 4 dependency adapter categories (A–D) are implemented and verified, and `scriptgo build` succeeds with zero errors across all 8 workspace packages (633 files) of Pi 1.7.0. Next up: finishing full-workspace `go build`, Milestone 2 E2E + size/performance verification, and automated upstream tracking CI.
+**Status**: Milestone 1 (`tui`) and Milestone 2 (full standalone `pi` binary, gates, cross-compilation, and automated upstream tracking CI) are **complete**. The exact same zero-patch pipeline builds and passes across Pi **1.5.0, 1.6.0, 1.7.0, and 1.8.0** (0 patches, 0 scan blockers, `18.2–18.7 MiB` `.text` vs PiG's `25.8 MB` baseline, `75–89 ms` `--version`, `63–66 MiB` idle TUI RSS, 77/77 extensions with no Node.js, 43/43 E2E scenarios, plus `darwin/arm64` and `windows/amd64` cross-builds).
 
 ## Principles
 
@@ -49,11 +49,15 @@ Automatically compile Pi Coding Agent (`@earendil-works/pi-coding-agent`) into a
 ## 2. Repository Structure
 
 ```
-scripts/prepare-src.mjs   Fetch upstream Pi tag into .work/pi-<version> (zero patches)
-scripts/scan.mjs          Run scriptgo scan across Pi packages
-scripts/sync-pig.mjs      Mechanically sync pure-Go packages from pinned PiG commit
-deps/                     Thin Go binding adapters, deps/pig/ synced files, LICENSE.PiG, SOURCE
-scriptgo.json             Workspace layout and npm-to-Go binding configuration
+scripts/prepare-src.mjs     Fetch upstream Pi tag into .work/pi-<version> (zero patches)
+scripts/scan.mjs            Run scriptgo scan across Pi packages
+scripts/sync-pig.mjs        Mechanically sync pure-Go packages from pinned PiG commit
+scripts/build-pi.sh         Build standalone pi binary with DCE-clean goja -modfile
+scripts/check-gates.sh      Verify .text/binary size, --version latency, idle TUI RSS, and scan/bindgen
+scripts/build-version.sh    End-to-end zero-patch build and verification for any Pi release tag
+deps/                       Thin Go binding adapters, deps/pig/ synced files, LICENSE.PiG, SOURCE
+.github/workflows/          CI and daily upstream Pi tracking / release automation
+scriptgo.json               Workspace layout and npm-to-Go binding configuration
 ```
 
 `scriptgo` is resolved via `$SCRIPTGO` or built from the sibling `../scriptgo` checkout.
@@ -83,9 +87,9 @@ scriptgo.json             Workspace layout and npm-to-Go binding configuration
 | `ignore` | `deps/ignore` → `deps/pig/ignorerules` | B |
 | `cross-spawn` | `deps/cross-spawn` → `deps/pig/crossspawn` | B |
 | `hosted-git-info` | `deps/hosted-git-info` (from PiG `coding/source/hostedgit.go`) | B |
-| `lovely-mermaid` | `deps/lovely-mermaid` → `deps/pig/mermaid` | B |
+| `lovely-mermaid`, `grok-mermaid` | `deps/lovely-mermaid` → `deps/pig/mermaid` | B |
 | `marked`, `marked-cjk-friendly` | `deps/marked`, `deps/marked-cjk-friendly` (from PiG `tui/markdown_marked*`) | B |
-| `highlight.js` | `deps/hljs` (`github.com/alecthomas/chroma/v2`) | B |
+| `highlight.js` | `deps/hljs` → `deps/pig/hljs` (PiG's Go port of highlight.js 10.7.3 + grammars from `scripts/gen-hljs-grammars.mjs`) | B |
 | `get-east-asian-width` | `deps/get-east-asian-width` → `deps/pig/widthx` | B |
 | `chalk` | `deps/chalk` (from PiG `coding/cli/chalk_color.go`) | B |
 | `typebox`, `typebox/compile` | `deps/typebox` → `deps/pig/typebox` + `deps/pig/schema` | B |
@@ -95,15 +99,15 @@ scriptgo.json             Workspace layout and npm-to-Go binding configuration
 
 ## 4. Success Criteria and Stop Conditions
 
-| Metric | Target | Stop Condition |
-|---|---|---|
-| Patches to Pi TS source | **0** | Unavoidable Pi-specific patch remains |
-| Supported versions | Pi `1.5.0`–`1.7.0` and future tags | — |
-| Machine code (`.text`) | **≤ 40 MB** (PiG baseline: 25.8 MB) | Projected > 80 MB |
-| Binary size | **≤ 60 MB** | Projected > 100 MB |
-| Idle TUI RSS (3 s) | **≤ 80 MB** | ≥ 115 MB (Bun baseline) |
-| `--version` startup time | **≤ 200 ms** | > 500 ms |
-| CI build | Standard GitHub Linux runner (4 vCPU, 16 GB), ≤ 60 min, deterministic | Exceeds 16 GB RAM |
+| Metric | Target | Achieved (Pi 1.5.0–1.8.0) | Stop Condition |
+|---|---|---|---|
+| Patches to Pi TS source | **0** | **0** across 1.5.0, 1.6.0, 1.7.0, 1.8.0 | Unavoidable Pi-specific patch remains |
+| Supported versions | Pi `1.5.0`–`1.7.0` and future tags | **1.5.0, 1.6.0, 1.7.0, 1.8.0** verified | — |
+| Machine code (`.text`) | **≤ 40 MB** (PiG baseline: 25.8 MB) | **18.2–18.7 MiB** (19.1–19.6 MB) | Projected > 80 MB |
+| Binary size | **≤ 60 MB** | **40.2–41.3 MiB** stripped (`56.5–58.0 MiB` unstripped) | Projected > 100 MB |
+| Idle TUI RSS (3 s) | **≤ 80 MB** | **63.3–65.5 MiB** | ≥ 115 MB (Bun baseline) |
+| `--version` startup time | **≤ 200 ms** | **75–89 ms** median | > 500 ms |
+| CI build | Standard GitHub Linux runner (4 vCPU, 16 GB), ≤ 60 min, deterministic | `.github/workflows/ci.yml` + `track-upstream.yml` (cross-compiles Linux/macOS/Windows) | Exceeds 16 GB RAM |
 
 ## 5. CI Design
 
