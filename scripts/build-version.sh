@@ -61,9 +61,9 @@ if [ -f "$PI_DIR/packages/ai/catalog/generate.ts" ] && [ ! -d "$PI_DIR/packages/
 	(cd "$PI_DIR/packages/ai" && node catalog/generate.ts --strict --data-only)
 fi
 
-# Build scriptgo CLI if not provided.
-SCRIPTGO="${SCRIPTGO:-$ROOT/.work/bin/scriptgo}"
-if [ ! -x "$SCRIPTGO" ]; then
+# Build scriptgo CLI from ../scriptgo unless SCRIPTGO is explicitly overridden.
+if [ -z "${SCRIPTGO:-}" ]; then
+	SCRIPTGO="$ROOT/.work/bin/scriptgo"
 	mkdir -p "$(dirname "$SCRIPTGO")"
 	(cd "$ROOT/../scriptgo" && go build -o "$SCRIPTGO" ./gen/cmd/scriptgo)
 fi
