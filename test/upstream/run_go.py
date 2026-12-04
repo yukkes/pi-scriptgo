@@ -12,7 +12,7 @@ UPSTREAM_JOBS sets the parallelism (default: half the CPUs), UPSTREAM_FILE_TIMEO
 the seconds one file may take (default 300).
 """
 
-import concurrent.futures, json, os, re, resource, subprocess, sys
+import concurrent.futures, json, os, re, resource, shutil, subprocess, sys, tempfile
 
 pkg, out, files = sys.argv[1], os.path.abspath(sys.argv[2]), sys.argv[3:]
 # Tests run where vitest runs them: the package's directory in the Pi
@@ -37,14 +37,18 @@ def run(name):
     for p in (res, log):
         if os.path.exists(p):
             os.remove(p)
-    env = dict(os.environ, UPSTREAM_RESULTS=res, UPSTREAM_SKIP_FILE=skip_file, GOMEMLIMIT="2GiB")
+    home_dir = tempfile.mkdtemp(prefix="pi-upstream-home-")
+    env = dict(os.environ, HOME=home_dir, UPSTREAM_RESULTS=res, UPSTREAM_SKIP_FILE=skip_file, GOMEMLIMIT="2GiB")
     pattern = f"^TestUpstream$/^{re.escape(name)}$"
-    with open(log, "w") as f:
-        try:
-            subprocess.run([binary, "-test.run", pattern], cwd=cwd, env=env, stdout=f, stderr=subprocess.STDOUT,
-                           timeout=timeout, preexec_fn=limit)
-        except subprocess.TimeoutExpired:
-            f.write(f"\nupstream: {name} timed out after {timeout}s\n")
+    try:
+        with open(log, "w") as f:
+            try:
+                subprocess.run([binary, "-test.run", pattern], cwd=cwd, env=env, stdout=f, stderr=subprocess.STDOUT,
+                               timeout=timeout, preexec_fn=limit)
+            except subprocess.TimeoutExpired:
+                f.write(f"\nupstream: {name} timed out after {timeout}s\n")
+    finally:
+        shutil.rmtree(home_dir, ignore_errors=True)
     return name
 
 

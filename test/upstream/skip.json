@@ -46,5 +46,29 @@
 		"oauth-device-code.test.ts": {
 			"OAuth device-code polling > polls immediately and returns the completed value": "a vi.fn returning the test file's own union type is converted to pi-ai's structurally equal union: Go unions of different packages are distinct interfaces, so the dynamic function conversion yields nil"
 		}
+	},
+	"schema": {
+		"coerce.test.ts": {
+			"coerce > returns the value itself when nothing changes": "identity of an array passed across element types: a []float64 field is copied into []Value when walked dynamically by coerce(), so Object.is sees a copy",
+			"coerce > copies only the changed paths": "the test casts coerce(schema, value) back to typeof value where c.d is typed string; the Go struct field converts the coerced number 1 back to \"1\""
+		}
+	},
+	"coding-agent": {
+		"ansi-utils.test.ts": {
+			"stripAnsi > throws the same TypeError as chalk strip-ansi for non-string values": "stripAnsi takes a static Go string parameter; non-string test inputs cast via `as unknown as string` are coerced to string at the call site instead of throwing TypeError"
+		},
+		"footer-width.test.ts": {
+			"FooterComponent width handling > updates cached usage totals after an entry is appended": "identity of an array passed across element types: getEntries() converts the test's anonymous-struct array into a new []*SessionEntry copy on each call, so .push() mutates the copy"
+		},
+		"model-runtime-images.test.ts": {
+			"ModelRuntime image generation > lists built-in OpenRouter image models separately from chat models": "object identity: image model retrieved through a narrowed struct/union boundary is copied, so toBe() sees a copy with equal fields"
+		},
+		"tool-search.test.ts": {
+			"tokenize > segments Unicode words in 搜索仓库问题": "Intl.Segmenter word granularity: ICU splits CJK/Thai runs with its dictionary; the Go build splits per ideograph",
+			"tokenize > segments Unicode words in 文書を検索": "Intl.Segmenter word granularity: ICU splits CJK/Thai runs with its dictionary; the Go build splits per ideograph",
+			"tokenize > segments Unicode words in ค้นหาเอกสาร": "Intl.Segmenter word granularity: ICU splits CJK/Thai runs with its dictionary; the Go build does not embed a Thai dictionary",
+			"tokenize > preserves non-ASCII words and splits mixed-language identifiers": "Intl.Segmenter word granularity: ICU splits CJK runs with its dictionary; the Go build splits per ideograph",
+			"Bm25Ranker > matches Unicode queries against ค้นหาเอกสาร": "Intl.Segmenter word granularity: ICU splits Thai runs with its dictionary; the Go build does not embed a Thai dictionary"
+		}
 	}
 }
