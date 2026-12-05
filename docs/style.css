@@ -709,3 +709,126 @@ details[open] summary {
     padding: 1.6rem 1rem 3rem;
   }
 }
+
+
+/* Prevent intrinsic content widths from expanding the page on mobile. */
+.page,
+.hero-inner,
+.layout,
+.layout > *,
+.article,
+.toc {
+  min-width: 0;
+}
+
+.article,
+.hero,
+.footer {
+  overflow-wrap: anywhere;
+}
+
+.article code,
+.metric-value,
+.toc a {
+  overflow-wrap: anywhere;
+}
+
+.diagram-card,
+.diagram-card img,
+.table-wrap,
+.article pre {
+  max-width: 100%;
+}
+
+.diagram-actions {
+  flex-wrap: wrap;
+  white-space: normal;
+}
+
+/* iPhone and other narrow viewports. */
+@media (max-width: 600px) {
+  html {
+    font-size: 15px;
+  }
+
+  .topbar-inner {
+    padding-right: 1rem;
+    padding-left: 1rem;
+    gap: 0.5rem;
+  }
+
+  .topbar-right {
+    gap: 0.5rem;
+  }
+
+  .lang-switch label {
+    padding-right: 0.58rem;
+    padding-left: 0.58rem;
+  }
+
+  .hero h1 {
+    font-size: clamp(1.65rem, 7vw, 2rem);
+    overflow-wrap: anywhere;
+  }
+
+  .hero-lead {
+    font-size: 0.96rem;
+  }
+
+  .metrics-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.6rem;
+  }
+
+  .metric-card {
+    min-width: 0;
+    padding: 0.8rem;
+  }
+
+  .metric-value {
+    font-size: clamp(1.05rem, 4.8vw, 1.3rem);
+  }
+
+  .layout {
+    gap: 1.2rem;
+  }
+
+  .toc {
+    padding: 0.9rem;
+  }
+
+  .article h2 {
+    font-size: 1.35rem;
+  }
+
+  .diagram-card {
+    padding: 0.55rem;
+  }
+
+  .diagram-card figcaption {
+    align-items: flex-start;
+  }
+
+  .diagram-actions {
+    gap: 0.5rem 0.75rem;
+  }
+
+  .table-wrap {
+    -webkit-overflow-scrolling: touch;
+  }
+
+  pre {
+    font-size: 0.78rem;
+    padding: 0.85rem;
+  }
+
+  .footer {
+    padding: 1.5rem 1rem;
+  }
+}
+
+@media (max-width: 380px) {
+  .metrics-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
