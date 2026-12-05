@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>pi-scriptgo — Compiling Pi Coding Agent to Native Go with Zero Patches</title>
-  <meta name="description" content="Technical deep dive into compiling @earendil-works/pi (v1.8.0) from TypeScript into a 41 MiB standalone Go binary with zero upstream patches, using scriptgo.">
+  <title>pi-scriptgo Architecture</title>
+  <meta name="description" content="Technical architecture of pi-scriptgo: zero-patch TypeScript-to-Go compilation of Pi Coding Agent (v1.8.0), static type mapping, cooperative single-token async runtime, DAG package sharding, and linker-DCE optimization.">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -35,18 +35,18 @@
     <section class="hero" id="top">
       <div class="hero-inner">
         <div class="eyebrow">
-          <span data-lang="en">Technical Architecture · Pi 1.8.0 Baseline · Zero-JS Docs</span>
-          <span data-lang="ja">技術解説 · Pi 1.8.0 基準 · JavaScript 不使用ページ</span>
+          <span data-lang="en">Architecture · Pi 1.8.0</span>
+          <span data-lang="ja">アーキテクチャ設計 · Pi 1.8.0</span>
         </div>
 
-        <h1 data-lang="en">Compiling a 638-File TypeScript Coding Agent into Native Go — With Zero Patches</h1>
-        <h1 data-lang="ja">638 ファイルの TypeScript 製コーディングエージェントを、パッチ 0 件でネイティブ Go バイナリにする仕組み</h1>
+        <h1 data-lang="en">pi-scriptgo Architecture</h1>
+        <h1 data-lang="ja">pi-scriptgo アーキテクチャ設計</h1>
 
         <p class="hero-lead" data-lang="en">
-          <strong>pi-scriptgo</strong> mechanically compiles upstream <code>@earendil-works/pi</code> (verified across v1.5.0–v1.8.0) into a single static Go binary using the general-purpose <code>scriptgo</code> TypeScript-to-Go compiler. It produces smaller machine code (<strong>18.51 MiB <code>.text</code></strong>) than a manual Go rewrite while running all 77 bundled TypeScript extensions without Node.js.
+          Technical specification of the zero-patch compilation pipeline that transforms unmodified upstream <code>@earendil-works/pi</code> (638 TypeScript files across 8 workspace packages in v1.8.0) into a single static Go binary via the general-purpose <code>scriptgo</code> compiler. Measured at <strong>18.51 MiB <code>.text</code></strong>, <strong>41.04 MiB stripped</strong>, <strong>85.9 ms</strong> startup, <strong>65.14 MiB</strong> idle TUI RSS, <strong>77/77</strong> bundled extensions without Node.js, and <strong>43/43</strong> E2E scenarios.
         </p>
         <p class="hero-lead" data-lang="ja">
-          <strong>pi-scriptgo</strong> は、汎用 TypeScript-to-Go コンパイラ <code>scriptgo</code> を使い、上流の <code>@earendil-works/pi</code>（v1.5.0〜v1.8.0 検証済）を<strong>ソース改変ゼロ</strong>で単一の静的 Go バイナリへ変換するプロジェクトです。手書きの Go 移植版より小さい機械語サイズ（<strong><code>.text</code> 18.51 MiB</strong>）を達成しつつ、Node.js 未導入環境で 77 本すべての TypeScript 拡張機能を実行できます。
+          上流の <code>@earendil-works/pi</code>（v1.8.0 で 8 ワークスペース・638 TypeScript ファイル）を<strong>ソース改変ゼロ</strong>で単一の静的 Go バイナリへコンパイルする <code>scriptgo</code> / <code>pi-scriptgo</code> パイプラインの技術設計書。実測値は <strong><code>.text</code> 18.51 MiB</strong>、<strong>stripped 41.04 MiB</strong>、起動 <strong>85.9 ms</strong>、待機 TUI RSS <strong>65.14 MiB</strong>、Node.js なしで拡張機能 <strong>77/77</strong>・E2E <strong>43/43</strong> 全件通過。
         </p>
 
         <div class="metrics-grid">
@@ -55,7 +55,7 @@
             <div class="metric-label" data-lang="ja">上流パッチ数</div>
             <div class="metric-value green">0</div>
             <div class="metric-sub" data-lang="en">Pi 1.5.0 – 1.8.0 verified</div>
-            <div class="metric-sub" data-lang="ja">Pi 1.5.0〜1.8.0 で全件通過</div>
+            <div class="metric-sub" data-lang="ja">Pi 1.5.0〜1.8.0 検証済</div>
           </div>
 
           <div class="metric-card">
@@ -68,10 +68,10 @@
 
           <div class="metric-card">
             <div class="metric-label" data-lang="en">Stripped Binary</div>
-            <div class="metric-label" data-lang="ja">バイナリサイズ (stripped)</div>
+            <div class="metric-label" data-lang="ja">バイナリ (stripped)</div>
             <div class="metric-value">41.04 MiB</div>
             <div class="metric-sub" data-lang="en">CGO_ENABLED=0 static</div>
-            <div class="metric-sub" data-lang="ja">CGO_ENABLED=0 単一静的バイナリ</div>
+            <div class="metric-sub" data-lang="ja">CGO_ENABLED=0 単一バイナリ</div>
           </div>
 
           <div class="metric-card">
@@ -86,8 +86,8 @@
             <div class="metric-label" data-lang="en">Extensions &amp; E2E</div>
             <div class="metric-label" data-lang="ja">拡張機能・E2E 検証</div>
             <div class="metric-value green">77/77 · 43/43</div>
-            <div class="metric-sub" data-lang="en">No Node.js binary on PATH</div>
-            <div class="metric-sub" data-lang="ja">Node.js なしで全件パス</div>
+            <div class="metric-sub" data-lang="en">No Node.js on PATH</div>
+            <div class="metric-sub" data-lang="ja">Node.js 未導入環境で全通過</div>
           </div>
         </div>
       </div>
@@ -95,24 +95,24 @@
 
     <div class="layout">
       <aside class="toc" aria-label="Table of contents">
-        <p class="toc-title" data-lang="en">On This Page</p>
+        <p class="toc-title" data-lang="en">Contents</p>
         <p class="toc-title" data-lang="ja">目次</p>
         <ol>
           <li>
-            <a href="#architecture">
-              <span data-lang="en">1. End-to-End Architecture</span>
-              <span data-lang="ja">1. 全体アーキテクチャ</span>
+            <a href="#system-architecture">
+              <span data-lang="en">1. System Architecture</span>
+              <span data-lang="ja">1. システム構成</span>
             </a>
           </li>
           <li>
-            <a href="#compiler-design">
-              <span data-lang="en">2. 1-to-1 Static Codegen</span>
-              <span data-lang="ja">2. 1対1 静的コード生成</span>
+            <a href="#type-mapping">
+              <span data-lang="en">2. Static Codegen &amp; Type Mapping</span>
+              <span data-lang="ja">2. 静的コード生成と型写像</span>
             </a>
           </li>
           <li>
             <a href="#async-scheduler">
-              <span data-lang="en">3. Single-Token Async Loop</span>
+              <span data-lang="en">3. Cooperative Async Scheduler</span>
               <span data-lang="ja">3. 協調型非同期スケジューラ</span>
             </a>
           </li>
@@ -124,56 +124,62 @@
           </li>
           <li>
             <a href="#readability">
-              <span data-lang="en">5. Readable Go Output (Wave 1–4)</span>
-              <span data-lang="ja">5. 生成コード可読性（Wave 1–4）</span>
+              <span data-lang="en">5. Generated Code Readability</span>
+              <span data-lang="ja">5. 生成 Go コードの可読性</span>
             </a>
           </li>
           <li>
             <a href="#npm-bindings">
-              <span data-lang="en">6. 4-Category npm Bindings</span>
-              <span data-lang="ja">6. 外部 npm 依存の 4 分類戦略</span>
+              <span data-lang="en">6. External npm Bindings &amp; DCE</span>
+              <span data-lang="ja">6. npm バインディングと DCE</span>
             </a>
           </li>
           <li>
             <a href="#benchmarks">
-              <span data-lang="en">7. Benchmarks &amp; Zero-Patch CI</span>
-              <span data-lang="ja">7. ベンチマークと追従 CI</span>
+              <span data-lang="en">7. Benchmarks &amp; Binary Layout</span>
+              <span data-lang="ja">7. ベンチマークとバイナリ構成</span>
+            </a>
+          </li>
+          <li>
+            <a href="#verification-ci">
+              <span data-lang="en">8. Verification Gates &amp; CI</span>
+              <span data-lang="ja">8. 検証ゲートと上流追従 CI</span>
             </a>
           </li>
         </ol>
         <p class="toc-note" data-lang="en">
-          Pure HTML + CSS page (0 bytes of JS). All diagrams are generated from <code>.drawio</code> XML sources with embedded round-trip metadata.
+          Baseline: Pi 1.8.0 · Go 1.27+ · typescript-go v7.0.2.
         </p>
         <p class="toc-note" data-lang="ja">
-          このページは Pure HTML + CSS（JS 0 行）で動作しています。全図解は正規 <code>.drawio</code> XML から生成した埋め込み SVG です。
+          基準構成: Pi 1.8.0 · Go 1.27+ · typescript-go v7.0.2
         </p>
       </aside>
 
       <main class="article">
-        <!-- SECTION 1: ARCHITECTURE -->
-        <section id="architecture">
-          <h2 data-lang="en">1. End-to-End Zero-Patch Architecture</h2>
-          <h2 data-lang="ja">1. 全体アーキテクチャ（ゼロパッチ変換パイプライン）</h2>
+        <!-- SECTION 1: SYSTEM ARCHITECTURE -->
+        <section id="system-architecture">
+          <h2 data-lang="en">1. System Architecture</h2>
+          <h2 data-lang="ja">1. システム構成</h2>
 
           <p data-lang="en">
-            Maintaining a manual Go port of a fast-moving TypeScript agent requires rewriting dozens of files every release. Conversely, naive transpilers that rely on heavy AST patches or full monomorphization often produce bloated binaries and brittle forks. <code>pi-scriptgo</code> splits the problem cleanly along a strict boundary:
+            The system enforces a strict architectural separation between a general-purpose compiler (<code>scriptgo</code>) and a project integration layer (<code>pi-scriptgo</code>). No Pi-specific identifier, package name, or rewrite rule exists inside <code>scriptgo</code>; conversely, <code>pi-scriptgo</code> never patches upstream TypeScript files under <code>.work/pi-&lt;version&gt;</code>.
           </p>
           <p data-lang="ja">
-            更新の速い TypeScript 製エージェントを手作業で Go へ移植し続けるのは、毎リリースの追従コストが膨大です。一方で、大量のソースパッチや過度な単相化に頼るトランスパイラはバイナリ肥大や保守破綻を招きます。<code>pi-scriptgo</code> は責務を明確に 2 分割しています。
+            本システムは、汎用コンパイラ（<code>scriptgo</code>）とプロジェクト統合層（<code>pi-scriptgo</code>）の責務を厳格に分離しています。<code>scriptgo</code> 側に Pi 固有の識別子や特別扱いロジックは一切置かず、同時に <code>pi-scriptgo</code> 側も <code>.work/pi-&lt;version&gt;</code> 配下の上流 TypeScript ソースへパッチを当てません。
           </p>
 
           <ul>
             <li data-lang="en">
-              <strong><code>scriptgo</code> (general-purpose compiler):</strong> Embeds <code>microsoft/typescript-go</code> v7.0.2 in-process (zero IPC), compiles any TypeScript workspace directly into idiomatic Go packages, and contains zero Pi-specific logic.
+              <strong><code>scriptgo</code> (Compiler &amp; Runtime):</strong> Embeds <code>microsoft/typescript-go</code> v7.0.2 in-process (zero IPC), provides <code>build</code> / <code>scan</code> / <code>bindgen</code> commands, and supplies the Go runtime (<code>scriptgo/rt</code> plus 30 modular <code>rt/node/*</code> packages).
             </li>
             <li data-lang="ja">
-              <strong><code>scriptgo</code>（汎用コンパイラ）:</strong> <code>microsoft/typescript-go</code> v7.0.2 をプロセス内に直接組み込み（IPC ゼロ）、任意の TypeScript ワークスペースを自然な Go パッケージへ変換します。Pi 固有のロジックは一切含みません。
+              <strong><code>scriptgo</code>（コンパイラ＋ランタイム）:</strong> <code>microsoft/typescript-go</code> v7.0.2 をプロセス内に直接組み込み（IPC ゼロ）、<code>build</code> / <code>scan</code> / <code>bindgen</code> サブコマンドと Go ランタイム（<code>scriptgo/rt</code> および 30 分割された <code>rt/node/*</code>）を提供します。
             </li>
             <li data-lang="en">
-              <strong><code>pi-scriptgo</code> (project glue &amp; verification):</strong> Fetches unmodified upstream Pi release tags (638 TypeScript files across 8 workspace packages in v1.8.0), declares npm-to-Go bindings in <code>scriptgo.json</code>, provides thin adapters in <code>deps/</code>, and enforces automated binary, extension, and E2E gates.
+              <strong><code>pi-scriptgo</code> (Workspace &amp; Adapters):</strong> Declares the 8-package workspace closure and ~30 npm bindings in <code>scriptgo.json</code>, hosts thin adapters under <code>deps/</code>, manages build-time linker DCE restoration (<code>scripts/build-pi.sh</code>), and enforces verification gates.
             </li>
             <li data-lang="ja">
-              <strong><code>pi-scriptgo</code>（統合・アダプタ・検証）:</strong> 上流 Pi のリリースタグ（v1.8.0 で 8 ワークスペース・638 TS ファイル）を無改変で取得し、<code>scriptgo.json</code> で npm バインディングを定義。<code>deps/</code> の薄いアダプタと組み合わせてビルド・拡張・E2E の全ゲートを自動検証します。
+              <strong><code>pi-scriptgo</code>（ワークスペース・アダプタ・検証）:</strong> <code>scriptgo.json</code> に 8 ワークスペースと約 30 の npm バインディングを定義し、<code>deps/</code> に薄いアダプタを配置。ビルド時 DCE 復元（<code>scripts/build-pi.sh</code>）および全検証ゲートを管理します。
             </li>
           </ul>
 
@@ -182,7 +188,7 @@
               <img src="diagrams/architecture.en.drawio.svg" alt="pi-scriptgo zero-patch compilation pipeline from upstream Pi 1.8.0 TypeScript to standalone Go binary" loading="eager">
             </a>
             <figcaption>
-              <span><strong>Figure 1.</strong> End-to-end compilation and verification pipeline for Pi 1.8.0.</span>
+              <span><strong>Figure 1.</strong> End-to-end compilation and verification pipeline (Pi 1.8.0).</span>
               <span class="diagram-actions">
                 <a href="diagrams/architecture.en.drawio.svg" target="_blank" rel="noopener">Open SVG ↗</a>
                 <a href="https://github.com/yukkes/pi-scriptgo/blob/main/docs/diagrams/src/architecture.drawio">Source .drawio</a>
@@ -195,54 +201,161 @@
               <img src="diagrams/architecture.ja.drawio.svg" alt="Pi 1.8.0 の TypeScript ソースから単一 Go バイナリを生成・検証するパイプライン全体図" loading="eager">
             </a>
             <figcaption>
-              <span><strong>図 1.</strong> Pi 1.8.0 をゼロパッチで変換・検証するエンドツーエンドパイプライン。</span>
+              <span><strong>図 1.</strong> Pi 1.8.0 ゼロパッチ変換・検証パイプライン全体図。</span>
               <span class="diagram-actions">
                 <a href="diagrams/architecture.ja.drawio.svg" target="_blank" rel="noopener">SVG を拡大 ↗</a>
                 <a href="https://github.com/yukkes/pi-scriptgo/blob/main/docs/diagrams/src/architecture.drawio">元 .drawio</a>
               </span>
             </figcaption>
           </figure>
-        </section>
 
-        <!-- SECTION 2: 1-TO-1 CODEGEN -->
-        <section id="compiler-design">
-          <h2 data-lang="en">2. Why the Binary Is Smaller Than a Manual Port: 1-to-1 Static Codegen</h2>
-          <h2 data-lang="ja">2. なぜ手書き Go 移植版より小さいのか：1対1 静的コード生成</h2>
+          <h3 data-lang="en">Generated Workspace Package Breakdown (Pi 1.8.0)</h3>
+          <h3 data-lang="ja">生成 Go パッケージ構成（Pi 1.8.0 実測）</h3>
 
           <p data-lang="en">
-            On Pi 1.8.0, <code>scriptgo scan</code> reports <strong>638 files, 9,363 statements, 0 blocked constructs, and 83.7% static typing</strong>. Unlike compilers that lower TypeScript into a dynamically typed bytecode or duplicate generic functions per call site (which exploded <code>pi-scriptc</code> to 161 MB of <code>.text</code>), <code>scriptgo</code> emits a direct 1-to-1 structural translation straight from the <code>typescript-go</code> type checker:
+            Compiling the 8 TypeScript workspace packages (638 source files) with <code>shards: 6</code> on <code>@earendil-works/pi-coding-agent</code> emits <strong>13 Go packages</strong> totaling <strong>695 Go files</strong> and <strong>313,163 lines</strong> (including generated struct conversion helpers and package initializers).
           </p>
           <p data-lang="ja">
-            Pi 1.8.0 に対する <code>scriptgo scan</code> の結果は <strong>638 ファイル・9,363 文・blocked 0 件・静的型率 83.7%</strong> です。すべての値を動的型に落としたり、呼び出しごとにジェネリクスを複製してコード膨張を起こす方式（<code>pi-scriptc</code> は <code>.text</code> 161 MB に達した）とは異なり、<code>scriptgo</code> は <code>typescript-go</code> の型情報から直接 1対1 の Go コードを出力します。
+            8 つの TypeScript ワークスペース（638 ファイル）に対し、<code>@earendil-works/pi-coding-agent</code> へ <code>shards: 6</code> を適用した結果、<strong>13 個の Go パッケージ・695 ファイル・313,163 行</strong>が出力されます（構造体変換ヘルパおよび初期化コードを含む）。
           </p>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th data-lang="en">Go Package</th>
+                  <th data-lang="ja">Go パッケージ</th>
+                  <th data-lang="en">Source Workspace</th>
+                  <th data-lang="ja">対応 TS ワークスペース</th>
+                  <th class="num" data-lang="en">Go Files</th>
+                  <th class="num" data-lang="ja">Go ファイル数</th>
+                  <th class="num" data-lang="en">Lines</th>
+                  <th class="num" data-lang="ja">行数</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr><td><code>gen/schema</code></td><td><code>@earendil-works/pi-schema</code></td><td class="num">44</td><td class="num">8,200</td></tr>
+                <tr><td><code>gen/telemetry</code></td><td><code>@earendil-works/pi-telemetry</code></td><td class="num">9</td><td class="num">3,219</td></tr>
+                <tr><td><code>gen/tui</code></td><td><code>@earendil-works/pi-tui</code></td><td class="num">48</td><td class="num">38,769</td></tr>
+                <tr><td><code>gen/mcp</code></td><td><code>@earendil-works/pi-mcp</code></td><td class="num">34</td><td class="num">14,734</td></tr>
+                <tr><td><code>gen/codemode</code></td><td><code>@earendil-works/pi-codemode</code></td><td class="num">16</td><td class="num">4,663</td></tr>
+                <tr><td><code>gen/ai</code></td><td><code>@earendil-works/pi-ai</code></td><td class="num">266</td><td class="num">69,927</td></tr>
+                <tr><td><code>gen/agent</code></td><td><code>@earendil-works/pi-agent-core</code></td><td class="num">7</td><td class="num">5,331</td></tr>
+                <tr><td><code>gen/codingagent_s0..s4</code></td><td><code>pi-coding-agent</code> <span data-lang="en">(5 library shards)</span><span data-lang="ja">（ライブラリ 5 シャード）</span></td><td class="num">235</td><td class="num">122,721</td></tr>
+                <tr><td><code>gen/codingagent</code></td><td><code>pi-coding-agent</code> <span data-lang="en">(entry shard: <code>cli.ts</code>)</span><span data-lang="ja">（エントリ: <code>cli.ts</code>）</span></td><td class="num">36</td><td class="num">45,599</td></tr>
+                <tr class="highlight">
+                  <td data-lang="en">Total (13 packages)</td>
+                  <td data-lang="ja">合計（13 パッケージ）</td>
+                  <td>8 TypeScript workspaces</td>
+                  <td class="num">695</td>
+                  <td class="num">313,163</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- SECTION 2: STATIC CODEGEN & TYPE MAPPING -->
+        <section id="type-mapping">
+          <h2 data-lang="en">2. Static Code Generation &amp; Type Mapping</h2>
+          <h2 data-lang="ja">2. 静的コード生成と型写像</h2>
+
+          <p data-lang="en">
+            On Pi 1.8.0, <code>scriptgo scan</code> reports <strong>638 files, 9,363 statements, 0 blocked constructs, and 83.7% static typing</strong>. Rather than introducing a custom IR or monomorphizing functions per call site (which inflated <code>pi-scriptc</code> to 161 MB of <code>.text</code>), <code>scriptgo</code> lowers the <code>typescript-go</code> AST and resolved checker types directly to Go constructs in a 1-to-1 structural mapping.
+          </p>
+          <p data-lang="ja">
+            Pi 1.8.0 に対する <code>scriptgo scan</code> は <strong>638 ファイル・9,363 文・blocked 0 件・静的型率 83.7%</strong> を示します。独自 IR への変換や呼び出しごとの単相化（<code>pi-scriptc</code> では <code>.text</code> が 161 MB まで膨張した要因）を行わず、<code>typescript-go</code> の AST と型解決結果から直接 1対1 の Go 構文へ写像します。
+          </p>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th data-lang="en">TypeScript Construct</th>
+                  <th data-lang="ja">TypeScript 構文・型</th>
+                  <th data-lang="en">Emitted Go Representation</th>
+                  <th data-lang="ja">生成 Go 表現</th>
+                  <th data-lang="en">Runtime / Semantic Property</th>
+                  <th data-lang="ja">ランタイム・意味論上の特性</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><code>string</code>, <code>number</code>, <code>boolean</code></td>
+                  <td><code>string</code>, <code>float64</code>, <code>bool</code></td>
+                  <td data-lang="en">Unboxed Go primitives; zero heap allocation</td>
+                  <td data-lang="ja">ボックス化なしの Go プリミティブ（ヒープ確保なし）</td>
+                </tr>
+                <tr>
+                  <td><code>T | undefined</code> <span data-lang="en">(primitive)</span><span data-lang="ja">（プリミティブ）</span></td>
+                  <td><code>rt.Opt[T]</code></td>
+                  <td data-lang="en">Value struct <code>{V T; Set bool}</code>; distinguishes absent vs zero value without pointers</td>
+                  <td data-lang="ja">値型 <code>{V T; Set bool}</code> で未設定とゼロ値をポインタなしで区別</td>
+                </tr>
+                <tr>
+                  <td><code>T | null</code> <span data-lang="en">(object)</span><span data-lang="ja">（オブジェクト）</span></td>
+                  <td><code>*T</code> + <code>rt.NilAsNull</code></td>
+                  <td data-lang="en">Typed Go pointer; converted to <code>rt.Null</code> only when crossing into <code>rt.Value</code></td>
+                  <td data-lang="ja">型付きポインタ。<code>rt.Value</code> 境界を越える時のみ <code>rt.Null</code> に変換</td>
+                </tr>
+                <tr>
+                  <td><code>interface</code> / <span data-lang="en">object literal</span><span data-lang="ja">オブジェクトリテラル</span></td>
+                  <td><code>*Struct</code> + <code>rt.KeyList</code> + <code>X_rest *rt.Object</code></td>
+                  <td data-lang="en">Static fields with exact JS property insertion order and expando overflow</td>
+                  <td data-lang="ja">静的フィールドで高速アクセスしつつ JS のキー挿入順と拡張プロパティを保持</td>
+                </tr>
+                <tr>
+                  <td><span data-lang="en">Discriminated union</span><span data-lang="ja">タグ付き共用体</span></td>
+                  <td><span data-lang="en">Sealed interface + <code>Tag_&lt;disc&gt;()</code></span><span data-lang="ja">閉じた interface ＋ <code>Tag_&lt;disc&gt;()</code></span></td>
+                  <td data-lang="en">Each variant emits a named struct (e.g. <code>*AssistantMessageEventDone</code>)</td>
+                  <td data-lang="ja">各バリアントを具象構造体として生成しタグ比較＋型アサーションで分岐</td>
+                </tr>
+                <tr>
+                  <td><code>class B extends A</code></td>
+                  <td><code>*B</code> <span data-lang="en">embedding</span><span data-lang="ja">（<code>A</code> 埋込）</span> + <code>ALike</code></td>
+                  <td data-lang="en">Class hierarchy interface (<code>&lt;Class&gt;Like</code>) provides zero-cost Go subtype polymorphism</td>
+                  <td data-lang="ja"><code>&lt;Class&gt;Like</code> インターフェースにより Go の暗黙的サブタイプ多態性を実現</td>
+                </tr>
+                <tr>
+                  <td><code>unknown</code> / <code>any</code> / <span data-lang="en">dynamic index</span><span data-lang="ja">動的添字</span></td>
+                  <td><code>rt.Value</code> (<code>any</code>)</td>
+                  <td data-lang="en">Scoped to the ~16.3% dynamic sites; converts via <code>rt.As[T]</code> / <code>rt.AsStruct[T]</code></td>
+                  <td data-lang="ja">真に動的な約 16.3% に限定し、境界でのみ <code>rt.As[T]</code> / <code>rt.AsStruct[T]</code> で変換</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <h3 data-lang="en">JavaScript Semantics Fidelity &amp; Zero-Method-Reflection Dispatch</h3>
+          <h3 data-lang="ja">JS 意味論の忠実再現とメソッドリフレクション回避</h3>
 
           <div class="card-grid">
             <div class="info-card">
-              <h4 data-lang="en">Typed Structs &amp; <code>rt.Opt[T]</code></h4>
-              <h4 data-lang="ja">静的構造体と <code>rt.Opt[T]</code></h4>
-              <p data-lang="en">Interfaces and object literals map to Go structs rather than string-keyed maps. Optional primitive fields use a zero-allocation generic value type <code>rt.Opt[T]</code> (distinguishing absent vs zero value without heap pointers).</p>
-              <p data-lang="ja">インターフェースやオブジェクトリテラルはマップではなく Go の構造体へ変換。省略可能なプリミティブ項目はヒープ確保不要な <code>rt.Opt[T]</code> で表現し、未設定とゼロ値を厳密に区別します。</p>
+              <h4 data-lang="en">Shared Struct Reflection Without Breaking DCE (<code>rt/structdyn.go</code>)</h4>
+              <h4 data-lang="ja">DCE を壊さない共通構造体ディスパッチ（<code>rt/structdyn.go</code>）</h4>
+              <p data-lang="en">Generated data structs implement <code>rt.Ordered</code> and share a single runtime path using <code>FieldOrder</code> metadata and struct-field <code>reflect.Value.Field</code>—strictly avoiding <code>reflect.MethodByName</code>. This eliminates thousands of per-struct helper methods while keeping Go linker method dead-code elimination completely intact.</p>
+              <p data-lang="ja">生成データ構造体は <code>rt.Ordered</code> と <code>FieldOrder</code> メタデータを介して共通ランタイム（<code>rt/structdyn.go</code>）を利用します。<code>reflect.MethodByName</code> を一切使わずフィールド参照のみに限定することで、数千個の生成メソッドを削減しつつ Go リンカのメソッド DCE を維持しています。</p>
             </div>
 
             <div class="info-card">
-              <h4 data-lang="en">Sealed Discriminated Unions</h4>
-              <h4 data-lang="ja">タグ付き Discriminated Union</h4>
-              <p data-lang="en">Tagged unions such as <code>AssistantMessageEvent</code> emit sealed Go interfaces with typed variant structs (<code>*AssistantMessageEventDone</code>) and a fast <code>Tag_type_()</code> discriminator method.</p>
-              <p data-lang="ja"><code>AssistantMessageEvent</code> のようなタグ付き共用体は、バリアント構造体（<code>*AssistantMessageEventDone</code> 等）と <code>Tag_type_()</code> を持つ Go インターフェースとして出力されます。</p>
+              <h4 data-lang="en">WTF-8 Lone Surrogates (<code>rt/wtf8.go</code>)</h4>
+              <h4 data-lang="ja">WTF-8 による孤立 UTF-16 サロゲート保持（<code>rt/wtf8.go</code>）</h4>
+              <p data-lang="en">JavaScript strings are UTF-16 code-unit sequences that may contain unpaired surrogates (e.g. <code>"🎉"[0]</code>). <code>scriptgo/rt</code> keeps native Go UTF-8 strings for the common path and encodes lone surrogates as WTF-8 (<code>ED A0..BF xx</code>). Adjacent high+low surrogates recombine on <code>StrCat</code> and sanitize to <code>U+FFFD</code> at UTF-8 I/O boundaries.</p>
+              <p data-lang="ja">JS 文字列は孤立サロゲート（<code>"🎉"[0]</code> 等）を保持できます。<code>scriptgo/rt</code> は通常パスをネイティブ Go UTF-8 のまま高速処理し、孤立サロゲートのみ WTF-8（<code>ED A0..BF xx</code>）で表現します。連結時のサロゲート再結合と UTF-8 I/O 境界での <code>U+FFFD</code> 置換まで Node 互換で再現します。</p>
             </div>
 
             <div class="info-card">
-              <h4 data-lang="en">Modular <code>rt/node/*</code> Linking</h4>
-              <h4 data-lang="ja"><code>rt/node/*</code> のモジュール分割</h4>
-              <p data-lang="en">Node built-ins (<code>fs</code>, <code>path</code>, <code>http</code>, <code>crypto</code>, <code>stream</code>, etc.) live in separate Go packages so Go's linker drops unused subsystems automatically.</p>
-              <p data-lang="ja">Node 組み込みモジュールを個別の Go パッケージに分離しているため、プログラムが import しない機能は Go リンカによって確実に除去されます。</p>
+              <h4 data-lang="en">Property Order &amp; Shallow Clone (<code>rt.CloneStruct</code>)</h4>
+              <h4 data-lang="ja">プロパティ順序保持と浅い複製（<code>rt.CloneStruct</code>）</h4>
+              <p data-lang="en">Object spreads (<code>{ ...base, x: 1 }</code>) call the generic <code>rt.CloneStruct[T]</code>, preserving both declared field order (<code>KeyList</code>) and undeclared expando properties (<code>X_rest *rt.Object</code>) so <code>Object.keys()</code> and <code>JSON.stringify()</code> match Node.js output byte-for-byte.</p>
+              <p data-lang="ja">オブジェクトスプレッドは汎用 <code>rt.CloneStruct[T]</code> を呼び出し、宣言フィールド順序（<code>KeyList</code>）と未宣言拡張プロパティ（<code>X_rest *rt.Object</code>）の両方を維持します。これにより <code>Object.keys()</code> や <code>JSON.stringify()</code> が Node.js とバイト単位で一致します。</p>
             </div>
 
             <div class="info-card">
-              <h4 data-lang="en">Targeted Dynamic Fallback</h4>
-              <h4 data-lang="ja">必要箇所のみの動的フォールバック</h4>
-              <p data-lang="en">Only genuinely dynamic constructs (<code>unknown</code>, computed indexing, <code>Proxy</code>, <code>Reflect</code>) touch <code>rt.Value</code>, preserving JS semantics across the remaining 16.3% without penalizing the typed 83.7%.</p>
-              <p data-lang="ja"><code>unknown</code> や動的インデックス参照など本当に動的な 16.3% だけを <code>rt.Value</code> にフォールバックし、残る 83.7% は静的型付き Go として高速・コンパクトに保ちます。</p>
+              <h4 data-lang="en">30 Modular <code>rt/node/*</code> Packages</h4>
+              <h4 data-lang="ja">30 分割された <code>rt/node/*</code> パッケージ</h4>
+              <p data-lang="en">Node built-ins (<code>fs</code>, <code>fspromises</code>, <code>path</code>, <code>http</code>, <code>fetch</code>, <code>crypto</code>, <code>stream</code>, <code>childprocess</code>, <code>workerthreads</code>, <code>zlib</code>, etc.) are isolated into 30 independent Go packages so binaries never pay link cost for unimported subsystems.</p>
+              <p data-lang="ja">Node 組み込み機能（<code>fs</code>, <code>http</code>, <code>fetch</code>, <code>crypto</code>, <code>stream</code>, <code>childprocess</code>, <code>workerthreads</code> 等）を 30 個の独立 Go パッケージへ分割し、未参照サブシステムが一切リンクされない構造にしています。</p>
             </div>
           </div>
         </section>
@@ -253,17 +366,44 @@
           <h2 data-lang="ja">3. 協調型シングルトークン非同期スケジューラ</h2>
 
           <p data-lang="en">
-            A classic trap when compiling JavaScript to Go is mapping <code>async</code> functions directly onto raw concurrent goroutines: suddenly every shared array, map, and closure variable races. The opposite extreme—lowering every <code>async</code> function and <code>AsyncGenerator</code> into a CPS state machine—destroys code readability and doubles binary size.
+            Running transpiled <code>async</code> functions on raw concurrent goroutines introduces pervasive data races on JS arrays, maps, and captured closures. Conversely, lowering every <code>async</code> function and <code>AsyncGenerator</code> into a CPS or switch-based state machine degrades readability, breaks native Go stack traces, and inflates generated code size.
           </p>
           <p data-lang="ja">
-            JavaScript の <code>async</code> 関数をそのまま通常の並行 goroutine へ割り当てると、共有配列・Map・クロージャ変数のすべてでデータ競合が発生します。逆に、すべての <code>async</code> / <code>AsyncGenerator</code> を CPS や switch 文の状態機械に分解すると、生成コードの可読性が崩壊しバイナリサイズも肥大します。
+            トランスパイルした <code>async</code> 関数をそのまま並行 goroutine として動かすと、JS の配列・Map・クロージャ変数のあらゆる箇所でデータ競合が発生します。逆に CPS や switch 文による状態機械へ分解すると、可読性・ネイティブスタックトレース・バイナリサイズのすべてが悪化します。
           </p>
           <p data-lang="en">
-            <code>scriptgo/rt</code> avoids both extremes with a <strong>cooperative single-token scheduler</strong>: only one JS goroutine holds the execution token at any instant. When <code>rt.Await(p)</code> encounters a pending promise, it hands the token back to the event loop and parks on a wakeup channel; when the promise settles, the microtask queue resumes the goroutine with the token re-acquired.
+            <code>scriptgo/rt</code> solves this in <code>rt/loop.go</code> with a <strong>cooperative single-token event loop</strong> modeled on libuv + ECMAScript job queues. Exactly one JS goroutine holds the execution token at any point in time, coordinated via a turn-completion stack (<code>doneStack []chan struct{}</code>) and a buffered I/O callback channel (<code>ioDone chan func()</code>, capacity 256).
           </p>
           <p data-lang="ja">
-            <code>scriptgo/rt</code> は <strong>協調型シングルトークン・スケジューラ</strong> によってこのジレンマを解決しています。実行トークンを保持して動作する JS goroutine は常に 1 本だけです。<code>rt.Await(p)</code> が未解決の Promise に出会うとトークンをイベントループへ返却して待機し、解決時にマイクロタスクキュー経由でトークンを再取得して元の Go スタックのまま再開します。
+            <code>scriptgo/rt</code> は <code>rt/loop.go</code> に libuv と ECMAScript ジョブキューに準拠した<strong>協調型シングルトークン・イベントループ</strong>を実装しています。実行トークンを持つ JS goroutine は常に 1 本だけで、ターン完了スタック（<code>doneStack []chan struct{}</code>）と I/O 完了チャネル（<code>ioDone chan func()</code>, 容量 256）で協調動作します。
           </p>
+
+          <ol>
+            <li data-lang="en">
+              <strong>Synchronous Prefix Execution:</strong> Calling <code>rt.RunAsync(fn)</code> pushes a turn channel via <code>loop.pushTurn()</code> and runs <code>fn</code> synchronously until it either returns or hits a pending <code>rt.Await(p)</code>—matching ECMAScript's rule that an <code>async</code> function body executes synchronously up to its first suspension.
+            </li>
+            <li data-lang="ja">
+              <strong>同期プレフィックス実行:</strong> <code>rt.RunAsync(fn)</code> は <code>loop.pushTurn()</code> でターンを積み、終了するか未解決の <code>rt.Await(p)</code> に到達するまで同期的に実行します（最初の <code>await</code> まで同期実行される ECMAScript 仕様と完全一致）。
+            </li>
+            <li data-lang="en">
+              <strong>Suspension &amp; Microtask Ordering:</strong> On a pending promise, <code>rt.Await(p)</code> registers a wakeup callback on <code>p</code>, calls <code>loop.finishTurn()</code> to hand the token back to the caller/loop, and parks the goroutine on a private channel. When <code>p</code> settles, the wakeup is enqueued onto <code>microtasks []func()</code>, which always drains completely before any <code>immediates</code>, <code>timers</code>, or <code>ioDone</code> macrotasks.
+            </li>
+            <li data-lang="ja">
+              <strong>一時停止とマイクロタスク順序:</strong> Promise が未解決の場合、<code>rt.Await(p)</code> は完了コールバックを登録し、<code>loop.finishTurn()</code> でトークンを返却して専用チャネルで待機します。解決時は <code>microtasks []func()</code> に積まれ、<code>immediates</code>・<code>timers</code>・<code>ioDone</code> のマクロタスクより必ず先に完全排出されます。
+            </li>
+            <li data-lang="en">
+              <strong>Live Handle &amp; Unhandled Rejection Tracking:</strong> Background Go goroutines (HTTP/SSE readers, <code>setTimeout</code>, child processes, TTY stdin) never mutate JS state directly; they post closures to <code>ioDone</code> and track liveness via <code>pendingIO</code>, <code>handles</code>, and <code>unref</code>—exiting cleanly when no referenced handles remain and reporting unhandled promise rejections at turn boundaries.
+            </li>
+            <li data-lang="ja">
+              <strong>ハンドル参照カウントと未処理 Rejection 検知:</strong> HTTP/SSE・タイマー・子プロセス・TTY 入力などの背景 goroutine は JS 状態を直接書き換えず <code>ioDone</code> へクロージャを投入します。<code>pendingIO</code>・<code>handles</code>・<code>unref</code> でループ生存を管理し、未処理 Promise rejection もターン境界で検知します。
+            </li>
+            <li data-lang="en">
+              <strong><code>AsyncGenerator[T]</code> &amp; <code>AsAsyncGenerator[T]</code> (<code>rt/generator.go</code>):</strong> Generators start lazily on the first <code>g.Next()</code>, can freely call <code>rt.Await</code> inside their body, and wrap consumers with <code>defer rt.CloseOnThrow(&amp;g)</code> so early <code>break</code> or thrown errors deterministically run generator <code>finally</code> blocks and HTTP <code>onCancel</code> hooks. When dynamic code returns a class implementing <code>AsyncIterator()</code> (such as <code>EventStream</code>), <code>rt.AsAsyncGenerator[T]</code> adapts it via <code>rt.IterOf[T]</code> while preserving <code>g.src</code> so subsequent dynamic calls like <code>source.result()</code> continue to dispatch to the original stream object.
+            </li>
+            <li data-lang="ja">
+              <strong><code>AsyncGenerator[T]</code> と <code>AsAsyncGenerator[T]</code>（<code>rt/generator.go</code>）:</strong> ジェネレータは初回 <code>g.Next()</code> で遅延起動し、本体内で自由に <code>rt.Await</code> を呼べます。消費側には <code>defer rt.CloseOnThrow(&amp;g)</code> が自動挿入され、早期 <code>break</code> や例外でも <code>finally</code> 節と HTTP <code>onCancel</code> が確実に実行されます。また <code>EventStream</code> のような <code>AsyncIterator()</code> 実装クラスが動的経路を通る場合は <code>rt.AsAsyncGenerator[T]</code> が <code>rt.IterOf[T]</code> 経由で変換しつつ元のオブジェクトを <code>g.src</code> に保持するため、<code>source.result()</code> のような動的メソッド呼び出しも維持されます。
+            </li>
+          </ol>
 
           <figure class="diagram-card" data-lang="en">
             <a class="diagram-link" href="diagrams/async-scheduler.en.drawio.svg" target="_blank" rel="noopener">
@@ -283,7 +423,7 @@
               <img src="diagrams/async-scheduler.ja.drawio.svg" alt="シングルトークン・イベントループ上で rt.Await と AsyncGenerator を協調実行する仕組みの図解" loading="lazy">
             </a>
             <figcaption>
-              <span><strong>図 2.</strong> <code>async/await</code> と <code>AsyncGenerator[T]</code> をステートマシン分割なしで協調実行するモデル。</span>
+              <span><strong>図 2.</strong> <code>async/await</code> と <code>AsyncGenerator[T]</code> のステートマシン非分割・協調実行モデル。</span>
               <span class="diagram-actions">
                 <a href="diagrams/async-scheduler.ja.drawio.svg" target="_blank" rel="noopener">SVG を拡大 ↗</a>
                 <a href="https://github.com/yukkes/pi-scriptgo/blob/main/docs/diagrams/src/async-scheduler.drawio">元 .drawio</a>
@@ -293,8 +433,8 @@
 
           <details>
             <summary>
-              <span data-lang="en">Inspect real generated Go: <code>forwardStream</code> in Pi 1.8.0 (<code>gen/ai/lazy.go</code>)</span>
-              <span data-lang="ja">実際の生成 Go コードを見る：Pi 1.8.0 の <code>forwardStream</code>（<code>gen/ai/lazy.go</code>）</span>
+              <span data-lang="en">Generated Go excerpt: <code>forwardStream</code> in Pi 1.8.0 (<code>gen/ai/lazy.go</code>)</span>
+              <span data-lang="ja">生成 Go 実例：Pi 1.8.0 の <code>forwardStream</code>（<code>gen/ai/lazy.go</code>）</span>
             </summary>
             <pre><code>func forwardStream(
 	target AssistantMessageEventStreamLike,
@@ -313,6 +453,11 @@
 			}
 			event := r3.Value
 			target.Push(event)
+			if !rt.IsNullish(observer) {
+				if v5 := rt.As[func(AssistantMessageEvent)](rt.GetProp(observer, "onEvent")); v5 != nil {
+					v5(event)
+				}
+			}
 			if event.Tag_type_() == "done" {
 				result = event.(*AssistantMessageEventDone).Message
 			} else if event.Tag_type_() == "error" {
@@ -321,6 +466,9 @@
 		}
 		g2.CloseIfOpen()
 		g2 = nil
+		if hasResult(source) {
+			result = rt.AsStruct[*AssistantMessage](rt.AwaitValue(rt.CallMethod(source, "result")))
+		}
 		target.End(result)
 		observeResult(result)
 	})
@@ -330,34 +478,46 @@
 
         <!-- SECTION 4: DAG PACKAGE SHARDING -->
         <section id="dag-sharding">
-          <h2 data-lang="en">4. DAG Package Sharding: Cutting Peak Compile RAM by 57%</h2>
-          <h2 data-lang="ja">4. DAG パッケージシャーディング：コンパイル時ピークメモリを 57% 削減</h2>
+          <h2 data-lang="en">4. DAG Package Sharding</h2>
+          <h2 data-lang="ja">4. DAG パッケージ分割</h2>
 
           <p data-lang="en">
-            Even with 8 physical CPU cores available, Go's compiler processes each Go package as a single compilation unit. Because <code>@earendil-works/pi-coding-agent</code> contains over 220 TypeScript files, compiling it as one monolithic Go package pinned a single core, spiked peak RSS to <strong>3.08 GB</strong>, and forced a <strong>20.44 s</strong> rebuild whenever <code>cli.ts</code> changed.
+            The Go compiler compiles each Go package as a single monolithic compilation unit. Because <code>@earendil-works/pi-coding-agent</code> exceeds 220 TypeScript files (~168K generated Go lines), emitting it as one package left 7 of 8 physical cores idle on the critical path, pushed peak compiler RSS to <strong>3.08 GB</strong>, and invalidated the entire package cache on any edit to <code>cli.ts</code> (<strong>20.44 s</strong> incremental rebuild). Raising <code>go build -p</code> beyond physical core count (e.g., to 16 SMT threads) only increased memory pressure with negligible speedup.
           </p>
           <p data-lang="ja">
-            物理 8 コアのマシンであっても、Go コンパイラは 1 パッケージを 1 つのコンパイル単位として処理します。<code>@earendil-works/pi-coding-agent</code> だけで 220 超の TS ファイルがあるため、単一パッケージのままでは 1 コアに負荷が集中し、ピーク RSS が <strong>3.08 GB</strong> まで跳ね上がり、<code>cli.ts</code> の 1 行変更でも <strong>20.44 秒</strong>の再ビルドが発生していました。
+            Go コンパイラは 1 つの Go パッケージを単一のコンパイル単位として処理します。<code>@earendil-works/pi-coding-agent</code> は 220 超の TS ファイル（生成 Go 約 16.8 万行）を含むため、単一パッケージのままでは物理 8 コア中 7 コアがクリティカルパス上で遊休し、コンパイル時ピーク RSS が <strong>3.08 GB</strong> に達するとともに、<code>cli.ts</code> の 1 行変更でパッケージ全体のキャッシュが無効化されていました（差分リビルド <strong>20.44 秒</strong>）。論理 16 スレッドへ並列度を上げても速度向上は乏しく、メモリ消費だけが増加する特性がありました。
           </p>
           <p data-lang="en">
-            We solved this generically inside <code>scriptgo</code> (<code>gen/emit/shard.go</code>) via <strong>DAG Package Sharding</strong>:
+            <code>scriptgo</code> addresses this generically in <code>gen/emit/shard.go</code> (<code>ExpandShards</code>) whenever a workspace entry sets <code>"shards": N</code>:
           </p>
           <p data-lang="ja">
-            この課題を <code>scriptgo</code> 側の汎用機能（<code>gen/emit/shard.go</code>）である <strong>DAG パッケージシャーディング</strong> で解決しました。
+            この課題に対し、<code>scriptgo</code> は <code>gen/emit/shard.go</code>（<code>ExpandShards</code>）に汎用的な DAG パッケージ分割機構を実装しています（<code>scriptgo.json</code> で <code>"shards": 6</code> を指定）。
           </p>
 
           <ol>
             <li data-lang="en">
-              <strong>Tarjan Strongly Connected Components (SCC):</strong> Build the intra-package file import graph and contract any TypeScript import cycles into single SCC nodes. Because Go forbids circular package imports, keeping each SCC intact guarantees an acyclic Go package graph by construction.
+              <strong>Full Import Graph Extraction (<code>fileImportTargets</code>):</strong> Resolves static <code>import</code>, <code>export ... from</code>, type-only imports, and static-string dynamic <code>import("...")</code> calls via the <code>typescript-go</code> checker, weighting each file by line count.
             </li>
             <li data-lang="ja">
-              <strong>Tarjan SCC 縮約:</strong> パッケージ内のファイル間 import グラフを構築し、TypeScript の循環参照を強連結成分（SCC）単位に縮約します。SCC を分割しないことで、Go が禁止するパッケージ循環 import が構造上ゼロになります。
+              <strong>依存グラフ構築（<code>fileImportTargets</code>）:</strong> <code>typescript-go</code> 型チェッカを用いて <code>import</code>・<code>export ... from</code>・型専用 import・静的文字列の動的 <code>import("...")</code> を全抽出し、各ファイルを行数で重み付けします。
             </li>
             <li data-lang="en">
-              <strong>Sibling-Parallel Level Partitioning:</strong> Partition the resulting condensation DAG into <code>shards: 6</code> balanced subpackages while keeping the entry point (<code>cli.ts</code>) at the root, enabling parallel leaf compilation with <code>GO_BUILD_P=8</code>.
+              <strong>Heavy-Upstream Decoupling (<code>heavyOrig</code>):</strong> Marks earlier workspace packages with <code>&ge; 50</code> TS files (e.g. <code>ai</code> and transitive dependents such as <code>agent</code>). Files in the sharded package that do not depend on those heavy upstream packages are preferentially placed in shard 0 (<code>codingagent_s0</code>), allowing Go to compile them <em>concurrently</em> with <code>gen/ai</code>.
             </li>
             <li data-lang="ja">
-              <strong>兄弟並列レベル分割:</strong> 縮約 DAG の依存がない同層ノードを <code>shards: 6</code> の均等サブパッケージに割り当て、エントリ（<code>cli.ts</code>）をルートに配置。<code>GO_BUILD_P=8</code>（物理 8 コア最適化）で葉シャードを並列コンパイルします。
+              <strong>重量パッケージからの独立化（<code>heavyOrig</code>）:</strong> 50 ファイル以上の先行ワークスペース（<code>ai</code> およびそれに依存する <code>agent</code> 等）を検出し、それらに依存しないファイルを <code>codingagent_s0</code> へ優先配置することで、<code>gen/ai</code> と同時並列にコンパイルできるようにします。
+            </li>
+            <li data-lang="en">
+              <strong>Tarjan SCC Condensation &amp; Invariant Check:</strong> Contracts every TypeScript import cycle into a single SCC node, partitions the condensation DAG into balanced sibling-parallel shards, and asserts the strict topological invariant <code>shardOf[v] &le; shardOf[u]</code> for every edge <code>u &rarr; v</code> before emitting code.
+            </li>
+            <li data-lang="ja">
+              <strong>Tarjan SCC 縮約と不変条件検証:</strong> TypeScript の循環参照を強連結成分（SCC）単位に縮約し、縮約 DAG を兄弟並列可能な均等シャードへ分割。コード生成前に全依存辺 <code>u &rarr; v</code> について <code>shardOf[v] &le; shardOf[u]</code>（Go 循環 import ゼロ）をアサーション検証します。
+            </li>
+            <li data-lang="en">
+              <strong>Drop-In Entry Compatibility:</strong> Earlier shards emit as library packages (<code>codingagent_s0</code>..<code>s4</code>); the final shard keeps the original <code>OutDir</code>, <code>GoPackage</code>, and <code>Entry</code> (<code>cli.ts</code>), requiring zero changes to downstream build commands.
+            </li>
+            <li data-lang="ja">
+              <strong>エントリ互換性の維持:</strong> 先行シャードは <code>codingagent_s0</code>〜<code>s4</code> のライブラリパッケージとして出力され、最終シャードが元の <code>OutDir</code>・<code>GoPackage</code>・<code>Entry</code>（<code>cli.ts</code>）をそのまま引き継ぐため、下流のビルドコマンドを変更する必要がありません。
             </li>
           </ol>
 
@@ -366,7 +526,7 @@
               <img src="diagrams/dag-sharding.en.drawio.svg" alt="Before and after DAG package sharding using Tarjan SCC reducing peak compile RSS from 3.08 GB to 1.33 GB" loading="lazy">
             </a>
             <figcaption>
-              <span><strong>Figure 3.</strong> Tarjan SCC condensation + 6-shard DAG split cuts compile peak RSS by 57% and speeds incremental rebuilds by 2.1×.</span>
+              <span><strong>Figure 3.</strong> Tarjan SCC condensation + 6-shard DAG split with <code>GO_BUILD_P=8</code>.</span>
               <span class="diagram-actions">
                 <a href="diagrams/dag-sharding.en.drawio.svg" target="_blank" rel="noopener">Open SVG ↗</a>
                 <a href="https://github.com/yukkes/pi-scriptgo/blob/main/docs/diagrams/src/dag-sharding.drawio">Source .drawio</a>
@@ -379,7 +539,7 @@
               <img src="diagrams/dag-sharding.ja.drawio.svg" alt="Tarjan SCC 縮約と 6 シャード並列化によりビルド時ピーク RSS を 3.08 GB から 1.33 GB へ削減する図解" loading="lazy">
             </a>
             <figcaption>
-              <span><strong>図 3.</strong> Tarjan SCC 縮約＋6 シャード分割により、コンパイル時ピーク RSS を 57% 削減、差分リビルドを 2.1× 高速化。</span>
+              <span><strong>図 3.</strong> Tarjan SCC 縮約＋6 シャード DAG 分割と <code>GO_BUILD_P=8</code> による並列ビルド効果。</span>
               <span class="diagram-actions">
                 <a href="diagrams/dag-sharding.ja.drawio.svg" target="_blank" rel="noopener">SVG を拡大 ↗</a>
                 <a href="https://github.com/yukkes/pi-scriptgo/blob/main/docs/diagrams/src/dag-sharding.drawio">元 .drawio</a>
@@ -390,18 +550,39 @@
 
         <!-- SECTION 5: GENERATED GO READABILITY -->
         <section id="readability">
-          <h2 data-lang="en">5. Making Generated Go Read Like Hand-Written Go (Waves 1–4)</h2>
-          <h2 data-lang="ja">5. 生成 Go コードを手書き水準まで磨く（可読性改善 Wave 1–4）</h2>
+          <h2 data-lang="en">5. Generated Code Readability</h2>
+          <h2 data-lang="ja">5. 生成 Go コードの可読性</h2>
 
           <p data-lang="en">
-            Transpiled Go code is not a write-only artifact—engineers inspect it when debugging stack traces, profiling allocations, or reviewing runtime behavior. Across four focused readability waves in <code>scriptgo</code>, we eliminated boilerplate patterns while keeping zero semantic regressions across 30 parity examples, 77 extensions, and 43 E2E scenarios.
+            Generated Go files are directly inspected during stack-trace triage (<code>SCRIPTGO_TRACE=1</code>), CPU/heap profiling, and runtime debugging. Across four systematic emission passes (Waves 1–4), <code>scriptgo</code> eliminated mechanical transpiler boilerplate without altering JavaScript semantics:
           </p>
           <p data-lang="ja">
-            トランスパイルされた Go コードはブラックボックスではなく、スタックトレース調査やプロファイリング時に開発者が直接読む成果物です。<code>scriptgo</code> では 4 段階の可読性改善（Wave 1–4）を実施し、30 例・77 拡張・43 E2E の挙動を一切壊さずに冗長な定型パターンを一掃しました。
+            生成 Go ファイルは、スタックトレース解析（<code>SCRIPTGO_TRACE=1</code>）やプロファイリング・デバッグ時に開発者が直接読む成果物です。<code>scriptgo</code> では 4 段階のコード生成改善（Wave 1–4）を通じて、JS 意味論を一切変えずにトランスパイラ特有の冗長表現を排除しました。
           </p>
 
-          <h3 data-lang="en">Example A: Promise Executor &amp; Callback Closures</h3>
-          <h3 data-lang="ja">実例 A：Promise executor とコールバックの多重クロージャ解消</h3>
+          <ul>
+            <li data-lang="en">
+              <strong>Wave 2 — Struct &amp; Loop Idioms:</strong> Generic <code>rt.CloneStruct</code> for object spreads, semantic variant tag names for discriminated unions, <code>for _, x := range ...</code> on slices/arrays, <code>rt.Concat</code> type inference, and redundant <code>for</code>-init cast removal.
+            </li>
+            <li data-lang="ja">
+              <strong>Wave 2 — 構造体・ループのイディオム化:</strong> 汎用 <code>rt.CloneStruct</code> 導入、Discriminated Union バリアント名の意味化、<code>for _, x := range ...</code> 化、<code>rt.Concat</code> 型推論、冗長な <code>for</code> 初期化キャスト除去。
+            </li>
+            <li data-lang="en">
+              <strong>Wave 3 — Generic Inference &amp; Converter Simplification:</strong> <code>rt.Identity</code> + <code>dynConvFunc</code> (eliminating ~700 trivial conversion lambdas on <code>AsArray</code>/<code>RecordFromDyn</code>/<code>IterToSlice</code>), Go generic type argument omission on <code>NewArray</code>/<code>NewSet</code>/<code>Catch</code>/<code>Then</code>/<code>Reduce</code>, <code>rt.Opt[T]{}.OptValue() &rarr; rt.Undefined</code>, <code>negateCond</code> (<code>!(x != nil) &rarr; x == nil</code>), and direct func-field nil checks (zero <code>go vet -nilfunc</code> warnings).
+            </li>
+            <li data-lang="ja">
+              <strong>Wave 3 — 型引数省略と変換関数整理:</strong> <code>rt.Identity</code>＋<code>dynConvFunc</code>（約 700 箇所の無意味な変換クロージャを除去）、<code>NewArray</code>/<code>NewSet</code>/<code>Catch</code>/<code>Then</code>/<code>Reduce</code> の型引数省略、<code>rt.Opt[T]{}.OptValue() &rarr; rt.Undefined</code>、<code>negateCond</code>（<code>!(x != nil) &rarr; x == nil</code>）、関数フィールドの直接 <code>nil</code> 判定（<code>go vet -nilfunc</code> 警告 0 件）。
+            </li>
+            <li data-lang="en">
+              <strong>Wave 4 — Equality, Closures &amp; Control Flow:</strong> Direct <code>rt.IsUndefined(x)</code>, <code>x == rt.Null</code>, and <code>rt.Value == string|bool</code> comparisons (guarded by <code>isActualDyn</code> so bound adapter <code>rt.Opt[T]</code> fields stay safe), direct target-signature callback emission (<code>argExpr</code>) and <code>paramTypeOverride</code> for <code>NewPromiseExecutor</code>, <code>rt.RunAsyncVoid</code> for void async callbacks, <code>else</code>-after-exit flattening, <code>x++</code>/<code>x--</code>, and <code>string.matchAll</code> range loops.
+            </li>
+            <li data-lang="ja">
+              <strong>Wave 4 — 等価演算・クロージャ・制御フロー整理:</strong> <code>rt.IsUndefined(x)</code>・<code>x == rt.Null</code>・<code>rt.Value == string|bool</code> への直接化（バウンド構造体の <code>rt.Opt[T]</code> フィールドは <code>isActualDyn</code> で安全に保護）、<code>argExpr</code> と <code>paramTypeOverride</code> によるコールバック／<code>NewPromiseExecutor</code> の多重クロージャ完全撤廃、<code>else</code> フラット化、<code>x++</code>/<code>x--</code>、<code>string.matchAll</code> の <code>range</code> 化。
+            </li>
+          </ul>
+
+          <h3 data-lang="en">Before / After: Promise Executor &amp; Loop Idioms</h3>
+          <h3 data-lang="ja">変換前後比較：Promise Executor とループ・等価判定</h3>
 
           <div class="code-compare">
             <div class="code-pane">
@@ -421,8 +602,8 @@
 ))</code></pre>
             </div>
             <div class="code-pane">
-              <div class="code-pane-head after" data-lang="en">After Wave 4 (direct target signature, gen/codingagent/rpc_client.go)</div>
-              <div class="code-pane-head after" data-lang="ja">Wave 4 適用後（直接ターゲット署名で出力・実コード）</div>
+              <div class="code-pane-head after" data-lang="en">After Wave 4 (gen/codingagent/rpc_client.go)</div>
+              <div class="code-pane-head after" data-lang="ja">Wave 4 適用後（gen/codingagent/rpc_client.go 実コード）</div>
               <pre><code>rt.Await(rt.NewPromiseExecutor[rt.Value](
 	func(resolve func(...rt.Value), _ func(...rt.Value)) {
 		rt.SetTimeout(func() { resolve() }, 100.0)
@@ -430,9 +611,6 @@
 ))</code></pre>
             </div>
           </div>
-
-          <h3 data-lang="en">Example B: Equality, Loops &amp; Type Inference</h3>
-          <h3 data-lang="ja">実例 B：厳密等価・range ループ・型推論の簡素化</h3>
 
           <div class="code-compare">
             <div class="code-pane">
@@ -468,8 +646,8 @@
                   <th class="num" data-lang="ja">Wave 4 前</th>
                   <th class="num" data-lang="en">After Wave 4</th>
                   <th class="num" data-lang="ja">Wave 4 後</th>
-                  <th class="num" data-lang="en">Reduction</th>
-                  <th class="num" data-lang="ja">削減率</th>
+                  <th class="num" data-lang="en">Delta</th>
+                  <th class="num" data-lang="ja">変化</th>
                 </tr>
               </thead>
               <tbody>
@@ -498,13 +676,13 @@
                   <td class="num"><span class="pill">−100%</span></td>
                 </tr>
                 <tr>
-                  <td><code>for i := 0; i &lt; len(x.Items)</code> <span data-lang="en">(converted to 665 <code>range</code> loops)</span><span data-lang="ja">（665 箇所を <code>range</code> 化）</span></td>
+                  <td><code>for i := 0; i &lt; len(x.Items)</code> <span data-lang="en">(665 <code>range</code> loops)</span><span data-lang="ja">（665 箇所を <code>range</code> 化）</span></td>
                   <td class="num">264</td>
                   <td class="num"><strong>0</strong></td>
                   <td class="num"><span class="pill">−100%</span></td>
                 </tr>
                 <tr>
-                  <td><code>x = x + 1</code> → <code>x++</code> / <code>x--</code></td>
+                  <td><code>x = x + 1</code> &rarr; <code>x++</code> / <code>x--</code> <span data-lang="en">(225 emitted)</span><span data-lang="ja">（225 箇所を変換）</span></td>
                   <td class="num">132</td>
                   <td class="num"><strong>22</strong></td>
                   <td class="num"><span class="pill">−83%</span></td>
@@ -514,16 +692,16 @@
           </div>
         </section>
 
-        <!-- SECTION 6: NPM BINDING STRATEGY -->
+        <!-- SECTION 6: NPM BINDINGS & LINKER DCE -->
         <section id="npm-bindings">
-          <h2 data-lang="en">6. External npm Dependencies: 4-Category Binding Strategy</h2>
-          <h2 data-lang="ja">6. 外部 npm 依存を攻略する 4 カテゴリ戦略と bindgen</h2>
+          <h2 data-lang="en">6. External npm Bindings &amp; Linker DCE</h2>
+          <h2 data-lang="ja">6. 外部 npm バインディングとリンカ DCE</h2>
 
           <p data-lang="en">
-            Real-world TypeScript applications rarely live in isolation—Pi imports roughly 30 npm packages and 25 Node built-in modules, plus loads arbitrary user-authored TypeScript extensions at runtime. Rather than transpiling every third-party library, <code>pi-scriptgo</code> classifies dependencies into four crisp categories governed by <code>scriptgo.json</code> and mechanically verified by <code>scriptgo bindgen --check</code>:
+            Pi imports ~30 external npm packages and ~25 Node built-in modules, and loads arbitrary user-authored TypeScript extensions at runtime. Rather than transpiling third-party npm packages, <code>pi-scriptgo</code> maps every external import in <code>scriptgo.json</code> across four categories and verifies surface completeness on every build using <code>scriptgo bindgen --check</code> against <code>deps/BINDGEN_SURFACE.txt</code>.
           </p>
           <p data-lang="ja">
-            実運用の TypeScript アプリは単体では完結しません。Pi は約 30 の npm パッケージと約 25 の Node 組み込みモジュールを利用し、さらに実行時にユーザ製の TypeScript 拡張機能を読み込みます。<code>pi-scriptgo</code> は外部ライブラリを丸ごと変換するのではなく、4 つの分類に分けて <code>scriptgo.json</code> でバインドし、<code>scriptgo bindgen --check</code> で API 整合性を機械検証しています。
+            Pi は約 30 の外部 npm パッケージと約 25 の Node 組み込みモジュールを利用し、さらに実行時にユーザ製 TypeScript 拡張を読み込みます。<code>pi-scriptgo</code> はサードパーティ npm 自体を変換するのではなく、<code>scriptgo.json</code> で 4 カテゴリへ分類して Go アダプタへ接続し、毎回のビルドで <code>scriptgo bindgen --check</code> により <code>deps/BINDGEN_SURFACE.txt</code> との API 完全一致を検証します。
           </p>
 
           <figure class="diagram-card" data-lang="en">
@@ -531,7 +709,7 @@
               <img src="diagrams/npm-binding-layers.en.drawio.svg" alt="Four categories of npm-to-Go dependency adapters verified by scriptgo bindgen" loading="lazy">
             </a>
             <figcaption>
-              <span><strong>Figure 4.</strong> Four-category npm adapter architecture with <code>bindgen --check</code> and embedded <code>goja</code> extension runtime.</span>
+              <span><strong>Figure 4.</strong> Four-category npm adapter architecture, <code>bindgen --check</code> contract, and embedded <code>goja</code> extension bridge.</span>
               <span class="diagram-actions">
                 <a href="diagrams/npm-binding-layers.en.drawio.svg" target="_blank" rel="noopener">Open SVG ↗</a>
                 <a href="https://github.com/yukkes/pi-scriptgo/blob/main/docs/diagrams/src/npm-binding-layers.drawio">Source .drawio</a>
@@ -544,7 +722,7 @@
               <img src="diagrams/npm-binding-layers.ja.drawio.svg" alt="外部 npm 依存の 4 カテゴリ戦略（Go 標準・PiG 同期・軽量 SSE・組込 goja）と bindgen 検証の図解" loading="lazy">
             </a>
             <figcaption>
-              <span><strong>図 4.</strong> 外部 npm 依存の 4 カテゴリ戦略、<code>bindgen --check</code> 契約検証、および組込 <code>goja</code> 拡張ブリッジ。</span>
+              <span><strong>図 4.</strong> 外部 npm 依存の 4 カテゴリ戦略、<code>bindgen --check</code> 契約検証、組込 <code>goja</code> 拡張ブリッジ。</span>
               <span class="diagram-actions">
                 <a href="diagrams/npm-binding-layers.ja.drawio.svg" target="_blank" rel="noopener">SVG を拡大 ↗</a>
                 <a href="https://github.com/yukkes/pi-scriptgo/blob/main/docs/diagrams/src/npm-binding-layers.drawio">元 .drawio</a>
@@ -552,26 +730,77 @@
             </figcaption>
           </figure>
 
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th data-lang="en">Category</th>
+                  <th data-lang="ja">分類</th>
+                  <th data-lang="en">npm Packages</th>
+                  <th data-lang="ja">対象 npm パッケージ</th>
+                  <th data-lang="en">Go Implementation &amp; Governance</th>
+                  <th data-lang="ja">Go 実装・運用ルール</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>A</strong></td>
+                  <td><code>undici</code>, <code>http(s)-proxy-agent</code>, <code>proper-lockfile</code>, <code>photon-node</code>, <code>quickjs-wasi</code>, <code>@aws-sdk/client-bedrock-runtime</code></td>
+                  <td data-lang="en">Thin adapters over Go stdlib (<code>net/http</code>) and pure-Go OSS (<code>gofrs/flock</code>, <code>x/image</code>, <code>wazero</code>, <code>aws-sdk-go-v2</code> SigV4 + EventStream).</td>
+                  <td data-lang="ja">Go 標準（<code>net/http</code>）および純 Go OSS（<code>gofrs/flock</code>, <code>x/image</code>, <code>wazero</code>, <code>aws-sdk-go-v2</code> SigV4）への薄いアダプタ。</td>
+                </tr>
+                <tr>
+                  <td><strong>B</strong></td>
+                  <td><code>yaml</code>, <code>marked</code>, <code>highlight.js</code>, <code>diff</code>, <code>semver</code>, <code>minimatch</code>, <code>ignore</code>, <code>typebox</code>, <code>lovely-mermaid</code>, <code>get-east-asian-width</code>, <code>chalk</code>, <code>partial-json</code>, <code>cross-spawn</code></td>
+                  <td data-lang="en">209 pure-Go files mechanically synced from pinned <a href="https://github.com/MichaelKinsy/PiG">PiG</a> (MIT) into <code>deps/pig/</code> via <code>scripts/sync-pig.mjs</code> with SHA-256 ledger (<code>deps/SOURCE</code>); zero manual edits, parity-tested against Node 24.</td>
+                  <td data-lang="ja"><a href="https://github.com/MichaelKinsy/PiG">PiG</a>（MIT）固定コミットから 209 ファイルを <code>scripts/sync-pig.mjs</code> で <code>deps/pig/</code> へ機械同期し <code>deps/SOURCE</code> に SHA-256 を記録。手編集禁止、Node 24 と同一入力で一致検証。</td>
+                </tr>
+                <tr>
+                  <td><strong>C</strong></td>
+                  <td><code>openai</code>, <code>@anthropic-ai/sdk</code>, <code>@google/genai</code></td>
+                  <td data-lang="en">Direct <code>net/http</code> adapters sharing a 630-line W3C SSE parser (<code>deps/llmsse/sse.go</code>). Avoids official Go SDKs whose generated union/struct graphs bloat <code>.text</code> by tens of MB.</td>
+                  <td data-lang="ja">630 行の共通 W3C SSE パーサ（<code>deps/llmsse/sse.go</code>）＋<code>net/http</code> 上の軽量アダプタ。公式 Go SDK による数十 MB のコード膨張を回避。</td>
+                </tr>
+                <tr>
+                  <td><strong>D</strong></td>
+                  <td><code>jiti</code> (<span data-lang="en">dynamic user TS/JS extensions</span><span data-lang="ja">実行時 TS/JS 拡張ローダ</span>)</td>
+                  <td data-lang="en">In-process <code>goja</code> VM split into <code>engine.go</code> (694 LOC), <code>bridge.go</code> (444), <code>loader.go</code> (417), and <code>transpile.go</code> (494): built-in TS type stripper + ESM/async-generator lowering; runs 77/77 extensions with zero Node.js or esbuild.</td>
+                  <td data-lang="ja">組込 <code>goja</code> VM（<code>engine.go</code> 694 行・<code>bridge.go</code> 444 行・<code>loader.go</code> 417 行・<code>transpile.go</code> 494 行）。内蔵 TS 型ストリッパ＋ESM/async-generator 変換により Node.js / esbuild なしで 77/77 拡張を実行。</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <h3 data-lang="en">Restoring Go Linker Method DCE With a Build-Time <code>-modfile</code></h3>
+          <h3 data-lang="ja">ビルド時 <code>-modfile</code> による Go リンカメソッド DCE の復元</h3>
+
+          <p data-lang="en">
+            In Go, any reachable call to <code>reflect.Value.Method</code> or <code>reflect.Type.Method</code> forces the linker to retain every exported method on every reachable type across the <em>entire</em> binary—disabling global method dead-code elimination. Upstream <code>github.com/dop251/goja</code> calls both inside <code>object_goreflect.go</code> (<code>_getMethod</code> and <code>buildMethodsInfo</code>).
+          </p>
+          <p data-lang="ja">
+            Go リンカは、バイナリ内のどこか 1 箇所でも <code>reflect.Value.Method</code> または <code>reflect.Type.Method</code> が到達可能になると、全到達型のエクスポートメソッドをすべて残す挙動になり、バイナリ全体のメソッド DCE（不要コード削除）が無効化されます。上流の <code>github.com/dop251/goja</code> は <code>object_goreflect.go</code> 内の <code>_getMethod</code> と <code>buildMethodsInfo</code> でこれらを呼び出します。
+          </p>
+
           <div class="callout green">
             <p data-lang="en">
-              <strong>Why Category C (Thin SSE) &amp; DCE-clean <code>-modfile</code> matter:</strong> Pulling in the official Go SDKs for OpenAI, Anthropic, and Google GenAI adds tens of megabytes of unused generated types and reflection tables. Writing thin adapters over one shared <code>net/http</code> + W3C SSE stream parser (<code>deps/llmsse</code>) and stripping unused <code>goja</code> features via a dedicated <code>-modfile</code> kept <code>.text</code> at <strong>18.51 MiB</strong>—28% smaller than the hand-written Go port.
+              <strong>Build-time overlay (<code>scripts/build-pi.sh</code>):</strong> Because <code>deps/jiti</code> bridges every host object exclusively through <code>goja.DynamicObject</code> (<code>rtObject</code>) and never invokes <code>goja</code>'s struct-method reflection, <code>scripts/build-pi.sh</code> stages a local copy of the pinned <code>goja</code> module into <code>.work/goja-nodce</code>, stubs those two functions, asserts zero remaining <code>.Method(</code> / <code>.MethodByName(</code> references, and passes <code>-modfile=.work/goja-nodce/go.mod</code> to <code>go build</code>. This restores full linker method DCE—reclaiming <strong>~3.7 MB of <code>.text</code></strong>—without vendoring <code>goja</code> in git.
             </p>
             <p data-lang="ja">
-              <strong>分類 C（軽量 SSE）と DCE 最適化 <code>-modfile</code> の効用:</strong> OpenAI・Anthropic・Google GenAI の公式 Go SDK をそのまま導入すると、未使用の巨大生成型とリフレクション表で数十 MB 膨らみます。共通の <code>net/http</code> ＋ W3C SSE パーサ（<code>deps/llmsse</code>）上に薄いアダプタを書き、さらに専用 <code>-modfile</code> で <code>goja</code> の未使用機能を DCE 除去することで、手書き Go 移植版より 28% 小さい <strong><code>.text</code> 18.51 MiB</strong> を達成しました。
+              <strong>ビルド時オーバーレイ（<code>scripts/build-pi.sh</code>）:</strong> <code>deps/jiti</code> はすべてのホストオブジェクトを <code>goja.DynamicObject</code>（<code>rtObject</code>）経由で橋渡ししており、<code>goja</code> の構造体メソッドリフレクションを一切使用しません。そこで <code>scripts/build-pi.sh</code> はピン留め版 <code>goja</code> を <code>.work/goja-nodce</code> へ展開し、該当 2 関数をスタブ化して <code>.Method(</code> / <code>.MethodByName(</code> 残存ゼロを検証したうえで <code>-modfile=.work/goja-nodce/go.mod</code> でビルドします。git に <code>goja</code> をベンダリングすることなく全バイナリのメソッド DCE を復元し、<strong>約 3.7 MB の <code>.text</code></strong> を削減しています。
             </p>
           </div>
         </section>
 
-        <!-- SECTION 7: BENCHMARKS & CI -->
+        <!-- SECTION 7: BENCHMARKS & BINARY LAYOUT -->
         <section id="benchmarks">
-          <h2 data-lang="en">7. Benchmarks &amp; Automated Upstream Tracking</h2>
-          <h2 data-lang="ja">7. ベンチマーク比較とゼロパッチ追従 CI</h2>
+          <h2 data-lang="en">7. Benchmarks &amp; Binary Layout</h2>
+          <h2 data-lang="ja">7. ベンチマークとバイナリ構成</h2>
 
           <p data-lang="en">
-            The table below compares three approaches to compiling Pi Coding Agent to native Go: an earlier AST-patched transpiler (<code>pi-scriptc</code>), a full manual Go rewrite (<code>PiG</code> v0.8.0, MIT), and <code>pi-scriptgo</code> running on Pi 1.8.0.
+            The table below compares three Go compilation/porting strategies for Pi Coding Agent: an earlier AST-patched transpiler (<code>pi-scriptc</code>), a full manual Go rewrite (<code>PiG</code> v0.8.0, MIT), and <code>pi-scriptgo</code> on Pi 1.8.0.
           </p>
           <p data-lang="ja">
-            Pi Coding Agent の Go ネイティブ化における 3 アプローチ——旧パッチ方式トランスパイラ（<code>pi-scriptc</code>）、完全手書き Go 移植版（<code>PiG</code> v0.8.0, MIT）、そして Pi 1.8.0 をゼロパッチ変換した <code>pi-scriptgo</code>——の実測比較です。
+            Pi Coding Agent の Go ネイティブ化における 3 アプローチ——旧パッチ方式トランスパイラ（<code>pi-scriptc</code>）、完全手書き Go 移植版（<code>PiG</code> v0.8.0, MIT）、および Pi 1.8.0 上の <code>pi-scriptgo</code>——の計測比較です。
           </p>
 
           <div class="table-wrap">
@@ -602,36 +831,50 @@
                   <td><strong>18.51 MiB (19.41 MB)</strong></td>
                 </tr>
                 <tr>
-                  <td data-lang="en">Binary size (stripped)</td>
-                  <td data-lang="ja">バイナリサイズ（stripped）</td>
+                  <td data-lang="en">Function metadata (<code>.gopclntab</code>)</td>
+                  <td data-lang="ja">関数メタデータ（<code>.gopclntab</code>）</td>
+                  <td>—</td>
+                  <td>18.1 MB</td>
+                  <td><strong>13.13 MiB</strong></td>
+                </tr>
+                <tr>
+                  <td data-lang="en">Binary size (stripped / unstripped)</td>
+                  <td data-lang="ja">バイナリサイズ（stripped / 未 strip）</td>
                   <td>203 MB</td>
                   <td>63 MB</td>
-                  <td><strong>41.04 MiB</strong></td>
+                  <td><strong>41.04 MiB</strong> / 57.98 MiB</td>
                 </tr>
                 <tr>
-                  <td data-lang="en"><code>--version</code> median latency</td>
-                  <td data-lang="ja"><code>--version</code> 起動時間（中央値）</td>
+                  <td data-lang="en"><code>--version</code> latency (median / min–max)</td>
+                  <td data-lang="ja"><code>--version</code> 起動時間（中央値 / 範囲）</td>
                   <td>—</td>
                   <td>—</td>
-                  <td><strong>85.9 ms</strong> <span data-lang="en">(gate ≤ 200 ms)</span><span data-lang="ja">（基準 ≤ 200 ms）</span></td>
+                  <td><strong>85.9 ms</strong> (78.0–104.8 ms)</td>
                 </tr>
                 <tr>
-                  <td data-lang="en">Idle TUI RSS (3 s)</td>
-                  <td data-lang="ja">TUI 3秒待機 RSS</td>
+                  <td data-lang="en">Idle TUI RSS (3 s, VmHWM)</td>
+                  <td data-lang="ja">TUI 3秒待機 RSS（VmHWM）</td>
                   <td>—</td>
                   <td>—</td>
-                  <td><strong>65.14 MiB</strong> <span data-lang="en">(gate ≤ 80 MiB)</span><span data-lang="ja">（基準 ≤ 80 MiB）</span></td>
+                  <td><strong>65.14 MiB</strong> <span data-lang="en">(vs ~115 MB Bun)</span><span data-lang="ja">（Bun 約 115 MB）</span></td>
+                </tr>
+                <tr>
+                  <td data-lang="en">Compile peak RSS / incremental rebuild</td>
+                  <td data-lang="ja">コンパイル時ピーク RSS / 差分ビルド</td>
+                  <td>—</td>
+                  <td>—</td>
+                  <td><strong>1.33 GB</strong> (−57%) / <strong>9.85 s</strong> (2.1×)</td>
                 </tr>
                 <tr>
                   <td data-lang="en">Bundled TS extensions (no Node.js)</td>
                   <td data-lang="ja">バンドル TS 拡張（Node.js なし）</td>
                   <td>—</td>
                   <td>—</td>
-                  <td><strong>77/77 + 7/7 ok</strong></td>
+                  <td><strong>77/77</strong> load + <strong>7/7</strong> command checks</td>
                 </tr>
                 <tr>
-                  <td data-lang="en">E2E scenarios &amp; cross-builds</td>
-                  <td data-lang="ja">E2E・クロスコンパイル</td>
+                  <td data-lang="en">E2E scenarios &amp; cross-compilation</td>
+                  <td data-lang="ja">E2E シナリオ・クロスビルド</td>
                   <td>—</td>
                   <td>—</td>
                   <td><strong>43/43 ok</strong> · Linux / macOS / Win</td>
@@ -640,11 +883,88 @@
             </table>
           </div>
 
-          <h3 data-lang="en">Reproducing Everything in One Command</h3>
-          <h3 data-lang="ja">1 コマンドで全工程を再現</h3>
+          <h3 data-lang="en">Why <code>.text</code> Is 28% Smaller Than a Manual Go Port</h3>
+          <h3 data-lang="ja">手書き Go 移植版より <code>.text</code> が 28% 小さい要因</h3>
 
-          <pre><code># Fetch Pi 1.8.0 (0 patches), transpile, build, and run all gates + 77 extensions + 43 E2E
+          <ul>
+            <li data-lang="en"><strong>Shared dynamic struct runtime (<code>rt/structdyn.go</code>):</strong> Avoids per-struct reflection/serialization boilerplate across hundreds of generated DTO types.</li>
+            <li data-lang="ja"><strong>共通構造体ランタイム（<code>rt/structdyn.go</code>）:</strong> 数百個の生成 DTO 型ごとに変換・走査メソッドを重複生成しない。</li>
+            <li data-lang="en"><strong>Zero official LLM Go SDKs (<code>deps/llmsse</code>):</strong> Replaces OpenAI, Anthropic, and Google GenAI Go SDKs with a shared 630-line W3C SSE client.</li>
+            <li data-lang="ja"><strong>公式 LLM Go SDK の排除（<code>deps/llmsse</code>）:</strong> OpenAI / Anthropic / Google GenAI の巨大 SDK を 630 行の共通 W3C SSE クライアントで代替。</li>
+            <li data-lang="en"><strong>Linker method DCE preservation (<code>goja-nodce</code>):</strong> Removes <code>reflect.Method</code> references from <code>goja</code>, letting the Go linker strip ~3.7 MB of unreachable methods across the entire binary.</li>
+            <li data-lang="ja"><strong>リンカメソッド DCE の完全維持（<code>goja-nodce</code>）:</strong> <code>goja</code> から <code>reflect.Method</code> 参照を除去し、全バイナリ横断で約 3.7 MB の未到達メソッドを削除可能にした。</li>
+            <li data-lang="en"><strong>30-package <code>rt/node/*</code> isolation:</strong> Unimported Node subsystems are never compiled or linked.</li>
+            <li data-lang="ja"><strong><code>rt/node/*</code> の 30 パッケージ分割:</strong> 未使用の Node サブシステムをリンク対象から完全に除外。</li>
+          </ul>
+        </section>
+
+        <!-- SECTION 8: VERIFICATION GATES & CI -->
+        <section id="verification-ci">
+          <h2 data-lang="en">8. Verification Gates &amp; Upstream Tracking CI</h2>
+          <h2 data-lang="ja">8. 検証ゲートと上流追従 CI</h2>
+
+          <p data-lang="en">
+            Every pull request and every upstream Pi release tag is validated by the same deterministic zero-patch script (<code>scripts/build-version.sh</code>). The pipeline enforces strict quantitative stop conditions so regressions in binary size, startup latency, memory footprint, or adapter drift fail CI immediately.
+          </p>
+          <p data-lang="ja">
+            すべての PR および上流 Pi リリースタグは、同一の決定論的スクリプト（<code>scripts/build-version.sh</code>）で検証されます。バイナリサイズ・起動時間・常駐メモリ・アダプタ API 乖離に定量ゲートを設け、劣化を CI で即座に遮断します。
+          </p>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th data-lang="en">Gate</th>
+                  <th data-lang="ja">ゲート項目</th>
+                  <th data-lang="en">Threshold</th>
+                  <th data-lang="ja">合格基準</th>
+                  <th data-lang="en">Achieved (Pi 1.5.0–1.8.0)</th>
+                  <th data-lang="ja">実績（Pi 1.5.0〜1.8.0）</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td data-lang="en">Upstream source patches / scan blockers</td>
+                  <td data-lang="ja">上流パッチ数 / scan blocked</td>
+                  <td><code>0</code> / <code>0</code></td>
+                  <td><strong>0</strong> / <strong>0</strong></td>
+                </tr>
+                <tr>
+                  <td><code>bindgen --check</code></td>
+                  <td data-lang="en">Zero surface drift</td>
+                  <td data-lang="ja">API サーフェス完全一致</td>
+                  <td><strong>ok</strong></td>
+                </tr>
+                <tr>
+                  <td data-lang="en">Machine code (<code>.text</code>) / stripped binary</td>
+                  <td data-lang="ja"><code>.text</code> / stripped バイナリ</td>
+                  <td>&le; 40 MiB / &le; 60 MiB</td>
+                  <td><strong>18.2–18.7 MiB</strong> / <strong>40.2–41.3 MiB</strong></td>
+                </tr>
+                <tr>
+                  <td data-lang="en"><code>--version</code> median / idle TUI RSS (3 s)</td>
+                  <td data-lang="ja"><code>--version</code> 中央値 / 待機 RSS（3秒）</td>
+                  <td>&le; 200 ms / &le; 80 MiB</td>
+                  <td><strong>75–89 ms</strong> / <strong>63.3–65.5 MiB</strong></td>
+                </tr>
+                <tr>
+                  <td data-lang="en">Extensions (<code>PATH=/usr/bin:/bin</code>) &amp; E2E</td>
+                  <td data-lang="ja">拡張機能（Node なし）＆ E2E</td>
+                  <td>100% pass</td>
+                  <td><strong>77/77 + 7/7</strong> &amp; <strong>43/43</strong></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <h3 data-lang="en">Local Reproduction &amp; Cross-Compilation</h3>
+          <h3 data-lang="ja">ローカル再現とクロスコンパイル手順</h3>
+
+          <pre><code># End-to-end zero-patch build + bindgen + scan + gates + 77 extensions + 43 E2E (Pi 1.8.0)
 scripts/build-version.sh 1.8.0 --prepare --verify -trimpath
+
+# Adapter unit tests &amp; jiti transpiler parity suite
+go test ./deps/...
 
 # Cross-compile static binaries for macOS (arm64) and Windows (amd64)
 CGO_ENABLED=0 GOOS=darwin  GOARCH=arm64 scripts/build-pi.sh -trimpath -ldflags='-s -w'
@@ -652,10 +972,10 @@ CGO_ENABLED=0 GOOS=windows GOARCH=amd64 scripts/build-pi.sh -trimpath -ldflags='
 
           <div class="callout">
             <p data-lang="en">
-              <strong>Continuous Upstream Tracking:</strong> A lightweight daily GitHub Actions workflow checks new upstream <code>@earendil-works/pi</code> tags on Linux runners, runs the exact zero-patch pipeline above, and cross-builds macOS/Windows release binaries only on tagged releases—keeping CI costs minimal while proving zero-patch compatibility across every release (1.5.0 → 1.6.0 → 1.7.0 → 1.8.0).
+              <strong>CI Cost Guardrails:</strong> Daily upstream tracking (<code>.github/workflows/track-upstream.yml</code>) runs exclusively on standard Linux runners (4 vCPU, 16 GB RAM). macOS and Windows release artifacts are cross-compiled with <code>CGO_ENABLED=0</code> on tagged releases only, keeping daily verification fast and predictable.
             </p>
             <p data-lang="ja">
-              <strong>日次上流トラッキング CI:</strong> 軽量な日次 GitHub Actions ワークフローが Linux ランナー上で <code>@earendil-works/pi</code> の新タグを検知し、上記ゼロパッチパイプラインを自動実行します。macOS / Windows 向けビルドはタグリリース時のみ行う設計で CI コストを抑えつつ、1.5.0 → 1.6.0 → 1.7.0 → 1.8.0 すべての互換性を継続的に保証しています。
+              <strong>CI コスト設計:</strong> 日次上流トラッキング（<code>.github/workflows/track-upstream.yml</code>）は標準 Linux ランナー（4 vCPU / 16 GB RAM）のみで実行し、macOS / Windows 向け成果物はタグリリース時に <code>CGO_ENABLED=0</code> でクロスビルドする構成とすることで、運用コストを抑えつつ全リリースの継続検証を維持しています。
             </p>
           </div>
         </section>
@@ -665,8 +985,8 @@ CGO_ENABLED=0 GOOS=windows GOARCH=amd64 scripts/build-pi.sh -trimpath -ldflags='
     <footer class="footer">
       <div class="footer-inner">
         <div>
-          <span data-lang="en">Built with zero JavaScript — Pure HTML + CSS Radio Toggle &amp; <code>.drawio.svg</code> diagrams.</span>
-          <span data-lang="ja">JavaScript 不使用 — Pure HTML + CSS ラジオ切替 ＆ <code>.drawio.svg</code> 図解で構築。</span>
+          <span data-lang="en">Static HTML + CSS technical documentation (zero JavaScript) · Diagrams generated from <code>.drawio</code> XML.</span>
+          <span data-lang="ja">静的 HTML + CSS 技術文書（JavaScript 不使用）· 図解は正規 <code>.drawio</code> XML から生成。</span>
         </div>
         <div>
           <a href="https://github.com/yukkes/pi-scriptgo">yukkes/pi-scriptgo</a> ·

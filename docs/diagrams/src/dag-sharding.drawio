@@ -40,10 +40,10 @@
         <mxCell id="entry" value="&lt;b&gt;codingagent&lt;/b&gt; (entry: cli.ts)" style="rounded=1;arcSize=10;fillColor=#ede9fe;strokeColor=#7c3aed;strokeWidth=1.4;fontSize=10.5;fontColor=#4c1d95;" vertex="1" parent="dag">
           <mxGeometry x="96" y="176" width="184" height="40" as="geometry"/>
         </mxCell>
-        <mxCell id="sh3" value="&lt;b&gt;codingagent/s3&lt;/b&gt;&lt;br&gt;&lt;font color=&quot;#475569&quot;&gt;modes · TUI&lt;/font&gt;" style="rounded=1;arcSize=10;fillColor=#e0e7ff;strokeColor=#6366f1;strokeWidth=1.2;fontSize=10;fontColor=#312e81;" vertex="1" parent="dag">
+        <mxCell id="sh3" value="&lt;b&gt;codingagent_s3&lt;/b&gt;&lt;br&gt;&lt;font color=&quot;#475569&quot;&gt;modes · TUI&lt;/font&gt;" style="rounded=1;arcSize=10;fillColor=#e0e7ff;strokeColor=#6366f1;strokeWidth=1.2;fontSize=10;fontColor=#312e81;" vertex="1" parent="dag">
           <mxGeometry x="44" y="242" width="128" height="44" as="geometry"/>
         </mxCell>
-        <mxCell id="sh4" value="&lt;b&gt;codingagent/s4&lt;/b&gt;&lt;br&gt;&lt;font color=&quot;#475569&quot;&gt;session · RPC&lt;/font&gt;" style="rounded=1;arcSize=10;fillColor=#e0e7ff;strokeColor=#6366f1;strokeWidth=1.2;fontSize=10;fontColor=#312e81;" vertex="1" parent="dag">
+        <mxCell id="sh4" value="&lt;b&gt;codingagent_s4&lt;/b&gt;&lt;br&gt;&lt;font color=&quot;#475569&quot;&gt;session · RPC&lt;/font&gt;" style="rounded=1;arcSize=10;fillColor=#e0e7ff;strokeColor=#6366f1;strokeWidth=1.2;fontSize=10;fontColor=#312e81;" vertex="1" parent="dag">
           <mxGeometry x="204" y="242" width="128" height="44" as="geometry"/>
         </mxCell>
         <mxCell id="sh0" value="&lt;b&gt;s0&lt;/b&gt;&lt;br&gt;&lt;font color=&quot;#475569&quot;&gt;core/utils&lt;/font&gt;" style="rounded=1;arcSize=10;fillColor=#ecfdf5;strokeColor=#10b981;strokeWidth=1.2;fontSize=10;fontColor=#065f46;" vertex="1" parent="dag">
@@ -145,10 +145,10 @@
         <mxCell id="entry" value="&lt;b&gt;codingagent&lt;/b&gt;（エントリ: cli.ts）" style="rounded=1;arcSize=10;fillColor=#ede9fe;strokeColor=#7c3aed;strokeWidth=1.4;fontSize=10.5;fontColor=#4c1d95;" vertex="1" parent="dag">
           <mxGeometry x="88" y="176" width="200" height="40" as="geometry"/>
         </mxCell>
-        <mxCell id="sh3" value="&lt;b&gt;codingagent/s3&lt;/b&gt;&lt;br&gt;&lt;font color=&quot;#475569&quot;&gt;各モード · TUI&lt;/font&gt;" style="rounded=1;arcSize=10;fillColor=#e0e7ff;strokeColor=#6366f1;strokeWidth=1.2;fontSize=10;fontColor=#312e81;" vertex="1" parent="dag">
+        <mxCell id="sh3" value="&lt;b&gt;codingagent_s3&lt;/b&gt;&lt;br&gt;&lt;font color=&quot;#475569&quot;&gt;各モード · TUI&lt;/font&gt;" style="rounded=1;arcSize=10;fillColor=#e0e7ff;strokeColor=#6366f1;strokeWidth=1.2;fontSize=10;fontColor=#312e81;" vertex="1" parent="dag">
           <mxGeometry x="44" y="242" width="128" height="44" as="geometry"/>
         </mxCell>
-        <mxCell id="sh4" value="&lt;b&gt;codingagent/s4&lt;/b&gt;&lt;br&gt;&lt;font color=&quot;#475569&quot;&gt;セッション · RPC&lt;/font&gt;" style="rounded=1;arcSize=10;fillColor=#e0e7ff;strokeColor=#6366f1;strokeWidth=1.2;fontSize=10;fontColor=#312e81;" vertex="1" parent="dag">
+        <mxCell id="sh4" value="&lt;b&gt;codingagent_s4&lt;/b&gt;&lt;br&gt;&lt;font color=&quot;#475569&quot;&gt;セッション · RPC&lt;/font&gt;" style="rounded=1;arcSize=10;fillColor=#e0e7ff;strokeColor=#6366f1;strokeWidth=1.2;fontSize=10;fontColor=#312e81;" vertex="1" parent="dag">
           <mxGeometry x="204" y="242" width="128" height="44" as="geometry"/>
         </mxCell>
         <mxCell id="sh0" value="&lt;b&gt;s0&lt;/b&gt;&lt;br&gt;&lt;font color=&quot;#475569&quot;&gt;コア・共通&lt;/font&gt;" style="rounded=1;arcSize=10;fillColor=#ecfdf5;strokeColor=#10b981;strokeWidth=1.2;fontSize=9.8;fontColor=#065f46;" vertex="1" parent="dag">

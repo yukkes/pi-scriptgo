@@ -276,18 +276,18 @@ pre code {
 }
 
 .hero h1 {
-  margin: 0 0 1rem;
-  font-size: clamp(1.8rem, 3.2vw, 2.65rem);
-  line-height: 1.22;
+  margin: 0 0 0.85rem;
+  font-size: clamp(1.9rem, 3.2vw, 2.55rem);
+  line-height: 1.2;
   letter-spacing: -0.025em;
-  max-width: 24ch;
+  max-width: 34ch;
 }
 
 .hero-lead {
-  margin: 0 0 1.8rem;
-  font-size: 1.07rem;
+  margin: 0 0 1.65rem;
+  font-size: 1.03rem;
   color: var(--text-muted);
-  max-width: 72ch;
+  max-width: 78ch;
 }
 
 /* Metric Cards Grid */
@@ -417,8 +417,21 @@ pre code {
   letter-spacing: -0.01em;
 }
 
+.article h4 {
+  margin: 1.25rem 0 0.45rem;
+  font-size: 0.98rem;
+  line-height: 1.4;
+}
+
 .article p {
-  margin: 0 0 1rem;
+  margin: 0 0 0.95rem;
+}
+
+.spec-note {
+  font-size: 0.86rem;
+  color: var(--text-muted);
+  margin-top: -0.45rem;
+  margin-bottom: 1.15rem;
 }
 
 .article ul,
