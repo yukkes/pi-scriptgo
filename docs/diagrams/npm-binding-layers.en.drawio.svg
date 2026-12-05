@@ -1,0 +1,168 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Generated from npm-binding-layers.drawio (en) by docs/scripts/drawio_to_svg.py. Open in draw.io to edit. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 490" width="960" height="490" role="img" aria-label="en" content="&lt;mxfile host=&quot;pi-scriptgo&quot; modified=&quot;2026-12-05T00:00:00.000Z&quot; agent=&quot;drawio_to_svg.py&quot; version=&quot;24.7.0&quot; type=&quot;device&quot;&gt;&lt;diagram id=&quot;npm-en&quot; name=&quot;en&quot;&gt;
+    &lt;mxGraphModel dx=&quot;960&quot; dy=&quot;490&quot; grid=&quot;1&quot; gridSize=&quot;10&quot; pageWidth=&quot;960&quot; pageHeight=&quot;490&quot;&gt;
+      &lt;root&gt;
+        &lt;mxCell id=&quot;0&quot; /&gt;
+        &lt;mxCell id=&quot;1&quot; parent=&quot;0&quot; /&gt;
+        &lt;mxCell id=&quot;title&quot; value=&quot;&amp;lt;b&amp;gt;External npm Dependency Binding Strategy (4 Categories + bindgen)&amp;lt;/b&amp;gt;&quot; style=&quot;text;fontSize=17;fontColor=#0f172a;align=left;verticalAlign=middle;spacingLeft=0;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;
+          &lt;mxGeometry x=&quot;28&quot; y=&quot;16&quot; width=&quot;660&quot; height=&quot;30&quot; as=&quot;geometry&quot; /&gt;
+        &lt;/mxCell&gt;
+        &lt;mxCell id=&quot;badge&quot; value=&quot;&amp;lt;b&amp;gt;~30 npm Packages · Zero Node.js Runtime&amp;lt;/b&amp;gt;&quot; style=&quot;rounded=1;arcSize=50;fillColor=#f5f3ff;strokeColor=#c4b5fd;strokeWidth=1.2;fontSize=11;fontColor=#5b21b6;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;
+          &lt;mxGeometry x=&quot;680&quot; y=&quot;18&quot; width=&quot;252&quot; height=&quot;28&quot; as=&quot;geometry&quot; /&gt;
+        &lt;/mxCell&gt;
+
+        
+        &lt;mxCell id=&quot;top&quot; value=&quot;&amp;lt;b&amp;gt;Generated Pi Go Packages (gen/*)&amp;lt;/b&amp;gt;  ←  configured by &amp;lt;b&amp;gt;scriptgo.json&amp;lt;/b&amp;gt;  ·  verified by &amp;lt;b&amp;gt;scriptgo bindgen --check&amp;lt;/b&amp;gt;&amp;lt;br&amp;gt;&amp;lt;font color=&amp;quot;#475569&amp;quot;&amp;gt;Extracts exact TypeScript import surface across all 638 files and fails CI on any missing export or signature drift&amp;lt;/font&amp;gt;&quot; style=&quot;rounded=1;arcSize=10;fillColor=#f1f5f9;strokeColor=#64748b;strokeWidth=1.5;fontSize=11;fontColor=#0f172a;shadow=1;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;
+          &lt;mxGeometry x=&quot;28&quot; y=&quot;64&quot; width=&quot;904&quot; height=&quot;58&quot; as=&quot;geometry&quot; /&gt;
+        &lt;/mxCell&gt;
+
+        
+        &lt;mxCell id=&quot;ca&quot; value=&quot;&amp;lt;b&amp;gt;Category A · Go Stdlib / OSS&amp;lt;/b&amp;gt;&quot; style=&quot;swimlane;startSize=32;fillColor=#dbeafe;bodyFillColor=#f8fafc;strokeColor=#2563eb;strokeWidth=1.5;fontSize=11.5;fontColor=#1e3a8a;shadow=1;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;
+          &lt;mxGeometry x=&quot;28&quot; y=&quot;154&quot; width=&quot;212&quot; height=&quot;248&quot; as=&quot;geometry&quot; /&gt;
+        &lt;/mxCell&gt;
+        &lt;mxCell id=&quot;ca1&quot; value=&quot;&amp;lt;b&amp;gt;Thin Native Adapters&amp;lt;/b&amp;gt;&amp;lt;br&amp;gt;&amp;lt;font color=&amp;quot;#475569&amp;quot;&amp;gt;• undici / proxy → net/http&amp;lt;br&amp;gt;• proper-lockfile → flock&amp;lt;br&amp;gt;• photon-node → x/image&amp;lt;br&amp;gt;• quickjs-wasi → wazero&amp;lt;br&amp;gt;• aws-bedrock → SigV4&amp;lt;/font&amp;gt;&quot; style=&quot;rounded=1;arcSize=8;fillColor=#ffffff;strokeColor=#bfdbfe;strokeWidth=1.2;fontSize=10.3;fontColor=#0f172a;align=left;spacingLeft=10;&quot; vertex=&quot;1&quot; parent=&quot;ca&quot;&gt;
+          &lt;mxGeometry x=&quot;12&quot; y=&quot;44&quot; width=&quot;188&quot; height=&quot;126&quot; as=&quot;geometry&quot; /&gt;
+        &lt;/mxCell&gt;
+        &lt;mxCell id=&quot;ca2&quot; value=&quot;&amp;lt;b&amp;gt;Why&amp;lt;/b&amp;gt;&amp;lt;br&amp;gt;&amp;lt;font color=&amp;quot;#1e40af&amp;quot;&amp;gt;Mature pure-Go libraries,&amp;lt;br&amp;gt;zero CGO required&amp;lt;/font&amp;gt;&quot; style=&quot;rounded=1;arcSize=8;fillColor=#eff6ff;strokeColor=#93c5fd;strokeWidth=1.2;fontSize=10.2;fontColor=#1e3a8a;&quot; vertex=&quot;1&quot; parent=&quot;ca&quot;&gt;
+          &lt;mxGeometry x=&quot;12&quot; y=&quot;182&quot; width=&quot;188&quot; height=&quot;52&quot; as=&quot;geometry&quot; /&gt;
+        &lt;/mxCell&gt;
+
+        
+        &lt;mxCell id=&quot;cb&quot; value=&quot;&amp;lt;b&amp;gt;Category B · PiG Synced&amp;lt;/b&amp;gt;&quot; style=&quot;swimlane;startSize=32;fillColor=#d1fae5;bodyFillColor=#f8fafc;strokeColor=#059669;strokeWidth=1.5;fontSize=11.5;fontColor=#065f46;shadow=1;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;
+          &lt;mxGeometry x=&quot;258&quot; y=&quot;154&quot; width=&quot;212&quot; height=&quot;248&quot; as=&quot;geometry&quot; /&gt;
+        &lt;/mxCell&gt;
+        &lt;mxCell id=&quot;cb1&quot; value=&quot;&amp;lt;b&amp;gt;deps/pig/ (MIT Provenance)&amp;lt;/b&amp;gt;&amp;lt;br&amp;gt;&amp;lt;font color=&amp;quot;#475569&amp;quot;&amp;gt;• yaml · marked · highlight.js&amp;lt;br&amp;gt;• diff · semver · minimatch&amp;lt;br&amp;gt;• ignore · typebox · mermaid&amp;lt;br&amp;gt;• east-asian-width · chalk&amp;lt;br&amp;gt;• partial-json · cross-spawn&amp;lt;/font&amp;gt;&quot; style=&quot;rounded=1;arcSize=8;fillColor=#ffffff;strokeColor=#a7f3d0;strokeWidth=1.2;fontSize=10.3;fontColor=#0f172a;align=left;spacingLeft=10;&quot; vertex=&quot;1&quot; parent=&quot;cb&quot;&gt;
+          &lt;mxGeometry x=&quot;12&quot; y=&quot;44&quot; width=&quot;188&quot; height=&quot;126&quot; as=&quot;geometry&quot; /&gt;
+        &lt;/mxCell&gt;
+        &lt;mxCell id=&quot;cb2&quot; value=&quot;&amp;lt;b&amp;gt;Mechanical Sync&amp;lt;/b&amp;gt;&amp;lt;br&amp;gt;&amp;lt;font color=&amp;quot;#047857&amp;quot;&amp;gt;SHA-256 SOURCE ledger;&amp;lt;br&amp;gt;parity-tested vs Node 24&amp;lt;/font&amp;gt;&quot; style=&quot;rounded=1;arcSize=8;fillColor=#ecfdf5;strokeColor=#6ee7b7;strokeWidth=1.2;fontSize=10.2;fontColor=#065f46;&quot; vertex=&quot;1&quot; parent=&quot;cb&quot;&gt;
+          &lt;mxGeometry x=&quot;12&quot; y=&quot;182&quot; width=&quot;188&quot; height=&quot;52&quot; as=&quot;geometry&quot; /&gt;
+        &lt;/mxCell&gt;
+
+        
+        &lt;mxCell id=&quot;cc&quot; value=&quot;&amp;lt;b&amp;gt;Category C · Thin LLM SSE&amp;lt;/b&amp;gt;&quot; style=&quot;swimlane;startSize=32;fillColor=#fef3c7;bodyFillColor=#f8fafc;strokeColor=#d97706;strokeWidth=1.5;fontSize=11.5;fontColor=#92400e;shadow=1;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;
+          &lt;mxGeometry x=&quot;488&quot; y=&quot;154&quot; width=&quot;212&quot; height=&quot;248&quot; as=&quot;geometry&quot; /&gt;
+        &lt;/mxCell&gt;
+        &lt;mxCell id=&quot;cc1&quot; value=&quot;&amp;lt;b&amp;gt;Shared deps/llmsse&amp;lt;/b&amp;gt;&amp;lt;br&amp;gt;&amp;lt;font color=&amp;quot;#475569&amp;quot;&amp;gt;• openai (Chat &amp;amp;amp; Responses)&amp;lt;br&amp;gt;• @anthropic-ai/sdk&amp;lt;br&amp;gt;• @google/genai&amp;lt;br&amp;gt;&amp;lt;br&amp;gt;Direct net/http + W3C SSE&amp;lt;/font&amp;gt;&quot; style=&quot;rounded=1;arcSize=8;fillColor=#ffffff;strokeColor=#fde68a;strokeWidth=1.2;fontSize=10.3;fontColor=#0f172a;align=left;spacingLeft=10;&quot; vertex=&quot;1&quot; parent=&quot;cc&quot;&gt;
+          &lt;mxGeometry x=&quot;12&quot; y=&quot;44&quot; width=&quot;188&quot; height=&quot;126&quot; as=&quot;geometry&quot; /&gt;
+        &lt;/mxCell&gt;
+        &lt;mxCell id=&quot;cc2&quot; value=&quot;&amp;lt;b&amp;gt;No Bloated Go SDKs&amp;lt;/b&amp;gt;&amp;lt;br&amp;gt;&amp;lt;font color=&amp;quot;#b45309&amp;quot;&amp;gt;Avoids tens of MB of unused&amp;lt;br&amp;gt;generated API structs&amp;lt;/font&amp;gt;&quot; style=&quot;rounded=1;arcSize=8;fillColor=#fffbeb;strokeColor=#fcd34d;strokeWidth=1.2;fontSize=10.2;fontColor=#92400e;&quot; vertex=&quot;1&quot; parent=&quot;cc&quot;&gt;
+          &lt;mxGeometry x=&quot;12&quot; y=&quot;182&quot; width=&quot;188&quot; height=&quot;52&quot; as=&quot;geometry&quot; /&gt;
+        &lt;/mxCell&gt;
+
+        
+        &lt;mxCell id=&quot;cd&quot; value=&quot;&amp;lt;b&amp;gt;Category D · Extension VM&amp;lt;/b&amp;gt;&quot; style=&quot;swimlane;startSize=32;fillColor=#ede9fe;bodyFillColor=#f8fafc;strokeColor=#7c3aed;strokeWidth=1.5;fontSize=11.5;fontColor=#4c1d95;shadow=1;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;
+          &lt;mxGeometry x=&quot;718&quot; y=&quot;154&quot; width=&quot;214&quot; height=&quot;248&quot; as=&quot;geometry&quot; /&gt;
+        &lt;/mxCell&gt;
+        &lt;mxCell id=&quot;cd1&quot; value=&quot;&amp;lt;b&amp;gt;deps/jiti (Embedded goja)&amp;lt;/b&amp;gt;&amp;lt;br&amp;gt;&amp;lt;font color=&amp;quot;#475569&amp;quot;&amp;gt;• Built-in TS type stripper&amp;lt;br&amp;gt;• ESM + async-gen lowering&amp;lt;br&amp;gt;• Dynamic bridge to Go rt&amp;lt;br&amp;gt;• DCE-clean -modfile build&amp;lt;br&amp;gt;• 77/77 extensions pass&amp;lt;/font&amp;gt;&quot; style=&quot;rounded=1;arcSize=8;fillColor=#ffffff;strokeColor=#ddd6fe;strokeWidth=1.2;fontSize=10.3;fontColor=#0f172a;align=left;spacingLeft=10;&quot; vertex=&quot;1&quot; parent=&quot;cd&quot;&gt;
+          &lt;mxGeometry x=&quot;12&quot; y=&quot;44&quot; width=&quot;190&quot; height=&quot;126&quot; as=&quot;geometry&quot; /&gt;
+        &lt;/mxCell&gt;
+        &lt;mxCell id=&quot;cd2&quot; value=&quot;&amp;lt;b&amp;gt;Runtime Extensibility&amp;lt;/b&amp;gt;&amp;lt;br&amp;gt;&amp;lt;font color=&amp;quot;#6d28d9&amp;quot;&amp;gt;Loads user .ts/.js extensions&amp;lt;br&amp;gt;with zero Node.js installed&amp;lt;/font&amp;gt;&quot; style=&quot;rounded=1;arcSize=8;fillColor=#f5f3ff;strokeColor=#c4b5fd;strokeWidth=1.2;fontSize=10.2;fontColor=#4c1d95;&quot; vertex=&quot;1&quot; parent=&quot;cd&quot;&gt;
+          &lt;mxGeometry x=&quot;12&quot; y=&quot;182&quot; width=&quot;190&quot; height=&quot;52&quot; as=&quot;geometry&quot; /&gt;
+        &lt;/mxCell&gt;
+
+        
+        &lt;mxCell id=&quot;bot&quot; value=&quot;&amp;lt;b&amp;gt;Result:&amp;lt;/b&amp;gt;  CGO_ENABLED=0 single static binary · Cross-compiles cleanly to &amp;lt;b&amp;gt;linux/amd64&amp;lt;/b&amp;gt;, &amp;lt;b&amp;gt;darwin/arm64&amp;lt;/b&amp;gt;, and &amp;lt;b&amp;gt;windows/amd64&amp;lt;/b&amp;gt;&quot; style=&quot;rounded=1;arcSize=10;fillColor=#f8fafc;strokeColor=#cbd5e1;strokeWidth=1.3;fontSize=11;fontColor=#334155;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;
+          &lt;mxGeometry x=&quot;28&quot; y=&quot;424&quot; width=&quot;904&quot; height=&quot;44&quot; as=&quot;geometry&quot; /&gt;
+        &lt;/mxCell&gt;
+
+        
+        &lt;mxCell id=&quot;e1&quot; value=&quot;&quot; style=&quot;strokeColor=#2563eb;strokeWidth=1.8;exitX=0.118;exitY=1;entryX=0.5;entryY=0;&quot; edge=&quot;1&quot; source=&quot;top&quot; target=&quot;ca&quot; parent=&quot;1&quot;&gt;
+          &lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot; /&gt;
+        &lt;/mxCell&gt;
+        &lt;mxCell id=&quot;e2&quot; value=&quot;&quot; style=&quot;strokeColor=#059669;strokeWidth=1.8;exitX=0.372;exitY=1;entryX=0.5;entryY=0;&quot; edge=&quot;1&quot; source=&quot;top&quot; target=&quot;cb&quot; parent=&quot;1&quot;&gt;
+          &lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot; /&gt;
+        &lt;/mxCell&gt;
+        &lt;mxCell id=&quot;e3&quot; value=&quot;&quot; style=&quot;strokeColor=#d97706;strokeWidth=1.8;exitX=0.626;exitY=1;entryX=0.5;entryY=0;&quot; edge=&quot;1&quot; source=&quot;top&quot; target=&quot;cc&quot; parent=&quot;1&quot;&gt;
+          &lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot; /&gt;
+        &lt;/mxCell&gt;
+        &lt;mxCell id=&quot;e4&quot; value=&quot;&quot; style=&quot;strokeColor=#7c3aed;strokeWidth=1.8;exitX=0.881;exitY=1;entryX=0.5;entryY=0;&quot; edge=&quot;1&quot; source=&quot;top&quot; target=&quot;cd&quot; parent=&quot;1&quot;&gt;
+          &lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot; /&gt;
+        &lt;/mxCell&gt;
+      &lt;/root&gt;
+    &lt;/mxGraphModel&gt;
+  &lt;/diagram&gt;
+
+  &lt;/mxfile&gt;">
+  <defs>
+    <filter id="cardShadow" x="-8%" y="-8%" width="116%" height="122%">
+      <feDropShadow dx="0" dy="2" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.08"/>
+    </filter>
+    <marker id="m_block_2563eb" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 1 1.5 L 9 5 L 1 8.5 z" fill="#2563eb"/></marker>
+    <marker id="m_block_059669" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 1 1.5 L 9 5 L 1 8.5 z" fill="#059669"/></marker>
+    <marker id="m_block_d97706" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 1 1.5 L 9 5 L 1 8.5 z" fill="#d97706"/></marker>
+    <marker id="m_block_7c3aed" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 1 1.5 L 9 5 L 1 8.5 z" fill="#7c3aed"/></marker>
+  </defs>
+  <rect x="0.5" y="0.5" width="959" height="489" rx="14" fill="#ffffff" stroke="#e2e8f0" stroke-width="1"/>
+  <g id="vertices">
+  <text x="28.0" y="35.6" text-anchor="start" font-family="Inter, -apple-system, BlinkMacSystemFont, &#x27;Segoe UI&#x27;, &#x27;Hiragino Kaku Gothic ProN&#x27;, &#x27;Hiragino Sans&#x27;, &#x27;Noto Sans JP&#x27;, &#x27;Yu Gothic&#x27;, sans-serif" font-size="17.0" fill="#0f172a"><tspan font-weight="700">External npm Dependency Binding Strategy (4 Categories + bindgen)</tspan></text>
+  <rect x="680.0" y="18.0" width="252.0" height="28.0" rx="14.0" fill="#f5f3ff" stroke="#c4b5fd" stroke-width="1.2"/>
+  <text x="806.0" y="35.0" text-anchor="middle" font-family="Inter, -apple-system, BlinkMacSystemFont, &#x27;Segoe UI&#x27;, &#x27;Hiragino Kaku Gothic ProN&#x27;, &#x27;Hiragino Sans&#x27;, &#x27;Noto Sans JP&#x27;, &#x27;Yu Gothic&#x27;, sans-serif" font-size="11.0" fill="#5b21b6"><tspan font-weight="700">~30 npm Packages · Zero Node.js Runtime</tspan></text>
+  <rect x="28.0" y="64.0" width="904.0" height="58.0" rx="10.0" fill="#f1f5f9" stroke="#64748b" stroke-width="1.5" filter="url(#cardShadow)"/>
+  <text x="480.0" y="88.4" text-anchor="middle" font-family="Inter, -apple-system, BlinkMacSystemFont, &#x27;Segoe UI&#x27;, &#x27;Hiragino Kaku Gothic ProN&#x27;, &#x27;Hiragino Sans&#x27;, &#x27;Noto Sans JP&#x27;, &#x27;Yu Gothic&#x27;, sans-serif" font-size="11.0" fill="#0f172a"><tspan font-weight="700">Generated Pi Go Packages (gen/*)</tspan>  ←  configured by <tspan font-weight="700">scriptgo.json</tspan>  ·  verified by <tspan font-weight="700">scriptgo bindgen --check</tspan></text>
+  <text x="480.0" y="103.6" text-anchor="middle" font-family="Inter, -apple-system, BlinkMacSystemFont, &#x27;Segoe UI&#x27;, &#x27;Hiragino Kaku Gothic ProN&#x27;, &#x27;Hiragino Sans&#x27;, &#x27;Noto Sans JP&#x27;, &#x27;Yu Gothic&#x27;, sans-serif" font-size="11.0" fill="#0f172a"><tspan fill="#475569">Extracts exact TypeScript import surface across all 638 files and fails CI on any missing export or signature drift</tspan></text>
+  <rect x="28.0" y="154.0" width="212.0" height="248.0" rx="10.0" fill="#f8fafc" stroke="#2563eb" stroke-width="1.5" filter="url(#cardShadow)"/>
+  <path d="M 38.0 154.0 H 230.0 Q 240.0 154.0 240.0 164.0 V 186.0 H 28.0 V 164.0 Q 28.0 154.0 38.0 154.0 Z" fill="#dbeafe" stroke="#2563eb" stroke-width="1.5"/>
+  <text x="134.0" y="173.1" text-anchor="middle" font-family="Inter, -apple-system, BlinkMacSystemFont, &#x27;Segoe UI&#x27;, &#x27;Hiragino Kaku Gothic ProN&#x27;, &#x27;Hiragino Sans&#x27;, &#x27;Noto Sans JP&#x27;, &#x27;Yu Gothic&#x27;, sans-serif" font-size="11.5" fill="#1e3a8a"><tspan font-weight="700">Category A · Go Stdlib / OSS</tspan></text>
+  <rect x="40.0" y="198.0" width="188.0" height="126.0" rx="8.0" fill="#ffffff" stroke="#bfdbfe" stroke-width="1.2"/>
+  <text x="50.0" y="228.2" text-anchor="start" font-family="Inter, -apple-system, BlinkMacSystemFont, &#x27;Segoe UI&#x27;, &#x27;Hiragino Kaku Gothic ProN&#x27;, &#x27;Hiragino Sans&#x27;, &#x27;Noto Sans JP&#x27;, &#x27;Yu Gothic&#x27;, sans-serif" font-size="10.3" fill="#0f172a"><tspan font-weight="700">Thin Native Adapters</tspan></text>
+  <text x="50.0" y="242.5" text-anchor="start" font-family="Inter, -apple-system, BlinkMacSystemFont, &#x27;Segoe UI&#x27;, &#x27;Hiragino Kaku Gothic ProN&#x27;, &#x27;Hiragino Sans&#x27;, &#x27;Noto Sans JP&#x27;, &#x27;Yu Gothic&#x27;, sans-serif" font-size="10.3" fill="#0f172a"><tspan fill="#475569">• undici / proxy → net/http</tspan></text>
+  <text x="50.0" y="256.7" text-anchor="start" font-family="Inter, -apple-system, BlinkMacSystemFont, &#x27;Segoe UI&#x27;, &#x27;Hiragino Kaku Gothic ProN&#x27;, &#x27;Hiragino Sans&#x27;, &#x27;Noto Sans JP&#x27;, &#x27;Yu Gothic&#x27;, sans-serif" font-size="10.3" fill="#0f172a"><tspan fill="#475569">• proper-lockfile → flock</tspan></text>
+  <text x="50.0" y="270.9" text-anchor="start" font-family="Inter, -apple-system, BlinkMacSystemFont, &#x27;Segoe UI&#x27;, &#x27;Hiragino Kaku Gothic ProN&#x27;, &#x27;Hiragino Sans&#x27;, &#x27;Noto Sans JP&#x27;, &#x27;Yu Gothic&#x27;, sans-serif" font-size="10.3" fill="#0f172a"><tspan fill="#475569">• photon-node → x/image</tspan></text>
+  <text x="50.0" y="285.1" text-anchor="start" font-family="Inter, -apple-system, BlinkMacSystemFont, &#x27;Segoe UI&#x27;, &#x27;Hiragino Kaku Gothic ProN&#x27;, &#x27;Hiragino Sans&#x27;, &#x27;Noto Sans JP&#x27;, &#x27;Yu Gothic&#x27;, sans-serif" font-size="10.3" fill="#0f172a"><tspan fill="#475569">• quickjs-wasi → wazero</tspan></text>
+  <text x="50.0" y="299.3" text-anchor="start" font-family="Inter, -apple-system, BlinkMacSystemFont, &#x27;Segoe UI&#x27;, &#x27;Hiragino Kaku Gothic ProN&#x27;, &#x27;Hiragino Sans&#x27;, &#x27;Noto Sans JP&#x27;, &#x27;Yu Gothic&#x27;, sans-serif" font-size="10.3" fill="#0f172a"><tspan fill="#475569">• aws-bedrock → SigV4</tspan></text>
+  <rect x="40.0" y="336.0" width="188.0" height="52.0" rx="8.0" fill="#eff6ff" stroke="#93c5fd" stroke-width="1.2"/>
+  <text x="134.0" y="350.7" text-anchor="middle" font-family="Inter, -apple-system, BlinkMacSystemFont, &#x27;Segoe UI&#x27;, &#x27;Hiragino Kaku Gothic ProN&#x27;, &#x27;Hiragino Sans&#x27;, &#x27;Noto Sans JP&#x27;, &#x27;Yu Gothic&#x27;, sans-serif" font-size="10.2" fill="#1e3a8a"><tspan font-weight="700">Why</tspan></text>
+  <text x="134.0" y="364.8" text-anchor="middle" font-family="Inter, -apple-system, BlinkMacSystemFont, &#x27;Segoe UI&#x27;, &#x27;Hiragino Kaku Gothic ProN&#x27;, &#x27;Hiragino Sans&#x27;, &#x27;Noto Sans JP&#x27;, &#x27;Yu Gothic&#x27;, sans-serif" font-size="10.2" fill="#1e3a8a"><tspan fill="#1e40af">Mature pure-Go libraries,</tspan></text>
+  <text x="134.0" y="378.8" text-anchor="middle" font-family="Inter, -apple-system, BlinkMacSystemFont, &#x27;Segoe UI&#x27;, &#x27;Hiragino Kaku Gothic ProN&#x27;, &#x27;Hiragino Sans&#x27;, &#x27;Noto Sans JP&#x27;, &#x27;Yu Gothic&#x27;, sans-serif" font-size="10.2" fill="#1e3a8a"><tspan fill="#1e40af">zero CGO required</tspan></text>
+  <rect x="258.0" y="154.0" width="212.0" height="248.0" rx="10.0" fill="#f8fafc" stroke="#059669" stroke-width="1.5" filter="url(#cardShadow)"/>
+  <path d="M 268.0 154.0 H 460.0 Q 470.0 154.0 470.0 164.0 V 186.0 H 258.0 V 164.0 Q 258.0 154.0 268.0 154.0 Z" fill="#d1fae5" stroke="#059669" stroke-width="1.5"/>
+  <text x="364.0" y="173.1" text-anchor="middle" font-family="Inter, -apple-system, BlinkMacSystemFont, &#x27;Segoe UI&#x27;, &#x27;Hiragino Kaku Gothic ProN&#x27;, &#x27;Hiragino Sans&#x27;, &#x27;Noto Sans JP&#x27;, &#x27;Yu Gothic&#x27;, sans-serif" font-size="11.5" fill="#065f46"><tspan font-weight="700">Category B · PiG Synced</tspan></text>
+  <rect x="270.0" y="198.0" width="188.0" height="126.0" rx="8.0" fill="#ffffff" stroke="#a7f3d0" stroke-width="1.2"/>
+  <text x="280.0" y="228.2" text-anchor="start" font-family="Inter, -apple-system, BlinkMacSystemFont, &#x27;Segoe UI&#x27;, &#x27;Hiragino Kaku Gothic ProN&#x27;, &#x27;Hiragino Sans&#x27;, &#x27;Noto Sans JP&#x27;, &#x27;Yu Gothic&#x27;, sans-serif" font-size="10.3" fill="#0f172a"><tspan font-weight="700">deps/pig/ (MIT Provenance)</tspan></text>
+  <text x="280.0" y="242.5" text-anchor="start" font-family="Inter, -apple-system, BlinkMacSystemFont, &#x27;Segoe UI&#x27;, &#x27;Hiragino Kaku Gothic ProN&#x27;, &#x27;Hiragino Sans&#x27;, &#x27;Noto Sans JP&#x27;, &#x27;Yu Gothic&#x27;, sans-serif" font-size="10.3" fill="#0f172a"><tspan fill="#475569">• yaml · marked · highlight.js</tspan></text>
+  <text x="280.0" y="256.7" text-anchor="start" font-family="Inter, -apple-system, BlinkMacSystemFont, &#x27;Segoe UI&#x27;, &#x27;Hiragino Kaku Gothic ProN&#x27;, &#x27;Hiragino Sans&#x27;, &#x27;Noto Sans JP&#x27;, &#x27;Yu Gothic&#x27;, sans-serif" font-size="10.3" fill="#0f172a"><tspan fill="#475569">• diff · semver · minimatch</tspan></text>
+  <text x="280.0" y="270.9" text-anchor="start" font-family="Inter, -apple-system, BlinkMacSystemFont, &#x27;Segoe UI&#x27;, &#x27;Hiragino Kaku Gothic ProN&#x27;, &#x27;Hiragino Sans&#x27;, &#x27;Noto Sans JP&#x27;, &#x27;Yu Gothic&#x27;, sans-serif" font-size="10.3" fill="#0f172a"><tspan fill="#475569">• ignore · typebox · mermaid</tspan></text>
+  <text x="280.0" y="285.1" text-anchor="start" font-family="Inter, -apple-system, BlinkMacSystemFont, &#x27;Segoe UI&#x27;, &#x27;Hiragino Kaku Gothic ProN&#x27;, &#x27;Hiragino Sans&#x27;, &#x27;Noto Sans JP&#x27;, &#x27;Yu Gothic&#x27;, sans-serif" font-size="10.3" fill="#0f172a"><tspan fill="#475569">• east-asian-width · chalk</tspan></text>
+  <text x="280.0" y="299.3" text-anchor="start" font-family="Inter, -apple-system, BlinkMacSystemFont, &#x27;Segoe UI&#x27;, &#x27;Hiragino Kaku Gothic ProN&#x27;, &#x27;Hiragino Sans&#x27;, &#x27;Noto Sans JP&#x27;, &#x27;Yu Gothic&#x27;, sans-serif" font-size="10.3" fill="#0f172a"><tspan fill="#475569">• partial-json · cross-spawn</tspan></text>
+  <rect x="270.0" y="336.0" width="188.0" height="52.0" rx="8.0" fill="#ecfdf5" stroke="#6ee7b7" stroke-width="1.2"/>
+  <text x="364.0" y="350.7" text-anchor="middle" font-family="Inter, -apple-system, BlinkMacSystemFont, &#x27;Segoe UI&#x27;, &#x27;Hiragino Kaku Gothic ProN&#x27;, &#x27;Hiragino Sans&#x27;, &#x27;Noto Sans JP&#x27;, &#x27;Yu Gothic&#x27;, sans-serif" font-size="10.2" fill="#065f46"><tspan font-weight="700">Mechanical Sync</tspan></text>
+  <text x="364.0" y="364.8" text-anchor="middle" font-family="Inter, -apple-system, BlinkMacSystemFont, &#x27;Segoe UI&#x27;, &#x27;Hiragino Kaku Gothic ProN&#x27;, &#x27;Hiragino Sans&#x27;, &#x27;Noto Sans JP&#x27;, &#x27;Yu Gothic&#x27;, sans-serif" font-size="10.2" fill="#065f46"><tspan fill="#047857">SHA-256 SOURCE ledger;</tspan></text>
+  <text x="364.0" y="378.8" text-anchor="middle" font-family="Inter, -apple-system, BlinkMacSystemFont, &#x27;Segoe UI&#x27;, &#x27;Hiragino Kaku Gothic ProN&#x27;, &#x27;Hiragino Sans&#x27;, &#x27;Noto Sans JP&#x27;, &#x27;Yu Gothic&#x27;, sans-serif" font-size="10.2" fill="#065f46"><tspan fill="#047857">parity-tested vs Node 24</tspan></text>
+  <rect x="488.0" y="154.0" width="212.0" height="248.0" rx="10.0" fill="#f8fafc" stroke="#d97706" stroke-width="1.5" filter="url(#cardShadow)"/>
+  <path d="M 498.0 154.0 H 690.0 Q 700.0 154.0 700.0 164.0 V 186.0 H 488.0 V 164.0 Q 488.0 154.0 498.0 154.0 Z" fill="#fef3c7" stroke="#d97706" stroke-width="1.5"/>
+  <text x="594.0" y="173.1" text-anchor="middle" font-family="Inter, -apple-system, BlinkMacSystemFont, &#x27;Segoe UI&#x27;, &#x27;Hiragino Kaku Gothic ProN&#x27;, &#x27;Hiragino Sans&#x27;, &#x27;Noto Sans JP&#x27;, &#x27;Yu Gothic&#x27;, sans-serif" font-size="11.5" fill="#92400e"><tspan font-weight="700">Category C · Thin LLM SSE</tspan></text>
+  <rect x="500.0" y="198.0" width="188.0" height="126.0" rx="8.0" fill="#ffffff" stroke="#fde68a" stroke-width="1.2"/>
+  <text x="510.0" y="228.2" text-anchor="start" font-family="Inter, -apple-system, BlinkMacSystemFont, &#x27;Segoe UI&#x27;, &#x27;Hiragino Kaku Gothic ProN&#x27;, &#x27;Hiragino Sans&#x27;, &#x27;Noto Sans JP&#x27;, &#x27;Yu Gothic&#x27;, sans-serif" font-size="10.3" fill="#0f172a"><tspan font-weight="700">Shared deps/llmsse</tspan></text>
+  <text x="510.0" y="242.5" text-anchor="start" font-family="Inter, -apple-system, BlinkMacSystemFont, &#x27;Segoe UI&#x27;, &#x27;Hiragino Kaku Gothic ProN&#x27;, &#x27;Hiragino Sans&#x27;, &#x27;Noto Sans JP&#x27;, &#x27;Yu Gothic&#x27;, sans-serif" font-size="10.3" fill="#0f172a"><tspan fill="#475569">• openai (Chat &amp; Responses)</tspan></text>
+  <text x="510.0" y="256.7" text-anchor="start" font-family="Inter, -apple-system, BlinkMacSystemFont, &#x27;Segoe UI&#x27;, &#x27;Hiragino Kaku Gothic ProN&#x27;, &#x27;Hiragino Sans&#x27;, &#x27;Noto Sans JP&#x27;, &#x27;Yu Gothic&#x27;, sans-serif" font-size="10.3" fill="#0f172a"><tspan fill="#475569">• @anthropic-ai/sdk</tspan></text>
+  <text x="510.0" y="270.9" text-anchor="start" font-family="Inter, -apple-system, BlinkMacSystemFont, &#x27;Segoe UI&#x27;, &#x27;Hiragino Kaku Gothic ProN&#x27;, &#x27;Hiragino Sans&#x27;, &#x27;Noto Sans JP&#x27;, &#x27;Yu Gothic&#x27;, sans-serif" font-size="10.3" fill="#0f172a"><tspan fill="#475569">• @google/genai</tspan></text>
+  <text x="510.0" y="299.3" text-anchor="start" font-family="Inter, -apple-system, BlinkMacSystemFont, &#x27;Segoe UI&#x27;, &#x27;Hiragino Kaku Gothic ProN&#x27;, &#x27;Hiragino Sans&#x27;, &#x27;Noto Sans JP&#x27;, &#x27;Yu Gothic&#x27;, sans-serif" font-size="10.3" fill="#0f172a"><tspan fill="#475569">Direct net/http + W3C SSE</tspan></text>
+  <rect x="500.0" y="336.0" width="188.0" height="52.0" rx="8.0" fill="#fffbeb" stroke="#fcd34d" stroke-width="1.2"/>
+  <text x="594.0" y="350.7" text-anchor="middle" font-family="Inter, -apple-system, BlinkMacSystemFont, &#x27;Segoe UI&#x27;, &#x27;Hiragino Kaku Gothic ProN&#x27;, &#x27;Hiragino Sans&#x27;, &#x27;Noto Sans JP&#x27;, &#x27;Yu Gothic&#x27;, sans-serif" font-size="10.2" fill="#92400e"><tspan font-weight="700">No Bloated Go SDKs</tspan></text>
+  <text x="594.0" y="364.8" text-anchor="middle" font-family="Inter, -apple-system, BlinkMacSystemFont, &#x27;Segoe UI&#x27;, &#x27;Hiragino Kaku Gothic ProN&#x27;, &#x27;Hiragino Sans&#x27;, &#x27;Noto Sans JP&#x27;, &#x27;Yu Gothic&#x27;, sans-serif" font-size="10.2" fill="#92400e"><tspan fill="#b45309">Avoids tens of MB of unused</tspan></text>
+  <text x="594.0" y="378.8" text-anchor="middle" font-family="Inter, -apple-system, BlinkMacSystemFont, &#x27;Segoe UI&#x27;, &#x27;Hiragino Kaku Gothic ProN&#x27;, &#x27;Hiragino Sans&#x27;, &#x27;Noto Sans JP&#x27;, &#x27;Yu Gothic&#x27;, sans-serif" font-size="10.2" fill="#92400e"><tspan fill="#b45309">generated API structs</tspan></text>
+  <rect x="718.0" y="154.0" width="214.0" height="248.0" rx="10.0" fill="#f8fafc" stroke="#7c3aed" stroke-width="1.5" filter="url(#cardShadow)"/>
+  <path d="M 728.0 154.0 H 922.0 Q 932.0 154.0 932.0 164.0 V 186.0 H 718.0 V 164.0 Q 718.0 154.0 728.0 154.0 Z" fill="#ede9fe" stroke="#7c3aed" stroke-width="1.5"/>
+  <text x="825.0" y="173.1" text-anchor="middle" font-family="Inter, -apple-system, BlinkMacSystemFont, &#x27;Segoe UI&#x27;, &#x27;Hiragino Kaku Gothic ProN&#x27;, &#x27;Hiragino Sans&#x27;, &#x27;Noto Sans JP&#x27;, &#x27;Yu Gothic&#x27;, sans-serif" font-size="11.5" fill="#4c1d95"><tspan font-weight="700">Category D · Extension VM</tspan></text>
+  <rect x="730.0" y="198.0" width="190.0" height="126.0" rx="8.0" fill="#ffffff" stroke="#ddd6fe" stroke-width="1.2"/>
+  <text x="740.0" y="228.2" text-anchor="start" font-family="Inter, -apple-system, BlinkMacSystemFont, &#x27;Segoe UI&#x27;, &#x27;Hiragino Kaku Gothic ProN&#x27;, &#x27;Hiragino Sans&#x27;, &#x27;Noto Sans JP&#x27;, &#x27;Yu Gothic&#x27;, sans-serif" font-size="10.3" fill="#0f172a"><tspan font-weight="700">deps/jiti (Embedded goja)</tspan></text>
+  <text x="740.0" y="242.5" text-anchor="start" font-family="Inter, -apple-system, BlinkMacSystemFont, &#x27;Segoe UI&#x27;, &#x27;Hiragino Kaku Gothic ProN&#x27;, &#x27;Hiragino Sans&#x27;, &#x27;Noto Sans JP&#x27;, &#x27;Yu Gothic&#x27;, sans-serif" font-size="10.3" fill="#0f172a"><tspan fill="#475569">• Built-in TS type stripper</tspan></text>
+  <text x="740.0" y="256.7" text-anchor="start" font-family="Inter, -apple-system, BlinkMacSystemFont, &#x27;Segoe UI&#x27;, &#x27;Hiragino Kaku Gothic ProN&#x27;, &#x27;Hiragino Sans&#x27;, &#x27;Noto Sans JP&#x27;, &#x27;Yu Gothic&#x27;, sans-serif" font-size="10.3" fill="#0f172a"><tspan fill="#475569">• ESM + async-gen lowering</tspan></text>
+  <text x="740.0" y="270.9" text-anchor="start" font-family="Inter, -apple-system, BlinkMacSystemFont, &#x27;Segoe UI&#x27;, &#x27;Hiragino Kaku Gothic ProN&#x27;, &#x27;Hiragino Sans&#x27;, &#x27;Noto Sans JP&#x27;, &#x27;Yu Gothic&#x27;, sans-serif" font-size="10.3" fill="#0f172a"><tspan fill="#475569">• Dynamic bridge to Go rt</tspan></text>
+  <text x="740.0" y="285.1" text-anchor="start" font-family="Inter, -apple-system, BlinkMacSystemFont, &#x27;Segoe UI&#x27;, &#x27;Hiragino Kaku Gothic ProN&#x27;, &#x27;Hiragino Sans&#x27;, &#x27;Noto Sans JP&#x27;, &#x27;Yu Gothic&#x27;, sans-serif" font-size="10.3" fill="#0f172a"><tspan fill="#475569">• DCE-clean -modfile build</tspan></text>
+  <text x="740.0" y="299.3" text-anchor="start" font-family="Inter, -apple-system, BlinkMacSystemFont, &#x27;Segoe UI&#x27;, &#x27;Hiragino Kaku Gothic ProN&#x27;, &#x27;Hiragino Sans&#x27;, &#x27;Noto Sans JP&#x27;, &#x27;Yu Gothic&#x27;, sans-serif" font-size="10.3" fill="#0f172a"><tspan fill="#475569">• 77/77 extensions pass</tspan></text>
+  <rect x="730.0" y="336.0" width="190.0" height="52.0" rx="8.0" fill="#f5f3ff" stroke="#c4b5fd" stroke-width="1.2"/>
+  <text x="825.0" y="350.7" text-anchor="middle" font-family="Inter, -apple-system, BlinkMacSystemFont, &#x27;Segoe UI&#x27;, &#x27;Hiragino Kaku Gothic ProN&#x27;, &#x27;Hiragino Sans&#x27;, &#x27;Noto Sans JP&#x27;, &#x27;Yu Gothic&#x27;, sans-serif" font-size="10.2" fill="#4c1d95"><tspan font-weight="700">Runtime Extensibility</tspan></text>
+  <text x="825.0" y="364.8" text-anchor="middle" font-family="Inter, -apple-system, BlinkMacSystemFont, &#x27;Segoe UI&#x27;, &#x27;Hiragino Kaku Gothic ProN&#x27;, &#x27;Hiragino Sans&#x27;, &#x27;Noto Sans JP&#x27;, &#x27;Yu Gothic&#x27;, sans-serif" font-size="10.2" fill="#4c1d95"><tspan fill="#6d28d9">Loads user .ts/.js extensions</tspan></text>
+  <text x="825.0" y="378.8" text-anchor="middle" font-family="Inter, -apple-system, BlinkMacSystemFont, &#x27;Segoe UI&#x27;, &#x27;Hiragino Kaku Gothic ProN&#x27;, &#x27;Hiragino Sans&#x27;, &#x27;Noto Sans JP&#x27;, &#x27;Yu Gothic&#x27;, sans-serif" font-size="10.2" fill="#4c1d95"><tspan fill="#6d28d9">with zero Node.js installed</tspan></text>
+  <rect x="28.0" y="424.0" width="904.0" height="44.0" rx="10.0" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.3"/>
+  <text x="480.0" y="449.0" text-anchor="middle" font-family="Inter, -apple-system, BlinkMacSystemFont, &#x27;Segoe UI&#x27;, &#x27;Hiragino Kaku Gothic ProN&#x27;, &#x27;Hiragino Sans&#x27;, &#x27;Noto Sans JP&#x27;, &#x27;Yu Gothic&#x27;, sans-serif" font-size="11.0" fill="#334155"><tspan font-weight="700">Result:</tspan>  CGO_ENABLED=0 single static binary · Cross-compiles cleanly to <tspan font-weight="700">linux/amd64</tspan>, <tspan font-weight="700">darwin/arm64</tspan>, and <tspan font-weight="700">windows/amd64</tspan></text>
+  </g>
+  <g id="edges">
+  <path d="M 134.7 122.0 L 134.0 154.0" fill="none" stroke="#2563eb" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#m_block_2563eb)"/>
+  <path d="M 364.3 122.0 L 364.0 154.0" fill="none" stroke="#059669" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#m_block_059669)"/>
+  <path d="M 593.9 122.0 L 594.0 154.0" fill="none" stroke="#d97706" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#m_block_d97706)"/>
+  <path d="M 824.4 122.0 L 825.0 154.0" fill="none" stroke="#7c3aed" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#m_block_7c3aed)"/>
+  </g>
+</svg>

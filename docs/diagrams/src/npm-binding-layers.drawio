@@ -1,0 +1,167 @@
+<mxfile host="pi-scriptgo" agent="scriptgo-docs" version="24.7.0">
+  <diagram id="npm-en" name="en">
+    <mxGraphModel dx="960" dy="490" grid="1" gridSize="10" pageWidth="960" pageHeight="490">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+        <mxCell id="title" value="&lt;b&gt;External npm Dependency Binding Strategy (4 Categories + bindgen)&lt;/b&gt;" style="text;fontSize=17;fontColor=#0f172a;align=left;verticalAlign=middle;spacingLeft=0;" vertex="1" parent="1">
+          <mxGeometry x="28" y="16" width="660" height="30" as="geometry"/>
+        </mxCell>
+        <mxCell id="badge" value="&lt;b&gt;~30 npm Packages · Zero Node.js Runtime&lt;/b&gt;" style="rounded=1;arcSize=50;fillColor=#f5f3ff;strokeColor=#c4b5fd;strokeWidth=1.2;fontSize=11;fontColor=#5b21b6;" vertex="1" parent="1">
+          <mxGeometry x="680" y="18" width="252" height="28" as="geometry"/>
+        </mxCell>
+
+        <!-- Top contract layer -->
+        <mxCell id="top" value="&lt;b&gt;Generated Pi Go Packages (gen/*)&lt;/b&gt;  ←  configured by &lt;b&gt;scriptgo.json&lt;/b&gt;  ·  verified by &lt;b&gt;scriptgo bindgen --check&lt;/b&gt;&lt;br&gt;&lt;font color=&quot;#475569&quot;&gt;Extracts exact TypeScript import surface across all 638 files and fails CI on any missing export or signature drift&lt;/font&gt;" style="rounded=1;arcSize=10;fillColor=#f1f5f9;strokeColor=#64748b;strokeWidth=1.5;fontSize=11;fontColor=#0f172a;shadow=1;" vertex="1" parent="1">
+          <mxGeometry x="28" y="64" width="904" height="58" as="geometry"/>
+        </mxCell>
+
+        <!-- Category A -->
+        <mxCell id="ca" value="&lt;b&gt;Category A · Go Stdlib / OSS&lt;/b&gt;" style="swimlane;startSize=32;fillColor=#dbeafe;bodyFillColor=#f8fafc;strokeColor=#2563eb;strokeWidth=1.5;fontSize=11.5;fontColor=#1e3a8a;shadow=1;" vertex="1" parent="1">
+          <mxGeometry x="28" y="154" width="212" height="248" as="geometry"/>
+        </mxCell>
+        <mxCell id="ca1" value="&lt;b&gt;Thin Native Adapters&lt;/b&gt;&lt;br&gt;&lt;font color=&quot;#475569&quot;&gt;• undici / proxy → net/http&lt;br&gt;• proper-lockfile → flock&lt;br&gt;• photon-node → x/image&lt;br&gt;• quickjs-wasi → wazero&lt;br&gt;• aws-bedrock → SigV4&lt;/font&gt;" style="rounded=1;arcSize=8;fillColor=#ffffff;strokeColor=#bfdbfe;strokeWidth=1.2;fontSize=10.3;fontColor=#0f172a;align=left;spacingLeft=10;" vertex="1" parent="ca">
+          <mxGeometry x="12" y="44" width="188" height="126" as="geometry"/>
+        </mxCell>
+        <mxCell id="ca2" value="&lt;b&gt;Why&lt;/b&gt;&lt;br&gt;&lt;font color=&quot;#1e40af&quot;&gt;Mature pure-Go libraries,&lt;br&gt;zero CGO required&lt;/font&gt;" style="rounded=1;arcSize=8;fillColor=#eff6ff;strokeColor=#93c5fd;strokeWidth=1.2;fontSize=10.2;fontColor=#1e3a8a;" vertex="1" parent="ca">
+          <mxGeometry x="12" y="182" width="188" height="52" as="geometry"/>
+        </mxCell>
+
+        <!-- Category B -->
+        <mxCell id="cb" value="&lt;b&gt;Category B · PiG Synced&lt;/b&gt;" style="swimlane;startSize=32;fillColor=#d1fae5;bodyFillColor=#f8fafc;strokeColor=#059669;strokeWidth=1.5;fontSize=11.5;fontColor=#065f46;shadow=1;" vertex="1" parent="1">
+          <mxGeometry x="258" y="154" width="212" height="248" as="geometry"/>
+        </mxCell>
+        <mxCell id="cb1" value="&lt;b&gt;deps/pig/ (MIT Provenance)&lt;/b&gt;&lt;br&gt;&lt;font color=&quot;#475569&quot;&gt;• yaml · marked · highlight.js&lt;br&gt;• diff · semver · minimatch&lt;br&gt;• ignore · typebox · mermaid&lt;br&gt;• east-asian-width · chalk&lt;br&gt;• partial-json · cross-spawn&lt;/font&gt;" style="rounded=1;arcSize=8;fillColor=#ffffff;strokeColor=#a7f3d0;strokeWidth=1.2;fontSize=10.3;fontColor=#0f172a;align=left;spacingLeft=10;" vertex="1" parent="cb">
+          <mxGeometry x="12" y="44" width="188" height="126" as="geometry"/>
+        </mxCell>
+        <mxCell id="cb2" value="&lt;b&gt;Mechanical Sync&lt;/b&gt;&lt;br&gt;&lt;font color=&quot;#047857&quot;&gt;SHA-256 SOURCE ledger;&lt;br&gt;parity-tested vs Node 24&lt;/font&gt;" style="rounded=1;arcSize=8;fillColor=#ecfdf5;strokeColor=#6ee7b7;strokeWidth=1.2;fontSize=10.2;fontColor=#065f46;" vertex="1" parent="cb">
+          <mxGeometry x="12" y="182" width="188" height="52" as="geometry"/>
+        </mxCell>
+
+        <!-- Category C -->
+        <mxCell id="cc" value="&lt;b&gt;Category C · Thin LLM SSE&lt;/b&gt;" style="swimlane;startSize=32;fillColor=#fef3c7;bodyFillColor=#f8fafc;strokeColor=#d97706;strokeWidth=1.5;fontSize=11.5;fontColor=#92400e;shadow=1;" vertex="1" parent="1">
+          <mxGeometry x="488" y="154" width="212" height="248" as="geometry"/>
+        </mxCell>
+        <mxCell id="cc1" value="&lt;b&gt;Shared deps/llmsse&lt;/b&gt;&lt;br&gt;&lt;font color=&quot;#475569&quot;&gt;• openai (Chat &amp;amp; Responses)&lt;br&gt;• @anthropic-ai/sdk&lt;br&gt;• @google/genai&lt;br&gt;&lt;br&gt;Direct net/http + W3C SSE&lt;/font&gt;" style="rounded=1;arcSize=8;fillColor=#ffffff;strokeColor=#fde68a;strokeWidth=1.2;fontSize=10.3;fontColor=#0f172a;align=left;spacingLeft=10;" vertex="1" parent="cc">
+          <mxGeometry x="12" y="44" width="188" height="126" as="geometry"/>
+        </mxCell>
+        <mxCell id="cc2" value="&lt;b&gt;No Bloated Go SDKs&lt;/b&gt;&lt;br&gt;&lt;font color=&quot;#b45309&quot;&gt;Avoids tens of MB of unused&lt;br&gt;generated API structs&lt;/font&gt;" style="rounded=1;arcSize=8;fillColor=#fffbeb;strokeColor=#fcd34d;strokeWidth=1.2;fontSize=10.2;fontColor=#92400e;" vertex="1" parent="cc">
+          <mxGeometry x="12" y="182" width="188" height="52" as="geometry"/>
+        </mxCell>
+
+        <!-- Category D -->
+        <mxCell id="cd" value="&lt;b&gt;Category D · Extension VM&lt;/b&gt;" style="swimlane;startSize=32;fillColor=#ede9fe;bodyFillColor=#f8fafc;strokeColor=#7c3aed;strokeWidth=1.5;fontSize=11.5;fontColor=#4c1d95;shadow=1;" vertex="1" parent="1">
+          <mxGeometry x="718" y="154" width="214" height="248" as="geometry"/>
+        </mxCell>
+        <mxCell id="cd1" value="&lt;b&gt;deps/jiti (Embedded goja)&lt;/b&gt;&lt;br&gt;&lt;font color=&quot;#475569&quot;&gt;• Built-in TS type stripper&lt;br&gt;• ESM + async-gen lowering&lt;br&gt;• Dynamic bridge to Go rt&lt;br&gt;• DCE-clean -modfile build&lt;br&gt;• 77/77 extensions pass&lt;/font&gt;" style="rounded=1;arcSize=8;fillColor=#ffffff;strokeColor=#ddd6fe;strokeWidth=1.2;fontSize=10.3;fontColor=#0f172a;align=left;spacingLeft=10;" vertex="1" parent="cd">
+          <mxGeometry x="12" y="44" width="190" height="126" as="geometry"/>
+        </mxCell>
+        <mxCell id="cd2" value="&lt;b&gt;Runtime Extensibility&lt;/b&gt;&lt;br&gt;&lt;font color=&quot;#6d28d9&quot;&gt;Loads user .ts/.js extensions&lt;br&gt;with zero Node.js installed&lt;/font&gt;" style="rounded=1;arcSize=8;fillColor=#f5f3ff;strokeColor=#c4b5fd;strokeWidth=1.2;fontSize=10.2;fontColor=#4c1d95;" vertex="1" parent="cd">
+          <mxGeometry x="12" y="182" width="190" height="52" as="geometry"/>
+        </mxCell>
+
+        <!-- Bottom bar -->
+        <mxCell id="bot" value="&lt;b&gt;Result:&lt;/b&gt;  CGO_ENABLED=0 single static binary · Cross-compiles cleanly to &lt;b&gt;linux/amd64&lt;/b&gt;, &lt;b&gt;darwin/arm64&lt;/b&gt;, and &lt;b&gt;windows/amd64&lt;/b&gt;" style="rounded=1;arcSize=10;fillColor=#f8fafc;strokeColor=#cbd5e1;strokeWidth=1.3;fontSize=11;fontColor=#334155;" vertex="1" parent="1">
+          <mxGeometry x="28" y="424" width="904" height="44" as="geometry"/>
+        </mxCell>
+
+        <!-- Edges from top to 4 categories -->
+        <mxCell id="e1" value="" style="strokeColor=#2563eb;strokeWidth=1.8;exitX=0.118;exitY=1;entryX=0.5;entryY=0;" edge="1" source="top" target="ca" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e2" value="" style="strokeColor=#059669;strokeWidth=1.8;exitX=0.372;exitY=1;entryX=0.5;entryY=0;" edge="1" source="top" target="cb" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e3" value="" style="strokeColor=#d97706;strokeWidth=1.8;exitX=0.626;exitY=1;entryX=0.5;entryY=0;" edge="1" source="top" target="cc" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e4" value="" style="strokeColor=#7c3aed;strokeWidth=1.8;exitX=0.881;exitY=1;entryX=0.5;entryY=0;" edge="1" source="top" target="cd" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+
+  <diagram id="npm-ja" name="ja">
+    <mxGraphModel dx="960" dy="490" grid="1" gridSize="10" pageWidth="960" pageHeight="490">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+        <mxCell id="title" value="&lt;b&gt;外部 npm 依存の 4 カテゴリ戦略と bindgen 検証&lt;/b&gt;" style="text;fontSize=17;fontColor=#0f172a;align=left;verticalAlign=middle;spacingLeft=0;" vertex="1" parent="1">
+          <mxGeometry x="28" y="16" width="600" height="30" as="geometry"/>
+        </mxCell>
+        <mxCell id="badge" value="&lt;b&gt;約 30 npm パッケージ · Node.js ランタイム不要&lt;/b&gt;" style="rounded=1;arcSize=50;fillColor=#f5f3ff;strokeColor=#c4b5fd;strokeWidth=1.2;fontSize=11;fontColor=#5b21b6;" vertex="1" parent="1">
+          <mxGeometry x="652" y="18" width="280" height="28" as="geometry"/>
+        </mxCell>
+
+        <!-- Top contract layer -->
+        <mxCell id="top" value="&lt;b&gt;生成 Pi Go パッケージ（gen/*）&lt;/b&gt;  ←  &lt;b&gt;scriptgo.json&lt;/b&gt; でマッピング定義  ·  &lt;b&gt;scriptgo bindgen --check&lt;/b&gt; で自動検証&lt;br&gt;&lt;font color=&quot;#475569&quot;&gt;全 638 TS ファイルが実際に呼び出す API サーフェスを抽出し、エクスポート漏れやシグネチャ乖離を CI で即検出&lt;/font&gt;" style="rounded=1;arcSize=10;fillColor=#f1f5f9;strokeColor=#64748b;strokeWidth=1.5;fontSize=11;fontColor=#0f172a;shadow=1;" vertex="1" parent="1">
+          <mxGeometry x="28" y="64" width="904" height="58" as="geometry"/>
+        </mxCell>
+
+        <!-- Category A -->
+        <mxCell id="ca" value="&lt;b&gt;分類 A · Go 標準 / OSS&lt;/b&gt;" style="swimlane;startSize=32;fillColor=#dbeafe;bodyFillColor=#f8fafc;strokeColor=#2563eb;strokeWidth=1.5;fontSize=11.5;fontColor=#1e3a8a;shadow=1;" vertex="1" parent="1">
+          <mxGeometry x="28" y="154" width="212" height="248" as="geometry"/>
+        </mxCell>
+        <mxCell id="ca1" value="&lt;b&gt;薄いネイティブアダプタ&lt;/b&gt;&lt;br&gt;&lt;font color=&quot;#475569&quot;&gt;• undici / proxy → net/http&lt;br&gt;• proper-lockfile → flock&lt;br&gt;• photon-node → x/image&lt;br&gt;• quickjs-wasi → wazero&lt;br&gt;• aws-bedrock → SigV4&lt;/font&gt;" style="rounded=1;arcSize=8;fillColor=#ffffff;strokeColor=#bfdbfe;strokeWidth=1.2;fontSize=10.3;fontColor=#0f172a;align=left;spacingLeft=10;" vertex="1" parent="ca">
+          <mxGeometry x="12" y="44" width="188" height="126" as="geometry"/>
+        </mxCell>
+        <mxCell id="ca2" value="&lt;b&gt;狙い&lt;/b&gt;&lt;br&gt;&lt;font color=&quot;#1e40af&quot;&gt;実績ある純 Go 実装を活用し&lt;br&gt;CGO ゼロを維持&lt;/font&gt;" style="rounded=1;arcSize=8;fillColor=#eff6ff;strokeColor=#93c5fd;strokeWidth=1.2;fontSize=10.2;fontColor=#1e3a8a;" vertex="1" parent="ca">
+          <mxGeometry x="12" y="182" width="188" height="52" as="geometry"/>
+        </mxCell>
+
+        <!-- Category B -->
+        <mxCell id="cb" value="&lt;b&gt;分類 B · PiG 機械同期&lt;/b&gt;" style="swimlane;startSize=32;fillColor=#d1fae5;bodyFillColor=#f8fafc;strokeColor=#059669;strokeWidth=1.5;fontSize=11.5;fontColor=#065f46;shadow=1;" vertex="1" parent="1">
+          <mxGeometry x="258" y="154" width="212" height="248" as="geometry"/>
+        </mxCell>
+        <mxCell id="cb1" value="&lt;b&gt;deps/pig/（MIT 来歴管理）&lt;/b&gt;&lt;br&gt;&lt;font color=&quot;#475569&quot;&gt;• yaml · marked · highlight.js&lt;br&gt;• diff · semver · minimatch&lt;br&gt;• ignore · typebox · mermaid&lt;br&gt;• east-asian-width · chalk&lt;br&gt;• partial-json · cross-spawn&lt;/font&gt;" style="rounded=1;arcSize=8;fillColor=#ffffff;strokeColor=#a7f3d0;strokeWidth=1.2;fontSize=10.3;fontColor=#0f172a;align=left;spacingLeft=10;" vertex="1" parent="cb">
+          <mxGeometry x="12" y="44" width="188" height="126" as="geometry"/>
+        </mxCell>
+        <mxCell id="cb2" value="&lt;b&gt;手編集ゼロの同期運用&lt;/b&gt;&lt;br&gt;&lt;font color=&quot;#047857&quot;&gt;SHA-256 台帳（SOURCE）&lt;br&gt;Node 24 と同一入力で一致検証&lt;/font&gt;" style="rounded=1;arcSize=8;fillColor=#ecfdf5;strokeColor=#6ee7b7;strokeWidth=1.2;fontSize=10.2;fontColor=#065f46;" vertex="1" parent="cb">
+          <mxGeometry x="12" y="182" width="188" height="52" as="geometry"/>
+        </mxCell>
+
+        <!-- Category C -->
+        <mxCell id="cc" value="&lt;b&gt;分類 C · 軽量 LLM SSE&lt;/b&gt;" style="swimlane;startSize=32;fillColor=#fef3c7;bodyFillColor=#f8fafc;strokeColor=#d97706;strokeWidth=1.5;fontSize=11.5;fontColor=#92400e;shadow=1;" vertex="1" parent="1">
+          <mxGeometry x="488" y="154" width="212" height="248" as="geometry"/>
+        </mxCell>
+        <mxCell id="cc1" value="&lt;b&gt;共通基盤 deps/llmsse&lt;/b&gt;&lt;br&gt;&lt;font color=&quot;#475569&quot;&gt;• openai（Chat / Responses）&lt;br&gt;• @anthropic-ai/sdk&lt;br&gt;• @google/genai&lt;br&gt;&lt;br&gt;net/http ＋ W3C SSE パーサ&lt;/font&gt;" style="rounded=1;arcSize=8;fillColor=#ffffff;strokeColor=#fde68a;strokeWidth=1.2;fontSize=10.3;fontColor=#0f172a;align=left;spacingLeft=10;" vertex="1" parent="cc">
+          <mxGeometry x="12" y="44" width="188" height="126" as="geometry"/>
+        </mxCell>
+        <mxCell id="cc2" value="&lt;b&gt;公式 SDK 肥大化を回避&lt;/b&gt;&lt;br&gt;&lt;font color=&quot;#b45309&quot;&gt;未使用の巨大生成型を排し&lt;br&gt;バイナリを大幅に軽量化&lt;/font&gt;" style="rounded=1;arcSize=8;fillColor=#fffbeb;strokeColor=#fcd34d;strokeWidth=1.2;fontSize=10.2;fontColor=#92400e;" vertex="1" parent="cc">
+          <mxGeometry x="12" y="182" width="188" height="52" as="geometry"/>
+        </mxCell>
+
+        <!-- Category D -->
+        <mxCell id="cd" value="&lt;b&gt;分類 D · 動的拡張 VM&lt;/b&gt;" style="swimlane;startSize=32;fillColor=#ede9fe;bodyFillColor=#f8fafc;strokeColor=#7c3aed;strokeWidth=1.5;fontSize=11.5;fontColor=#4c1d95;shadow=1;" vertex="1" parent="1">
+          <mxGeometry x="718" y="154" width="214" height="248" as="geometry"/>
+        </mxCell>
+        <mxCell id="cd1" value="&lt;b&gt;deps/jiti（組込 goja）&lt;/b&gt;&lt;br&gt;&lt;font color=&quot;#475569&quot;&gt;• TS 型ストリッパ内蔵&lt;br&gt;• ESM / async-gen 変換&lt;br&gt;• Go rt への動的ブリッジ&lt;br&gt;• DCE 最適化 -modfile&lt;br&gt;• 77/77 拡張が全件通過&lt;/font&gt;" style="rounded=1;arcSize=8;fillColor=#ffffff;strokeColor=#ddd6fe;strokeWidth=1.2;fontSize=10.3;fontColor=#0f172a;align=left;spacingLeft=10;" vertex="1" parent="cd">
+          <mxGeometry x="12" y="44" width="190" height="126" as="geometry"/>
+        </mxCell>
+        <mxCell id="cd2" value="&lt;b&gt;実行時拡張の互換性&lt;/b&gt;&lt;br&gt;&lt;font color=&quot;#6d28d9&quot;&gt;Node.js 未導入環境でも&lt;br&gt;ユーザ製 .ts/.js 拡張を実行&lt;/font&gt;" style="rounded=1;arcSize=8;fillColor=#f5f3ff;strokeColor=#c4b5fd;strokeWidth=1.2;fontSize=10.2;fontColor=#4c1d95;" vertex="1" parent="cd">
+          <mxGeometry x="12" y="182" width="190" height="52" as="geometry"/>
+        </mxCell>
+
+        <!-- Bottom bar -->
+        <mxCell id="bot" value="&lt;b&gt;成果:&lt;/b&gt;  CGO_ENABLED=0 の単一静的バイナリとして &lt;b&gt;linux/amd64&lt;/b&gt; · &lt;b&gt;darwin/arm64&lt;/b&gt; · &lt;b&gt;windows/amd64&lt;/b&gt; へクロスコンパイル可能" style="rounded=1;arcSize=10;fillColor=#f8fafc;strokeColor=#cbd5e1;strokeWidth=1.3;fontSize=11;fontColor=#334155;" vertex="1" parent="1">
+          <mxGeometry x="28" y="424" width="904" height="44" as="geometry"/>
+        </mxCell>
+
+        <!-- Edges from top to 4 categories -->
+        <mxCell id="e1" value="" style="strokeColor=#2563eb;strokeWidth=1.8;exitX=0.118;exitY=1;entryX=0.5;entryY=0;" edge="1" source="top" target="ca" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e2" value="" style="strokeColor=#059669;strokeWidth=1.8;exitX=0.372;exitY=1;entryX=0.5;entryY=0;" edge="1" source="top" target="cb" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e3" value="" style="strokeColor=#d97706;strokeWidth=1.8;exitX=0.626;exitY=1;entryX=0.5;entryY=0;" edge="1" source="top" target="cc" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e4" value="" style="strokeColor=#7c3aed;strokeWidth=1.8;exitX=0.881;exitY=1;entryX=0.5;entryY=0;" edge="1" source="top" target="cd" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

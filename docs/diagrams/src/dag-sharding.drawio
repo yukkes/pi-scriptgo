@@ -1,0 +1,211 @@
+<mxfile host="pi-scriptgo" agent="scriptgo-docs" version="24.7.0">
+  <diagram id="shard-en" name="en">
+    <mxGraphModel dx="960" dy="470" grid="1" gridSize="10" pageWidth="960" pageHeight="470">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+        <mxCell id="title" value="&lt;b&gt;DAG Package Sharding (Tarjan SCC + Parallel Go Compilation)&lt;/b&gt;" style="text;fontSize=17;fontColor=#0f172a;align=left;verticalAlign=middle;spacingLeft=0;" vertex="1" parent="1">
+          <mxGeometry x="28" y="16" width="630" height="30" as="geometry"/>
+        </mxCell>
+        <mxCell id="badge" value="&lt;b&gt;Peak Compile RSS -57% · Incremental 2.1× Faster&lt;/b&gt;" style="rounded=1;arcSize=50;fillColor=#ecfdf5;strokeColor=#6ee7b7;strokeWidth=1.2;fontSize=10.5;fontColor=#047857;" vertex="1" parent="1">
+          <mxGeometry x="628" y="18" width="304" height="28" as="geometry"/>
+        </mxCell>
+
+        <!-- Left: Before -->
+        <mxCell id="bef" value="&lt;b&gt;Before: Monolithic Package&lt;/b&gt;" style="swimlane;startSize=32;fillColor=#fee2e2;bodyFillColor=#f8fafc;strokeColor=#ef4444;strokeWidth=1.5;fontSize=12.5;fontColor=#991b1b;shadow=1;" vertex="1" parent="1">
+          <mxGeometry x="28" y="64" width="248" height="378" as="geometry"/>
+        </mxCell>
+        <mxCell id="bef1" value="&lt;b&gt;gen/codingagent&lt;/b&gt;&lt;br&gt;&lt;font color=&quot;#7f1d1d&quot;&gt;220+ Go files in 1 package&lt;br&gt;Single Go compile unit&lt;/font&gt;" style="rounded=1;arcSize=10;fillColor=#fef2f2;strokeColor=#fca5a5;strokeWidth=1.4;fontSize=11;fontColor=#991b1b;" vertex="1" parent="bef">
+          <mxGeometry x="16" y="48" width="216" height="82" as="geometry"/>
+        </mxCell>
+        <mxCell id="bef2" value="&lt;b&gt;Bottlenecks&lt;/b&gt;&lt;br&gt;&lt;font color=&quot;#475569&quot;&gt;• 1 core compiles all 220+ files&lt;br&gt;• Peak RSS: &lt;/font&gt;&lt;b&gt;&lt;font color=&quot;#b91c1c&quot;&gt;3.08 GB&lt;/font&gt;&lt;/b&gt;&lt;br&gt;&lt;font color=&quot;#475569&quot;&gt;• Incremental edit: &lt;/font&gt;&lt;b&gt;&lt;font color=&quot;#b91c1c&quot;&gt;20.44 s&lt;/font&gt;&lt;/b&gt;&lt;br&gt;&lt;font color=&quot;#475569&quot;&gt;• 16 threads thrash RAM&lt;/font&gt;" style="rounded=1;arcSize=10;fillColor=#ffffff;strokeColor=#fecaca;strokeWidth=1.2;fontSize=10.5;fontColor=#0f172a;align=left;spacingLeft=12;" vertex="1" parent="bef">
+          <mxGeometry x="16" y="150" width="216" height="120" as="geometry"/>
+        </mxCell>
+        <mxCell id="bef3" value="&lt;font color=&quot;#7f1d1d&quot;&gt;Touching cli.ts invalidates&lt;br&gt;the entire package cache&lt;/font&gt;" style="rounded=1;arcSize=10;fillColor=#fff1f2;strokeColor=#fda4af;strokeWidth=1.2;dashed=1;fontSize=10.5;" vertex="1" parent="bef">
+          <mxGeometry x="16" y="290" width="216" height="68" as="geometry"/>
+        </mxCell>
+
+        <!-- Center: DAG Partition -->
+        <mxCell id="dag" value="&lt;b&gt;After: ExpandShards (shards: 6)&lt;/b&gt;" style="swimlane;startSize=32;fillColor=#dbeafe;bodyFillColor=#f8fafc;strokeColor=#2563eb;strokeWidth=1.5;fontSize=12.5;fontColor=#1e3a8a;shadow=1;" vertex="1" parent="1">
+          <mxGeometry x="308" y="64" width="376" height="378" as="geometry"/>
+        </mxCell>
+        <mxCell id="d1" value="&lt;b&gt;Step 1: Tarjan SCC Condensation&lt;/b&gt;&lt;br&gt;&lt;font color=&quot;#475569&quot;&gt;Cyclic TS imports stay in one SCC → guaranteed acyclic Go imports&lt;/font&gt;" style="rounded=1;arcSize=8;fillColor=#ffffff;strokeColor=#bfdbfe;strokeWidth=1.2;fontSize=10.2;fontColor=#0f172a;" vertex="1" parent="dag">
+          <mxGeometry x="14" y="44" width="348" height="52" as="geometry"/>
+        </mxCell>
+        <mxCell id="d2" value="&lt;b&gt;Step 2: Sibling-Parallel Level Partition&lt;/b&gt;&lt;br&gt;&lt;font color=&quot;#475569&quot;&gt;Split wide DAG layers into balanced concurrent subpackages&lt;/font&gt;" style="rounded=1;arcSize=8;fillColor=#ffffff;strokeColor=#bfdbfe;strokeWidth=1.2;fontSize=10.2;fontColor=#0f172a;" vertex="1" parent="dag">
+          <mxGeometry x="14" y="106" width="348" height="52" as="geometry"/>
+        </mxCell>
+
+        <!-- Mini shard DAG -->
+        <mxCell id="entry" value="&lt;b&gt;codingagent&lt;/b&gt; (entry: cli.ts)" style="rounded=1;arcSize=10;fillColor=#ede9fe;strokeColor=#7c3aed;strokeWidth=1.4;fontSize=10.5;fontColor=#4c1d95;" vertex="1" parent="dag">
+          <mxGeometry x="96" y="176" width="184" height="40" as="geometry"/>
+        </mxCell>
+        <mxCell id="sh3" value="&lt;b&gt;codingagent/s3&lt;/b&gt;&lt;br&gt;&lt;font color=&quot;#475569&quot;&gt;modes · TUI&lt;/font&gt;" style="rounded=1;arcSize=10;fillColor=#e0e7ff;strokeColor=#6366f1;strokeWidth=1.2;fontSize=10;fontColor=#312e81;" vertex="1" parent="dag">
+          <mxGeometry x="44" y="242" width="128" height="44" as="geometry"/>
+        </mxCell>
+        <mxCell id="sh4" value="&lt;b&gt;codingagent/s4&lt;/b&gt;&lt;br&gt;&lt;font color=&quot;#475569&quot;&gt;session · RPC&lt;/font&gt;" style="rounded=1;arcSize=10;fillColor=#e0e7ff;strokeColor=#6366f1;strokeWidth=1.2;fontSize=10;fontColor=#312e81;" vertex="1" parent="dag">
+          <mxGeometry x="204" y="242" width="128" height="44" as="geometry"/>
+        </mxCell>
+        <mxCell id="sh0" value="&lt;b&gt;s0&lt;/b&gt;&lt;br&gt;&lt;font color=&quot;#475569&quot;&gt;core/utils&lt;/font&gt;" style="rounded=1;arcSize=10;fillColor=#ecfdf5;strokeColor=#10b981;strokeWidth=1.2;fontSize=10;fontColor=#065f46;" vertex="1" parent="dag">
+          <mxGeometry x="22" y="314" width="102" height="44" as="geometry"/>
+        </mxCell>
+        <mxCell id="sh1" value="&lt;b&gt;s1&lt;/b&gt;&lt;br&gt;&lt;font color=&quot;#475569&quot;&gt;tools/fs&lt;/font&gt;" style="rounded=1;arcSize=10;fillColor=#ecfdf5;strokeColor=#10b981;strokeWidth=1.2;fontSize=10;fontColor=#065f46;" vertex="1" parent="dag">
+          <mxGeometry x="137" y="314" width="102" height="44" as="geometry"/>
+        </mxCell>
+        <mxCell id="sh2" value="&lt;b&gt;s2&lt;/b&gt;&lt;br&gt;&lt;font color=&quot;#475569&quot;&gt;extensions&lt;/font&gt;" style="rounded=1;arcSize=10;fillColor=#ecfdf5;strokeColor=#10b981;strokeWidth=1.2;fontSize=10;fontColor=#065f46;" vertex="1" parent="dag">
+          <mxGeometry x="252" y="314" width="102" height="44" as="geometry"/>
+        </mxCell>
+
+        <!-- DAG edges -->
+        <mxCell id="de1" value="" style="strokeColor=#6366f1;strokeWidth=1.5;exitX=0.5;exitY=0;entryX=0.25;entryY=1;" edge="1" source="sh3" target="entry" parent="dag">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="de2" value="" style="strokeColor=#6366f1;strokeWidth=1.5;exitX=0.5;exitY=0;entryX=0.75;entryY=1;" edge="1" source="sh4" target="entry" parent="dag">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="de3" value="" style="strokeColor=#10b981;strokeWidth=1.5;exitX=0.5;exitY=0;entryX=0.3;entryY=1;" edge="1" source="sh0" target="sh3" parent="dag">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="de4" value="" style="strokeColor=#10b981;strokeWidth=1.5;exitX=0.5;exitY=0;entryX=0.7;entryY=1;" edge="1" source="sh1" target="sh3" parent="dag">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="de5" value="" style="strokeColor=#10b981;strokeWidth=1.5;exitX=0.5;exitY=0;entryX=0.3;entryY=1;" edge="1" source="sh1" target="sh4" parent="dag">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="de6" value="" style="strokeColor=#10b981;strokeWidth=1.5;exitX=0.5;exitY=0;entryX=0.7;entryY=1;" edge="1" source="sh2" target="sh4" parent="dag">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+
+        <!-- Right: Measured impact -->
+        <mxCell id="res" value="&lt;b&gt;Measured Results (8 Cores)&lt;/b&gt;" style="swimlane;startSize=32;fillColor=#d1fae5;bodyFillColor=#f8fafc;strokeColor=#059669;strokeWidth=1.5;fontSize=12.5;fontColor=#065f46;shadow=1;" vertex="1" parent="1">
+          <mxGeometry x="716" y="64" width="216" height="378" as="geometry"/>
+        </mxCell>
+        <mxCell id="r1" value="&lt;font color=&quot;#475569&quot;&gt;Peak Compile RSS&lt;/font&gt;&lt;br&gt;&lt;b&gt;&lt;font color=&quot;#047857&quot;&gt;3.08 GB → 1.33 GB&lt;/font&gt;&lt;/b&gt;&lt;br&gt;&lt;font color=&quot;#059669&quot;&gt;-57% memory&lt;/font&gt;" style="rounded=1;arcSize=10;fillColor=#ffffff;strokeColor=#6ee7b7;strokeWidth=1.3;fontSize=11;" vertex="1" parent="res">
+          <mxGeometry x="14" y="46" width="188" height="72" as="geometry"/>
+        </mxCell>
+        <mxCell id="r2" value="&lt;font color=&quot;#475569&quot;&gt;Incremental main Rebuild&lt;/font&gt;&lt;br&gt;&lt;b&gt;&lt;font color=&quot;#047857&quot;&gt;20.44 s → 9.85 s&lt;/font&gt;&lt;/b&gt;&lt;br&gt;&lt;font color=&quot;#059669&quot;&gt;2.1× faster&lt;/font&gt;" style="rounded=1;arcSize=10;fillColor=#ffffff;strokeColor=#6ee7b7;strokeWidth=1.3;fontSize=11;" vertex="1" parent="res">
+          <mxGeometry x="14" y="132" width="188" height="72" as="geometry"/>
+        </mxCell>
+        <mxCell id="r3" value="&lt;font color=&quot;#475569&quot;&gt;Parallelism Default&lt;/font&gt;&lt;br&gt;&lt;b&gt;GO_BUILD_P=8&lt;/b&gt;&lt;br&gt;&lt;font color=&quot;#475569&quot;&gt;Matches 8 physical cores&lt;/font&gt;" style="rounded=1;arcSize=10;fillColor=#ecfdf5;strokeColor=#a7f3d0;strokeWidth=1.2;fontSize=10.5;fontColor=#065f46;" vertex="1" parent="res">
+          <mxGeometry x="14" y="218" width="188" height="66" as="geometry"/>
+        </mxCell>
+        <mxCell id="r4" value="&lt;font color=&quot;#475569&quot;&gt;Runtime / Size Impact&lt;/font&gt;&lt;br&gt;&lt;b&gt;Zero overhead&lt;/b&gt;&lt;br&gt;&lt;font color=&quot;#475569&quot;&gt;.text 18.51 MiB unchanged&lt;/font&gt;" style="rounded=1;arcSize=10;fillColor=#ffffff;strokeColor=#cbd5e1;strokeWidth=1.2;fontSize=10.5;fontColor=#0f172a;" vertex="1" parent="res">
+          <mxGeometry x="14" y="298" width="188" height="64" as="geometry"/>
+        </mxCell>
+
+        <!-- Cross-panel arrows -->
+        <mxCell id="c1" value="" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#2563eb;strokeWidth=2;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" edge="1" source="bef" target="dag" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="c2" value="" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#059669;strokeWidth=2;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" edge="1" source="dag" target="res" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+
+  <diagram id="shard-ja" name="ja">
+    <mxGraphModel dx="960" dy="470" grid="1" gridSize="10" pageWidth="960" pageHeight="470">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+        <mxCell id="title" value="&lt;b&gt;DAG パッケージシャーディング（Tarjan SCC ＋ 並列コンパイル）&lt;/b&gt;" style="text;fontSize=17;fontColor=#0f172a;align=left;verticalAlign=middle;spacingLeft=0;" vertex="1" parent="1">
+          <mxGeometry x="28" y="16" width="620" height="30" as="geometry"/>
+        </mxCell>
+        <mxCell id="badge" value="&lt;b&gt;ビルド時ピーク RSS -57% · 差分ビルド 2.1× 高速化&lt;/b&gt;" style="rounded=1;arcSize=50;fillColor=#ecfdf5;strokeColor=#6ee7b7;strokeWidth=1.2;fontSize=11;fontColor=#047857;" vertex="1" parent="1">
+          <mxGeometry x="642" y="18" width="290" height="28" as="geometry"/>
+        </mxCell>
+
+        <!-- Left: Before -->
+        <mxCell id="bef" value="&lt;b&gt;分割前: 単一巨大パッケージ&lt;/b&gt;" style="swimlane;startSize=32;fillColor=#fee2e2;bodyFillColor=#f8fafc;strokeColor=#ef4444;strokeWidth=1.5;fontSize=12.5;fontColor=#991b1b;shadow=1;" vertex="1" parent="1">
+          <mxGeometry x="28" y="64" width="248" height="378" as="geometry"/>
+        </mxCell>
+        <mxCell id="bef1" value="&lt;b&gt;gen/codingagent&lt;/b&gt;&lt;br&gt;&lt;font color=&quot;#7f1d1d&quot;&gt;220 超の Go ファイルを 1 単位で処理&lt;br&gt;並列化が効かないボトルネック&lt;/font&gt;" style="rounded=1;arcSize=10;fillColor=#fef2f2;strokeColor=#fca5a5;strokeWidth=1.4;fontSize=10.5;fontColor=#991b1b;" vertex="1" parent="bef">
+          <mxGeometry x="16" y="48" width="216" height="82" as="geometry"/>
+        </mxCell>
+        <mxCell id="bef2" value="&lt;b&gt;課題&lt;/b&gt;&lt;br&gt;&lt;font color=&quot;#475569&quot;&gt;• 1 コアが全 220+ ファイルを処理&lt;br&gt;• ピーク RSS: &lt;/font&gt;&lt;b&gt;&lt;font color=&quot;#b91c1c&quot;&gt;3.08 GB&lt;/font&gt;&lt;/b&gt;&lt;br&gt;&lt;font color=&quot;#475569&quot;&gt;• 差分リビルド: &lt;/font&gt;&lt;b&gt;&lt;font color=&quot;#b91c1c&quot;&gt;20.44 秒&lt;/font&gt;&lt;/b&gt;&lt;br&gt;&lt;font color=&quot;#475569&quot;&gt;• 16 スレッド化はメモリのみ増加&lt;/font&gt;" style="rounded=1;arcSize=10;fillColor=#ffffff;strokeColor=#fecaca;strokeWidth=1.2;fontSize=10.5;fontColor=#0f172a;align=left;spacingLeft=12;" vertex="1" parent="bef">
+          <mxGeometry x="16" y="150" width="216" height="120" as="geometry"/>
+        </mxCell>
+        <mxCell id="bef3" value="&lt;font color=&quot;#7f1d1d&quot;&gt;cli.ts を 1 行変更しただけで&lt;br&gt;パッケージ全体のキャッシュが無効化&lt;/font&gt;" style="rounded=1;arcSize=10;fillColor=#fff1f2;strokeColor=#fda4af;strokeWidth=1.2;dashed=1;fontSize=10.5;" vertex="1" parent="bef">
+          <mxGeometry x="16" y="290" width="216" height="68" as="geometry"/>
+        </mxCell>
+
+        <!-- Center: DAG Partition -->
+        <mxCell id="dag" value="&lt;b&gt;分割後: ExpandShards（shards: 6）&lt;/b&gt;" style="swimlane;startSize=32;fillColor=#dbeafe;bodyFillColor=#f8fafc;strokeColor=#2563eb;strokeWidth=1.5;fontSize=12.5;fontColor=#1e3a8a;shadow=1;" vertex="1" parent="1">
+          <mxGeometry x="308" y="64" width="376" height="378" as="geometry"/>
+        </mxCell>
+        <mxCell id="d1" value="&lt;b&gt;手順 1: Tarjan SCC 縮約&lt;/b&gt;&lt;br&gt;&lt;font color=&quot;#475569&quot;&gt;TS の循環 import は同一 SCC にまとめ、Go の循環参照ゼロを保証&lt;/font&gt;" style="rounded=1;arcSize=8;fillColor=#ffffff;strokeColor=#bfdbfe;strokeWidth=1.2;fontSize=10.2;fontColor=#0f172a;" vertex="1" parent="dag">
+          <mxGeometry x="14" y="44" width="348" height="52" as="geometry"/>
+        </mxCell>
+        <mxCell id="d2" value="&lt;b&gt;手順 2: 兄弟並列レベル分割&lt;/b&gt;&lt;br&gt;&lt;font color=&quot;#475569&quot;&gt;依存のない同層ノードを均等シャードに分け、複数コアで同時コンパイル&lt;/font&gt;" style="rounded=1;arcSize=8;fillColor=#ffffff;strokeColor=#bfdbfe;strokeWidth=1.2;fontSize=10.2;fontColor=#0f172a;" vertex="1" parent="dag">
+          <mxGeometry x="14" y="106" width="348" height="52" as="geometry"/>
+        </mxCell>
+
+        <!-- Mini shard DAG -->
+        <mxCell id="entry" value="&lt;b&gt;codingagent&lt;/b&gt;（エントリ: cli.ts）" style="rounded=1;arcSize=10;fillColor=#ede9fe;strokeColor=#7c3aed;strokeWidth=1.4;fontSize=10.5;fontColor=#4c1d95;" vertex="1" parent="dag">
+          <mxGeometry x="88" y="176" width="200" height="40" as="geometry"/>
+        </mxCell>
+        <mxCell id="sh3" value="&lt;b&gt;codingagent/s3&lt;/b&gt;&lt;br&gt;&lt;font color=&quot;#475569&quot;&gt;各モード · TUI&lt;/font&gt;" style="rounded=1;arcSize=10;fillColor=#e0e7ff;strokeColor=#6366f1;strokeWidth=1.2;fontSize=10;fontColor=#312e81;" vertex="1" parent="dag">
+          <mxGeometry x="44" y="242" width="128" height="44" as="geometry"/>
+        </mxCell>
+        <mxCell id="sh4" value="&lt;b&gt;codingagent/s4&lt;/b&gt;&lt;br&gt;&lt;font color=&quot;#475569&quot;&gt;セッション · RPC&lt;/font&gt;" style="rounded=1;arcSize=10;fillColor=#e0e7ff;strokeColor=#6366f1;strokeWidth=1.2;fontSize=10;fontColor=#312e81;" vertex="1" parent="dag">
+          <mxGeometry x="204" y="242" width="128" height="44" as="geometry"/>
+        </mxCell>
+        <mxCell id="sh0" value="&lt;b&gt;s0&lt;/b&gt;&lt;br&gt;&lt;font color=&quot;#475569&quot;&gt;コア・共通&lt;/font&gt;" style="rounded=1;arcSize=10;fillColor=#ecfdf5;strokeColor=#10b981;strokeWidth=1.2;fontSize=9.8;fontColor=#065f46;" vertex="1" parent="dag">
+          <mxGeometry x="20" y="314" width="106" height="44" as="geometry"/>
+        </mxCell>
+        <mxCell id="sh1" value="&lt;b&gt;s1&lt;/b&gt;&lt;br&gt;&lt;font color=&quot;#475569&quot;&gt;ツール・FS&lt;/font&gt;" style="rounded=1;arcSize=10;fillColor=#ecfdf5;strokeColor=#10b981;strokeWidth=1.2;fontSize=9.8;fontColor=#065f46;" vertex="1" parent="dag">
+          <mxGeometry x="135" y="314" width="106" height="44" as="geometry"/>
+        </mxCell>
+        <mxCell id="sh2" value="&lt;b&gt;s2&lt;/b&gt;&lt;br&gt;&lt;font color=&quot;#475569&quot;&gt;拡張ローダ&lt;/font&gt;" style="rounded=1;arcSize=10;fillColor=#ecfdf5;strokeColor=#10b981;strokeWidth=1.2;fontSize=9.8;fontColor=#065f46;" vertex="1" parent="dag">
+          <mxGeometry x="250" y="314" width="106" height="44" as="geometry"/>
+        </mxCell>
+
+        <!-- DAG edges -->
+        <mxCell id="de1" value="" style="strokeColor=#6366f1;strokeWidth=1.5;exitX=0.5;exitY=0;entryX=0.25;entryY=1;" edge="1" source="sh3" target="entry" parent="dag">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="de2" value="" style="strokeColor=#6366f1;strokeWidth=1.5;exitX=0.5;exitY=0;entryX=0.75;entryY=1;" edge="1" source="sh4" target="entry" parent="dag">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="de3" value="" style="strokeColor=#10b981;strokeWidth=1.5;exitX=0.5;exitY=0;entryX=0.3;entryY=1;" edge="1" source="sh0" target="sh3" parent="dag">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="de4" value="" style="strokeColor=#10b981;strokeWidth=1.5;exitX=0.5;exitY=0;entryX=0.7;entryY=1;" edge="1" source="sh1" target="sh3" parent="dag">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="de5" value="" style="strokeColor=#10b981;strokeWidth=1.5;exitX=0.5;exitY=0;entryX=0.3;entryY=1;" edge="1" source="sh1" target="sh4" parent="dag">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="de6" value="" style="strokeColor=#10b981;strokeWidth=1.5;exitX=0.5;exitY=0;entryX=0.7;entryY=1;" edge="1" source="sh2" target="sh4" parent="dag">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+
+        <!-- Right: Measured impact -->
+        <mxCell id="res" value="&lt;b&gt;実測効果（物理 8 コア）&lt;/b&gt;" style="swimlane;startSize=32;fillColor=#d1fae5;bodyFillColor=#f8fafc;strokeColor=#059669;strokeWidth=1.5;fontSize=12.5;fontColor=#065f46;shadow=1;" vertex="1" parent="1">
+          <mxGeometry x="716" y="64" width="216" height="378" as="geometry"/>
+        </mxCell>
+        <mxCell id="r1" value="&lt;font color=&quot;#475569&quot;&gt;コンパイル時ピーク RSS&lt;/font&gt;&lt;br&gt;&lt;b&gt;&lt;font color=&quot;#047857&quot;&gt;3.08 GB → 1.33 GB&lt;/font&gt;&lt;/b&gt;&lt;br&gt;&lt;font color=&quot;#059669&quot;&gt;メモリ 57% 削減&lt;/font&gt;" style="rounded=1;arcSize=10;fillColor=#ffffff;strokeColor=#6ee7b7;strokeWidth=1.3;fontSize=11;" vertex="1" parent="res">
+          <mxGeometry x="14" y="46" width="188" height="72" as="geometry"/>
+        </mxCell>
+        <mxCell id="r2" value="&lt;font color=&quot;#475569&quot;&gt;差分 main リビルド&lt;/font&gt;&lt;br&gt;&lt;b&gt;&lt;font color=&quot;#047857&quot;&gt;20.44 秒 → 9.85 秒&lt;/font&gt;&lt;/b&gt;&lt;br&gt;&lt;font color=&quot;#059669&quot;&gt;2.1× 高速化&lt;/font&gt;" style="rounded=1;arcSize=10;fillColor=#ffffff;strokeColor=#6ee7b7;strokeWidth=1.3;fontSize=11;" vertex="1" parent="res">
+          <mxGeometry x="14" y="132" width="188" height="72" as="geometry"/>
+        </mxCell>
+        <mxCell id="r3" value="&lt;font color=&quot;#475569&quot;&gt;既定並列度&lt;/font&gt;&lt;br&gt;&lt;b&gt;GO_BUILD_P=8&lt;/b&gt;&lt;br&gt;&lt;font color=&quot;#475569&quot;&gt;物理 8 コアに最適化&lt;/font&gt;" style="rounded=1;arcSize=10;fillColor=#ecfdf5;strokeColor=#a7f3d0;strokeWidth=1.2;fontSize=10.5;fontColor=#065f46;" vertex="1" parent="res">
+          <mxGeometry x="14" y="218" width="188" height="66" as="geometry"/>
+        </mxCell>
+        <mxCell id="r4" value="&lt;font color=&quot;#475569&quot;&gt;実行バイナリへの影響&lt;/font&gt;&lt;br&gt;&lt;b&gt;オーバーヘッドなし&lt;/b&gt;&lt;br&gt;&lt;font color=&quot;#475569&quot;&gt;.text 18.51 MiB を維持&lt;/font&gt;" style="rounded=1;arcSize=10;fillColor=#ffffff;strokeColor=#cbd5e1;strokeWidth=1.2;fontSize=10.5;fontColor=#0f172a;" vertex="1" parent="res">
+          <mxGeometry x="14" y="298" width="188" height="64" as="geometry"/>
+        </mxCell>
+
+        <!-- Cross-panel arrows -->
+        <mxCell id="c1" value="" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#2563eb;strokeWidth=2;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" edge="1" source="bef" target="dag" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="c2" value="" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#059669;strokeWidth=2;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" edge="1" source="dag" target="res" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

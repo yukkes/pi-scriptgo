@@ -2,3 +2,4 @@
 gen/
 dist/
 scriptgo.upstream.json
+__pycache__/

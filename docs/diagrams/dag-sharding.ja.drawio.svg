@@ -1,0 +1,194 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Generated from dag-sharding.drawio (ja) by docs/scripts/drawio_to_svg.py. Open in draw.io to edit. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 470" width="960" height="470" role="img" aria-label="ja" content="&lt;mxfile host=&quot;pi-scriptgo&quot; modified=&quot;2026-12-05T00:00:00.000Z&quot; agent=&quot;drawio_to_svg.py&quot; version=&quot;24.7.0&quot; type=&quot;device&quot;&gt;&lt;diagram id=&quot;shard-ja&quot; name=&quot;ja&quot;&gt;
+    &lt;mxGraphModel dx=&quot;960&quot; dy=&quot;470&quot; grid=&quot;1&quot; gridSize=&quot;10&quot; pageWidth=&quot;960&quot; pageHeight=&quot;470&quot;&gt;
+      &lt;root&gt;
+        &lt;mxCell id=&quot;0&quot; /&gt;
+        &lt;mxCell id=&quot;1&quot; parent=&quot;0&quot; /&gt;
+        &lt;mxCell id=&quot;title&quot; value=&quot;&amp;lt;b&amp;gt;DAG パッケージシャーディング（Tarjan SCC ＋ 並列コンパイル）&amp;lt;/b&amp;gt;&quot; style=&quot;text;fontSize=17;fontColor=#0f172a;align=left;verticalAlign=middle;spacingLeft=0;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;
+          &lt;mxGeometry x=&quot;28&quot; y=&quot;16&quot; width=&quot;620&quot; height=&quot;30&quot; as=&quot;geometry&quot; /&gt;
+        &lt;/mxCell&gt;
+        &lt;mxCell id=&quot;badge&quot; value=&quot;&amp;lt;b&amp;gt;ビルド時ピーク RSS -57% · 差分ビルド 2.1× 高速化&amp;lt;/b&amp;gt;&quot; style=&quot;rounded=1;arcSize=50;fillColor=#ecfdf5;strokeColor=#6ee7b7;strokeWidth=1.2;fontSize=11;fontColor=#047857;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;
+          &lt;mxGeometry x=&quot;642&quot; y=&quot;18&quot; width=&quot;290&quot; height=&quot;28&quot; as=&quot;geometry&quot; /&gt;
+        &lt;/mxCell&gt;
+
+        
+        &lt;mxCell id=&quot;bef&quot; value=&quot;&amp;lt;b&amp;gt;分割前: 単一巨大パッケージ&amp;lt;/b&amp;gt;&quot; style=&quot;swimlane;startSize=32;fillColor=#fee2e2;bodyFillColor=#f8fafc;strokeColor=#ef4444;strokeWidth=1.5;fontSize=12.5;fontColor=#991b1b;shadow=1;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;
+          &lt;mxGeometry x=&quot;28&quot; y=&quot;64&quot; width=&quot;248&quot; height=&quot;378&quot; as=&quot;geometry&quot; /&gt;
+        &lt;/mxCell&gt;
+        &lt;mxCell id=&quot;bef1&quot; value=&quot;&amp;lt;b&amp;gt;gen/codingagent&amp;lt;/b&amp;gt;&amp;lt;br&amp;gt;&amp;lt;font color=&amp;quot;#7f1d1d&amp;quot;&amp;gt;220 超の Go ファイルを 1 単位で処理&amp;lt;br&amp;gt;並列化が効かないボトルネック&amp;lt;/font&amp;gt;&quot; style=&quot;rounded=1;arcSize=10;fillColor=#fef2f2;strokeColor=#fca5a5;strokeWidth=1.4;fontSize=10.5;fontColor=#991b1b;&quot; vertex=&quot;1&quot; parent=&quot;bef&quot;&gt;
+          &lt;mxGeometry x=&quot;16&quot; y=&quot;48&quot; width=&quot;216&quot; height=&quot;82&quot; as=&quot;geometry&quot; /&gt;
+        &lt;/mxCell&gt;
+        &lt;mxCell id=&quot;bef2&quot; value=&quot;&amp;lt;b&amp;gt;課題&amp;lt;/b&amp;gt;&amp;lt;br&amp;gt;&amp;lt;font color=&amp;quot;#475569&amp;quot;&amp;gt;• 1 コアが全 220+ ファイルを処理&amp;lt;br&amp;gt;• ピーク RSS: &amp;lt;/font&amp;gt;&amp;lt;b&amp;gt;&amp;lt;font color=&amp;quot;#b91c1c&amp;quot;&amp;gt;3.08 GB&amp;lt;/font&amp;gt;&amp;lt;/b&amp;gt;&amp;lt;br&amp;gt;&amp;lt;font color=&amp;quot;#475569&amp;quot;&amp;gt;• 差分リビルド: &amp;lt;/font&amp;gt;&amp;lt;b&amp;gt;&amp;lt;font color=&amp;quot;#b91c1c&amp;quot;&amp;gt;20.44 秒&amp;lt;/font&amp;gt;&amp;lt;/b&amp;gt;&amp;lt;br&amp;gt;&amp;lt;font color=&amp;quot;#475569&amp;quot;&amp;gt;• 16 スレッド化はメモリのみ増加&amp;lt;/font&amp;gt;&quot; style=&quot;rounded=1;arcSize=10;fillColor=#ffffff;strokeColor=#fecaca;strokeWidth=1.2;fontSize=10.5;fontColor=#0f172a;align=left;spacingLeft=12;&quot; vertex=&quot;1&quot; parent=&quot;bef&quot;&gt;
+          &lt;mxGeometry x=&quot;16&quot; y=&quot;150&quot; width=&quot;216&quot; height=&quot;120&quot; as=&quot;geometry&quot; /&gt;
+        &lt;/mxCell&gt;
+        &lt;mxCell id=&quot;bef3&quot; value=&quot;&amp;lt;font color=&amp;quot;#7f1d1d&amp;quot;&amp;gt;cli.ts を 1 行変更しただけで&amp;lt;br&amp;gt;パッケージ全体のキャッシュが無効化&amp;lt;/font&amp;gt;&quot; style=&quot;rounded=1;arcSize=10;fillColor=#fff1f2;strokeColor=#fda4af;strokeWidth=1.2;dashed=1;fontSize=10.5;&quot; vertex=&quot;1&quot; parent=&quot;bef&quot;&gt;
+          &lt;mxGeometry x=&quot;16&quot; y=&quot;290&quot; width=&quot;216&quot; height=&quot;68&quot; as=&quot;geometry&quot; /&gt;
+        &lt;/mxCell&gt;
+
+        
+        &lt;mxCell id=&quot;dag&quot; value=&quot;&amp;lt;b&amp;gt;分割後: ExpandShards（shards: 6）&amp;lt;/b&amp;gt;&quot; style=&quot;swimlane;startSize=32;fillColor=#dbeafe;bodyFillColor=#f8fafc;strokeColor=#2563eb;strokeWidth=1.5;fontSize=12.5;fontColor=#1e3a8a;shadow=1;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;
+          &lt;mxGeometry x=&quot;308&quot; y=&quot;64&quot; width=&quot;376&quot; height=&quot;378&quot; as=&quot;geometry&quot; /&gt;
+        &lt;/mxCell&gt;
+        &lt;mxCell id=&quot;d1&quot; value=&quot;&amp;lt;b&amp;gt;手順 1: Tarjan SCC 縮約&amp;lt;/b&amp;gt;&amp;lt;br&amp;gt;&amp;lt;font color=&amp;quot;#475569&amp;quot;&amp;gt;TS の循環 import は同一 SCC にまとめ、Go の循環参照ゼロを保証&amp;lt;/font&amp;gt;&quot; style=&quot;rounded=1;arcSize=8;fillColor=#ffffff;strokeColor=#bfdbfe;strokeWidth=1.2;fontSize=10.2;fontColor=#0f172a;&quot; vertex=&quot;1&quot; parent=&quot;dag&quot;&gt;
+          &lt;mxGeometry x=&quot;14&quot; y=&quot;44&quot; width=&quot;348&quot; height=&quot;52&quot; as=&quot;geometry&quot; /&gt;
+        &lt;/mxCell&gt;
+        &lt;mxCell id=&quot;d2&quot; value=&quot;&amp;lt;b&amp;gt;手順 2: 兄弟並列レベル分割&amp;lt;/b&amp;gt;&amp;lt;br&amp;gt;&amp;lt;font color=&amp;quot;#475569&amp;quot;&amp;gt;依存のない同層ノードを均等シャードに分け、複数コアで同時コンパイル&amp;lt;/font&amp;gt;&quot; style=&quot;rounded=1;arcSize=8;fillColor=#ffffff;strokeColor=#bfdbfe;strokeWidth=1.2;fontSize=10.2;fontColor=#0f172a;&quot; vertex=&quot;1&quot; parent=&quot;dag&quot;&gt;
+          &lt;mxGeometry x=&quot;14&quot; y=&quot;106&quot; width=&quot;348&quot; height=&quot;52&quot; as=&quot;geometry&quot; /&gt;
+        &lt;/mxCell&gt;
+
+        
+        &lt;mxCell id=&quot;entry&quot; value=&quot;&amp;lt;b&amp;gt;codingagent&amp;lt;/b&amp;gt;（エントリ: cli.ts）&quot; style=&quot;rounded=1;arcSize=10;fillColor=#ede9fe;strokeColor=#7c3aed;strokeWidth=1.4;fontSize=10.5;fontColor=#4c1d95;&quot; vertex=&quot;1&quot; parent=&quot;dag&quot;&gt;
+          &lt;mxGeometry x=&quot;88&quot; y=&quot;176&quot; width=&quot;200&quot; height=&quot;40&quot; as=&quot;geometry&quot; /&gt;
+        &lt;/mxCell&gt;
+        &lt;mxCell id=&quot;sh3&quot; value=&quot;&amp;lt;b&amp;gt;codingagent/s3&amp;lt;/b&amp;gt;&amp;lt;br&amp;gt;&amp;lt;font color=&amp;quot;#475569&amp;quot;&amp;gt;各モード · TUI&amp;lt;/font&amp;gt;&quot; style=&quot;rounded=1;arcSize=10;fillColor=#e0e7ff;strokeColor=#6366f1;strokeWidth=1.2;fontSize=10;fontColor=#312e81;&quot; vertex=&quot;1&quot; parent=&quot;dag&quot;&gt;
+          &lt;mxGeometry x=&quot;44&quot; y=&quot;242&quot; width=&quot;128&quot; height=&quot;44&quot; as=&quot;geometry&quot; /&gt;
+        &lt;/mxCell&gt;
+        &lt;mxCell id=&quot;sh4&quot; value=&quot;&amp;lt;b&amp;gt;codingagent/s4&amp;lt;/b&amp;gt;&amp;lt;br&amp;gt;&amp;lt;font color=&amp;quot;#475569&amp;quot;&amp;gt;セッション · RPC&amp;lt;/font&amp;gt;&quot; style=&quot;rounded=1;arcSize=10;fillColor=#e0e7ff;strokeColor=#6366f1;strokeWidth=1.2;fontSize=10;fontColor=#312e81;&quot; vertex=&quot;1&quot; parent=&quot;dag&quot;&gt;
+          &lt;mxGeometry x=&quot;204&quot; y=&quot;242&quot; width=&quot;128&quot; height=&quot;44&quot; as=&quot;geometry&quot; /&gt;
+        &lt;/mxCell&gt;
+        &lt;mxCell id=&quot;sh0&quot; value=&quot;&amp;lt;b&amp;gt;s0&amp;lt;/b&amp;gt;&amp;lt;br&amp;gt;&amp;lt;font color=&amp;quot;#475569&amp;quot;&amp;gt;コア・共通&amp;lt;/font&amp;gt;&quot; style=&quot;rounded=1;arcSize=10;fillColor=#ecfdf5;strokeColor=#10b981;strokeWidth=1.2;fontSize=9.8;fontColor=#065f46;&quot; vertex=&quot;1&quot; parent=&quot;dag&quot;&gt;
+          &lt;mxGeometry x=&quot;20&quot; y=&quot;314&quot; width=&quot;106&quot; height=&quot;44&quot; as=&quot;geometry&quot; /&gt;
+        &lt;/mxCell&gt;
+        &lt;mxCell id=&quot;sh1&quot; value=&quot;&amp;lt;b&amp;gt;s1&amp;lt;/b&amp;gt;&amp;lt;br&amp;gt;&amp;lt;font color=&amp;quot;#475569&amp;quot;&amp;gt;ツール・FS&amp;lt;/font&amp;gt;&quot; style=&quot;rounded=1;arcSize=10;fillColor=#ecfdf5;strokeColor=#10b981;strokeWidth=1.2;fontSize=9.8;fontColor=#065f46;&quot; vertex=&quot;1&quot; parent=&quot;dag&quot;&gt;
+          &lt;mxGeometry x=&quot;135&quot; y=&quot;314&quot; width=&quot;106&quot; height=&quot;44&quot; as=&quot;geometry&quot; /&gt;
+        &lt;/mxCell&gt;
+        &lt;mxCell id=&quot;sh2&quot; value=&quot;&amp;lt;b&amp;gt;s2&amp;lt;/b&amp;gt;&amp;lt;br&amp;gt;&amp;lt;font color=&amp;quot;#475569&amp;quot;&amp;gt;拡張ローダ&amp;lt;/font&amp;gt;&quot; style=&quot;rounded=1;arcSize=10;fillColor=#ecfdf5;strokeColor=#10b981;strokeWidth=1.2;fontSize=9.8;fontColor=#065f46;&quot; vertex=&quot;1&quot; parent=&quot;dag&quot;&gt;
+          &lt;mxGeometry x=&quot;250&quot; y=&quot;314&quot; width=&quot;106&quot; height=&quot;44&quot; as=&quot;geometry&quot; /&gt;
+        &lt;/mxCell&gt;
+
+        
+        &lt;mxCell id=&quot;de1&quot; value=&quot;&quot; style=&quot;strokeColor=#6366f1;strokeWidth=1.5;exitX=0.5;exitY=0;entryX=0.25;entryY=1;&quot; edge=&quot;1&quot; source=&quot;sh3&quot; target=&quot;entry&quot; parent=&quot;dag&quot;&gt;
+          &lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot; /&gt;
+        &lt;/mxCell&gt;
+        &lt;mxCell id=&quot;de2&quot; value=&quot;&quot; style=&quot;strokeColor=#6366f1;strokeWidth=1.5;exitX=0.5;exitY=0;entryX=0.75;entryY=1;&quot; edge=&quot;1&quot; source=&quot;sh4&quot; target=&quot;entry&quot; parent=&quot;dag&quot;&gt;
+          &lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot; /&gt;
+        &lt;/mxCell&gt;
+        &lt;mxCell id=&quot;de3&quot; value=&quot;&quot; style=&quot;strokeColor=#10b981;strokeWidth=1.5;exitX=0.5;exitY=0;entryX=0.3;entryY=1;&quot; edge=&quot;1&quot; source=&quot;sh0&quot; target=&quot;sh3&quot; parent=&quot;dag&quot;&gt;
+          &lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot; /&gt;
+        &lt;/mxCell&gt;
+        &lt;mxCell id=&quot;de4&quot; value=&quot;&quot; style=&quot;strokeColor=#10b981;strokeWidth=1.5;exitX=0.5;exitY=0;entryX=0.7;entryY=1;&quot; edge=&quot;1&quot; source=&quot;sh1&quot; target=&quot;sh3&quot; parent=&quot;dag&quot;&gt;
+          &lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot; /&gt;
+        &lt;/mxCell&gt;
+        &lt;mxCell id=&quot;de5&quot; value=&quot;&quot; style=&quot;strokeColor=#10b981;strokeWidth=1.5;exitX=0.5;exitY=0;entryX=0.3;entryY=1;&quot; edge=&quot;1&quot; source=&quot;sh1&quot; target=&quot;sh4&quot; parent=&quot;dag&quot;&gt;
+          &lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot; /&gt;
+        &lt;/mxCell&gt;
+        &lt;mxCell id=&quot;de6&quot; value=&quot;&quot; style=&quot;strokeColor=#10b981;strokeWidth=1.5;exitX=0.5;exitY=0;entryX=0.7;entryY=1;&quot; edge=&quot;1&quot; source=&quot;sh2&quot; target=&quot;sh4&quot; parent=&quot;dag&quot;&gt;
+          &lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot; /&gt;
+        &lt;/mxCell&gt;
+
+        
+        &lt;mxCell id=&quot;res&quot; value=&quot;&amp;lt;b&amp;gt;実測効果（物理 8 コア）&amp;lt;/b&amp;gt;&quot; style=&quot;swimlane;startSize=32;fillColor=#d1fae5;bodyFillColor=#f8fafc;strokeColor=#059669;strokeWidth=1.5;fontSize=12.5;fontColor=#065f46;shadow=1;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;
+          &lt;mxGeometry x=&quot;716&quot; y=&quot;64&quot; width=&quot;216&quot; height=&quot;378&quot; as=&quot;geometry&quot; /&gt;
+        &lt;/mxCell&gt;
+        &lt;mxCell id=&quot;r1&quot; value=&quot;&amp;lt;font color=&amp;quot;#475569&amp;quot;&amp;gt;コンパイル時ピーク RSS&amp;lt;/font&amp;gt;&amp;lt;br&amp;gt;&amp;lt;b&amp;gt;&amp;lt;font color=&amp;quot;#047857&amp;quot;&amp;gt;3.08 GB → 1.33 GB&amp;lt;/font&amp;gt;&amp;lt;/b&amp;gt;&amp;lt;br&amp;gt;&amp;lt;font color=&amp;quot;#059669&amp;quot;&amp;gt;メモリ 57% 削減&amp;lt;/font&amp;gt;&quot; style=&quot;rounded=1;arcSize=10;fillColor=#ffffff;strokeColor=#6ee7b7;strokeWidth=1.3;fontSize=11;&quot; vertex=&quot;1&quot; parent=&quot;res&quot;&gt;
+          &lt;mxGeometry x=&quot;14&quot; y=&quot;46&quot; width=&quot;188&quot; height=&quot;72&quot; as=&quot;geometry&quot; /&gt;
+        &lt;/mxCell&gt;
+        &lt;mxCell id=&quot;r2&quot; value=&quot;&amp;lt;font color=&amp;quot;#475569&amp;quot;&amp;gt;差分 main リビルド&amp;lt;/font&amp;gt;&amp;lt;br&amp;gt;&amp;lt;b&amp;gt;&amp;lt;font color=&amp;quot;#047857&amp;quot;&amp;gt;20.44 秒 → 9.85 秒&amp;lt;/font&amp;gt;&amp;lt;/b&amp;gt;&amp;lt;br&amp;gt;&amp;lt;font color=&amp;quot;#059669&amp;quot;&amp;gt;2.1× 高速化&amp;lt;/font&amp;gt;&quot; style=&quot;rounded=1;arcSize=10;fillColor=#ffffff;strokeColor=#6ee7b7;strokeWidth=1.3;fontSize=11;&quot; vertex=&quot;1&quot; parent=&quot;res&quot;&gt;
+          &lt;mxGeometry x=&quot;14&quot; y=&quot;132&quot; width=&quot;188&quot; height=&quot;72&quot; as=&quot;geometry&quot; /&gt;
+        &lt;/mxCell&gt;
+        &lt;mxCell id=&quot;r3&quot; value=&quot;&amp;lt;font color=&amp;quot;#475569&amp;quot;&amp;gt;既定並列度&amp;lt;/font&amp;gt;&amp;lt;br&amp;gt;&amp;lt;b&amp;gt;GO_BUILD_P=8&amp;lt;/b&amp;gt;&amp;lt;br&amp;gt;&amp;lt;font color=&amp;quot;#475569&amp;quot;&amp;gt;物理 8 コアに最適化&amp;lt;/font&amp;gt;&quot; style=&quot;rounded=1;arcSize=10;fillColor=#ecfdf5;strokeColor=#a7f3d0;strokeWidth=1.2;fontSize=10.5;fontColor=#065f46;&quot; vertex=&quot;1&quot; parent=&quot;res&quot;&gt;
+          &lt;mxGeometry x=&quot;14&quot; y=&quot;218&quot; width=&quot;188&quot; height=&quot;66&quot; as=&quot;geometry&quot; /&gt;
+        &lt;/mxCell&gt;
+        &lt;mxCell id=&quot;r4&quot; value=&quot;&amp;lt;font color=&amp;quot;#475569&amp;quot;&amp;gt;実行バイナリへの影響&amp;lt;/font&amp;gt;&amp;lt;br&amp;gt;&amp;lt;b&amp;gt;オーバーヘッドなし&amp;lt;/b&amp;gt;&amp;lt;br&amp;gt;&amp;lt;font color=&amp;quot;#475569&amp;quot;&amp;gt;.text 18.51 MiB を維持&amp;lt;/font&amp;gt;&quot; style=&quot;rounded=1;arcSize=10;fillColor=#ffffff;strokeColor=#cbd5e1;strokeWidth=1.2;fontSize=10.5;fontColor=#0f172a;&quot; vertex=&quot;1&quot; parent=&quot;res&quot;&gt;
+          &lt;mxGeometry x=&quot;14&quot; y=&quot;298&quot; width=&quot;188&quot; height=&quot;64&quot; as=&quot;geometry&quot; /&gt;
+        &lt;/mxCell&gt;
+
+        
+        &lt;mxCell id=&quot;c1&quot; value=&quot;&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;strokeColor=#2563eb;strokeWidth=2;exitX=1;exitY=0.5;entryX=0;entryY=0.5;&quot; edge=&quot;1&quot; source=&quot;bef&quot; target=&quot;dag&quot; parent=&quot;1&quot;&gt;
+          &lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot; /&gt;
+        &lt;/mxCell&gt;
+        &lt;mxCell id=&quot;c2&quot; value=&quot;&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;strokeColor=#059669;strokeWidth=2;exitX=1;exitY=0.5;entryX=0;entryY=0.5;&quot; edge=&quot;1&quot; source=&quot;dag&quot; target=&quot;res&quot; parent=&quot;1&quot;&gt;
+          &lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot; /&gt;
+        &lt;/mxCell&gt;
+      &lt;/root&gt;
+    &lt;/mxGraphModel&gt;
+  &lt;/diagram&gt;
+&lt;/mxfile&gt;">
+  <defs>
+    <filter id="cardShadow" x="-8%" y="-8%" width="116%" height="122%">
+      <feDropShadow dx="0" dy="2" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.08"/>
+    </filter>
+    <marker id="m_block_6366f1" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 1 1.5 L 9 5 L 1 8.5 z" fill="#6366f1"/></marker>
+    <marker id="m_block_10b981" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 1 1.5 L 9 5 L 1 8.5 z" fill="#10b981"/></marker>
+    <marker id="m_block_2563eb" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 1 1.5 L 9 5 L 1 8.5 z" fill="#2563eb"/></marker>
+    <marker id="m_block_059669" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 1 1.5 L 9 5 L 1 8.5 z" fill="#059669"/></marker>
+  </defs>
+  <rect x="0.5" y="0.5" width="959" height="469" rx="14" fill="#ffffff" stroke="#e2e8f0" stroke-width="1"/>
+  <g id="vertices">
+  <text x="28.0" y="35.6" text-anchor="start" font-family="Inter, -apple-system, BlinkMacSystemFont, &#x27;Segoe UI&#x27;, &#x27;Hiragino Kaku Gothic ProN&#x27;, &#x27;Hiragino Sans&#x27;, &#x27;Noto Sans JP&#x27;, &#x27;Yu Gothic&#x27;, sans-serif" font-size="17.0" fill="#0f172a"><tspan font-weight="700">DAG パッケージシャーディング（Tarjan SCC ＋ 並列コンパイル）</tspan></text>
+  <rect x="642.0" y="18.0" width="290.0" height="28.0" rx="14.0" fill="#ecfdf5" stroke="#6ee7b7" stroke-width="1.2"/>
+  <text x="787.0" y="35.0" text-anchor="middle" font-family="Inter, -apple-system, BlinkMacSystemFont, &#x27;Segoe UI&#x27;, &#x27;Hiragino Kaku Gothic ProN&#x27;, &#x27;Hiragino Sans&#x27;, &#x27;Noto Sans JP&#x27;, &#x27;Yu Gothic&#x27;, sans-serif" font-size="11.0" fill="#047857"><tspan font-weight="700">ビルド時ピーク RSS -57% · 差分ビルド 2.1× 高速化</tspan></text>
+  <rect x="28.0" y="64.0" width="248.0" height="378.0" rx="10.0" fill="#f8fafc" stroke="#ef4444" stroke-width="1.5" filter="url(#cardShadow)"/>
+  <path d="M 38.0 64.0 H 266.0 Q 276.0 64.0 276.0 74.0 V 96.0 H 28.0 V 74.0 Q 28.0 64.0 38.0 64.0 Z" fill="#fee2e2" stroke="#ef4444" stroke-width="1.5"/>
+  <text x="152.0" y="83.4" text-anchor="middle" font-family="Inter, -apple-system, BlinkMacSystemFont, &#x27;Segoe UI&#x27;, &#x27;Hiragino Kaku Gothic ProN&#x27;, &#x27;Hiragino Sans&#x27;, &#x27;Noto Sans JP&#x27;, &#x27;Yu Gothic&#x27;, sans-serif" font-size="12.5" fill="#991b1b"><tspan font-weight="700">分割前: 単一巨大パッケージ</tspan></text>
+  <rect x="44.0" y="112.0" width="216.0" height="82.0" rx="10.0" fill="#fef2f2" stroke="#fca5a5" stroke-width="1.4"/>
+  <text x="152.0" y="141.3" text-anchor="middle" font-family="Inter, -apple-system, BlinkMacSystemFont, &#x27;Segoe UI&#x27;, &#x27;Hiragino Kaku Gothic ProN&#x27;, &#x27;Hiragino Sans&#x27;, &#x27;Noto Sans JP&#x27;, &#x27;Yu Gothic&#x27;, sans-serif" font-size="10.5" fill="#991b1b"><tspan font-weight="700">gen/codingagent</tspan></text>
+  <text x="152.0" y="155.8" text-anchor="middle" font-family="Inter, -apple-system, BlinkMacSystemFont, &#x27;Segoe UI&#x27;, &#x27;Hiragino Kaku Gothic ProN&#x27;, &#x27;Hiragino Sans&#x27;, &#x27;Noto Sans JP&#x27;, &#x27;Yu Gothic&#x27;, sans-serif" font-size="10.5" fill="#991b1b"><tspan fill="#7f1d1d">220 超の Go ファイルを 1 単位で処理</tspan></text>
+  <text x="152.0" y="170.3" text-anchor="middle" font-family="Inter, -apple-system, BlinkMacSystemFont, &#x27;Segoe UI&#x27;, &#x27;Hiragino Kaku Gothic ProN&#x27;, &#x27;Hiragino Sans&#x27;, &#x27;Noto Sans JP&#x27;, &#x27;Yu Gothic&#x27;, sans-serif" font-size="10.5" fill="#991b1b"><tspan fill="#7f1d1d">並列化が効かないボトルネック</tspan></text>
+  <rect x="44.0" y="214.0" width="216.0" height="120.0" rx="10.0" fill="#ffffff" stroke="#fecaca" stroke-width="1.2"/>
+  <text x="56.0" y="247.9" text-anchor="start" font-family="Inter, -apple-system, BlinkMacSystemFont, &#x27;Segoe UI&#x27;, &#x27;Hiragino Kaku Gothic ProN&#x27;, &#x27;Hiragino Sans&#x27;, &#x27;Noto Sans JP&#x27;, &#x27;Yu Gothic&#x27;, sans-serif" font-size="10.5" fill="#0f172a"><tspan font-weight="700">課題</tspan></text>
+  <text x="56.0" y="262.3" text-anchor="start" font-family="Inter, -apple-system, BlinkMacSystemFont, &#x27;Segoe UI&#x27;, &#x27;Hiragino Kaku Gothic ProN&#x27;, &#x27;Hiragino Sans&#x27;, &#x27;Noto Sans JP&#x27;, &#x27;Yu Gothic&#x27;, sans-serif" font-size="10.5" fill="#0f172a"><tspan fill="#475569">• 1 コアが全 220+ ファイルを処理</tspan></text>
+  <text x="56.0" y="276.8" text-anchor="start" font-family="Inter, -apple-system, BlinkMacSystemFont, &#x27;Segoe UI&#x27;, &#x27;Hiragino Kaku Gothic ProN&#x27;, &#x27;Hiragino Sans&#x27;, &#x27;Noto Sans JP&#x27;, &#x27;Yu Gothic&#x27;, sans-serif" font-size="10.5" fill="#0f172a"><tspan fill="#475569">• ピーク RSS: </tspan><tspan font-weight="700" fill="#b91c1c">3.08 GB</tspan></text>
+  <text x="56.0" y="291.3" text-anchor="start" font-family="Inter, -apple-system, BlinkMacSystemFont, &#x27;Segoe UI&#x27;, &#x27;Hiragino Kaku Gothic ProN&#x27;, &#x27;Hiragino Sans&#x27;, &#x27;Noto Sans JP&#x27;, &#x27;Yu Gothic&#x27;, sans-serif" font-size="10.5" fill="#0f172a"><tspan fill="#475569">• 差分リビルド: </tspan><tspan font-weight="700" fill="#b91c1c">20.44 秒</tspan></text>
+  <text x="56.0" y="305.8" text-anchor="start" font-family="Inter, -apple-system, BlinkMacSystemFont, &#x27;Segoe UI&#x27;, &#x27;Hiragino Kaku Gothic ProN&#x27;, &#x27;Hiragino Sans&#x27;, &#x27;Noto Sans JP&#x27;, &#x27;Yu Gothic&#x27;, sans-serif" font-size="10.5" fill="#0f172a"><tspan fill="#475569">• 16 スレッド化はメモリのみ増加</tspan></text>
+  <rect x="44.0" y="354.0" width="216.0" height="68.0" rx="10.0" fill="#fff1f2" stroke="#fda4af" stroke-width="1.2" stroke-dasharray="5 4"/>
+  <text x="152.0" y="383.6" text-anchor="middle" font-family="Inter, -apple-system, BlinkMacSystemFont, &#x27;Segoe UI&#x27;, &#x27;Hiragino Kaku Gothic ProN&#x27;, &#x27;Hiragino Sans&#x27;, &#x27;Noto Sans JP&#x27;, &#x27;Yu Gothic&#x27;, sans-serif" font-size="10.5" fill="#0f172a"><tspan fill="#7f1d1d">cli.ts を 1 行変更しただけで</tspan></text>
+  <text x="152.0" y="398.1" text-anchor="middle" font-family="Inter, -apple-system, BlinkMacSystemFont, &#x27;Segoe UI&#x27;, &#x27;Hiragino Kaku Gothic ProN&#x27;, &#x27;Hiragino Sans&#x27;, &#x27;Noto Sans JP&#x27;, &#x27;Yu Gothic&#x27;, sans-serif" font-size="10.5" fill="#0f172a"><tspan fill="#7f1d1d">パッケージ全体のキャッシュが無効化</tspan></text>
+  <rect x="308.0" y="64.0" width="376.0" height="378.0" rx="10.0" fill="#f8fafc" stroke="#2563eb" stroke-width="1.5" filter="url(#cardShadow)"/>
+  <path d="M 318.0 64.0 H 674.0 Q 684.0 64.0 684.0 74.0 V 96.0 H 308.0 V 74.0 Q 308.0 64.0 318.0 64.0 Z" fill="#dbeafe" stroke="#2563eb" stroke-width="1.5"/>
+  <text x="496.0" y="83.4" text-anchor="middle" font-family="Inter, -apple-system, BlinkMacSystemFont, &#x27;Segoe UI&#x27;, &#x27;Hiragino Kaku Gothic ProN&#x27;, &#x27;Hiragino Sans&#x27;, &#x27;Noto Sans JP&#x27;, &#x27;Yu Gothic&#x27;, sans-serif" font-size="12.5" fill="#1e3a8a"><tspan font-weight="700">分割後: ExpandShards（shards: 6）</tspan></text>
+  <rect x="322.0" y="108.0" width="348.0" height="52.0" rx="8.0" fill="#ffffff" stroke="#bfdbfe" stroke-width="1.2"/>
+  <text x="496.0" y="129.7" text-anchor="middle" font-family="Inter, -apple-system, BlinkMacSystemFont, &#x27;Segoe UI&#x27;, &#x27;Hiragino Kaku Gothic ProN&#x27;, &#x27;Hiragino Sans&#x27;, &#x27;Noto Sans JP&#x27;, &#x27;Yu Gothic&#x27;, sans-serif" font-size="10.2" fill="#0f172a"><tspan font-weight="700">手順 1: Tarjan SCC 縮約</tspan></text>
+  <text x="496.0" y="143.8" text-anchor="middle" font-family="Inter, -apple-system, BlinkMacSystemFont, &#x27;Segoe UI&#x27;, &#x27;Hiragino Kaku Gothic ProN&#x27;, &#x27;Hiragino Sans&#x27;, &#x27;Noto Sans JP&#x27;, &#x27;Yu Gothic&#x27;, sans-serif" font-size="10.2" fill="#0f172a"><tspan fill="#475569">TS の循環 import は同一 SCC にまとめ、Go の循環参照ゼロを保証</tspan></text>
+  <rect x="322.0" y="170.0" width="348.0" height="52.0" rx="8.0" fill="#ffffff" stroke="#bfdbfe" stroke-width="1.2"/>
+  <text x="496.0" y="191.7" text-anchor="middle" font-family="Inter, -apple-system, BlinkMacSystemFont, &#x27;Segoe UI&#x27;, &#x27;Hiragino Kaku Gothic ProN&#x27;, &#x27;Hiragino Sans&#x27;, &#x27;Noto Sans JP&#x27;, &#x27;Yu Gothic&#x27;, sans-serif" font-size="10.2" fill="#0f172a"><tspan font-weight="700">手順 2: 兄弟並列レベル分割</tspan></text>
+  <text x="496.0" y="205.8" text-anchor="middle" font-family="Inter, -apple-system, BlinkMacSystemFont, &#x27;Segoe UI&#x27;, &#x27;Hiragino Kaku Gothic ProN&#x27;, &#x27;Hiragino Sans&#x27;, &#x27;Noto Sans JP&#x27;, &#x27;Yu Gothic&#x27;, sans-serif" font-size="10.2" fill="#0f172a"><tspan fill="#475569">依存のない同層ノードを均等シャードに分け、複数コアで同時コンパイル</tspan></text>
+  <rect x="396.0" y="240.0" width="200.0" height="40.0" rx="10.0" fill="#ede9fe" stroke="#7c3aed" stroke-width="1.4"/>
+  <text x="496.0" y="262.8" text-anchor="middle" font-family="Inter, -apple-system, BlinkMacSystemFont, &#x27;Segoe UI&#x27;, &#x27;Hiragino Kaku Gothic ProN&#x27;, &#x27;Hiragino Sans&#x27;, &#x27;Noto Sans JP&#x27;, &#x27;Yu Gothic&#x27;, sans-serif" font-size="10.5" fill="#4c1d95"><tspan font-weight="700">codingagent</tspan>（エントリ: cli.ts）</text>
+  <rect x="352.0" y="306.0" width="128.0" height="44.0" rx="10.0" fill="#e0e7ff" stroke="#6366f1" stroke-width="1.2"/>
+  <text x="416.0" y="323.8" text-anchor="middle" font-family="Inter, -apple-system, BlinkMacSystemFont, &#x27;Segoe UI&#x27;, &#x27;Hiragino Kaku Gothic ProN&#x27;, &#x27;Hiragino Sans&#x27;, &#x27;Noto Sans JP&#x27;, &#x27;Yu Gothic&#x27;, sans-serif" font-size="10.0" fill="#312e81"><tspan font-weight="700">codingagent/s3</tspan></text>
+  <text x="416.0" y="337.6" text-anchor="middle" font-family="Inter, -apple-system, BlinkMacSystemFont, &#x27;Segoe UI&#x27;, &#x27;Hiragino Kaku Gothic ProN&#x27;, &#x27;Hiragino Sans&#x27;, &#x27;Noto Sans JP&#x27;, &#x27;Yu Gothic&#x27;, sans-serif" font-size="10.0" fill="#312e81"><tspan fill="#475569">各モード · TUI</tspan></text>
+  <rect x="512.0" y="306.0" width="128.0" height="44.0" rx="10.0" fill="#e0e7ff" stroke="#6366f1" stroke-width="1.2"/>
+  <text x="576.0" y="323.8" text-anchor="middle" font-family="Inter, -apple-system, BlinkMacSystemFont, &#x27;Segoe UI&#x27;, &#x27;Hiragino Kaku Gothic ProN&#x27;, &#x27;Hiragino Sans&#x27;, &#x27;Noto Sans JP&#x27;, &#x27;Yu Gothic&#x27;, sans-serif" font-size="10.0" fill="#312e81"><tspan font-weight="700">codingagent/s4</tspan></text>
+  <text x="576.0" y="337.6" text-anchor="middle" font-family="Inter, -apple-system, BlinkMacSystemFont, &#x27;Segoe UI&#x27;, &#x27;Hiragino Kaku Gothic ProN&#x27;, &#x27;Hiragino Sans&#x27;, &#x27;Noto Sans JP&#x27;, &#x27;Yu Gothic&#x27;, sans-serif" font-size="10.0" fill="#312e81"><tspan fill="#475569">セッション · RPC</tspan></text>
+  <rect x="328.0" y="378.0" width="106.0" height="44.0" rx="10.0" fill="#ecfdf5" stroke="#10b981" stroke-width="1.2"/>
+  <text x="381.0" y="395.9" text-anchor="middle" font-family="Inter, -apple-system, BlinkMacSystemFont, &#x27;Segoe UI&#x27;, &#x27;Hiragino Kaku Gothic ProN&#x27;, &#x27;Hiragino Sans&#x27;, &#x27;Noto Sans JP&#x27;, &#x27;Yu Gothic&#x27;, sans-serif" font-size="9.8" fill="#065f46"><tspan font-weight="700">s0</tspan></text>
+  <text x="381.0" y="409.4" text-anchor="middle" font-family="Inter, -apple-system, BlinkMacSystemFont, &#x27;Segoe UI&#x27;, &#x27;Hiragino Kaku Gothic ProN&#x27;, &#x27;Hiragino Sans&#x27;, &#x27;Noto Sans JP&#x27;, &#x27;Yu Gothic&#x27;, sans-serif" font-size="9.8" fill="#065f46"><tspan fill="#475569">コア・共通</tspan></text>
+  <rect x="443.0" y="378.0" width="106.0" height="44.0" rx="10.0" fill="#ecfdf5" stroke="#10b981" stroke-width="1.2"/>
+  <text x="496.0" y="395.9" text-anchor="middle" font-family="Inter, -apple-system, BlinkMacSystemFont, &#x27;Segoe UI&#x27;, &#x27;Hiragino Kaku Gothic ProN&#x27;, &#x27;Hiragino Sans&#x27;, &#x27;Noto Sans JP&#x27;, &#x27;Yu Gothic&#x27;, sans-serif" font-size="9.8" fill="#065f46"><tspan font-weight="700">s1</tspan></text>
+  <text x="496.0" y="409.4" text-anchor="middle" font-family="Inter, -apple-system, BlinkMacSystemFont, &#x27;Segoe UI&#x27;, &#x27;Hiragino Kaku Gothic ProN&#x27;, &#x27;Hiragino Sans&#x27;, &#x27;Noto Sans JP&#x27;, &#x27;Yu Gothic&#x27;, sans-serif" font-size="9.8" fill="#065f46"><tspan fill="#475569">ツール・FS</tspan></text>
+  <rect x="558.0" y="378.0" width="106.0" height="44.0" rx="10.0" fill="#ecfdf5" stroke="#10b981" stroke-width="1.2"/>
+  <text x="611.0" y="395.9" text-anchor="middle" font-family="Inter, -apple-system, BlinkMacSystemFont, &#x27;Segoe UI&#x27;, &#x27;Hiragino Kaku Gothic ProN&#x27;, &#x27;Hiragino Sans&#x27;, &#x27;Noto Sans JP&#x27;, &#x27;Yu Gothic&#x27;, sans-serif" font-size="9.8" fill="#065f46"><tspan font-weight="700">s2</tspan></text>
+  <text x="611.0" y="409.4" text-anchor="middle" font-family="Inter, -apple-system, BlinkMacSystemFont, &#x27;Segoe UI&#x27;, &#x27;Hiragino Kaku Gothic ProN&#x27;, &#x27;Hiragino Sans&#x27;, &#x27;Noto Sans JP&#x27;, &#x27;Yu Gothic&#x27;, sans-serif" font-size="9.8" fill="#065f46"><tspan fill="#475569">拡張ローダ</tspan></text>
+  <rect x="716.0" y="64.0" width="216.0" height="378.0" rx="10.0" fill="#f8fafc" stroke="#059669" stroke-width="1.5" filter="url(#cardShadow)"/>
+  <path d="M 726.0 64.0 H 922.0 Q 932.0 64.0 932.0 74.0 V 96.0 H 716.0 V 74.0 Q 716.0 64.0 726.0 64.0 Z" fill="#d1fae5" stroke="#059669" stroke-width="1.5"/>
+  <text x="824.0" y="83.4" text-anchor="middle" font-family="Inter, -apple-system, BlinkMacSystemFont, &#x27;Segoe UI&#x27;, &#x27;Hiragino Kaku Gothic ProN&#x27;, &#x27;Hiragino Sans&#x27;, &#x27;Noto Sans JP&#x27;, &#x27;Yu Gothic&#x27;, sans-serif" font-size="12.5" fill="#065f46"><tspan font-weight="700">実測効果（物理 8 コア）</tspan></text>
+  <rect x="730.0" y="110.0" width="188.0" height="72.0" rx="10.0" fill="#ffffff" stroke="#6ee7b7" stroke-width="1.3"/>
+  <text x="824.0" y="133.8" text-anchor="middle" font-family="Inter, -apple-system, BlinkMacSystemFont, &#x27;Segoe UI&#x27;, &#x27;Hiragino Kaku Gothic ProN&#x27;, &#x27;Hiragino Sans&#x27;, &#x27;Noto Sans JP&#x27;, &#x27;Yu Gothic&#x27;, sans-serif" font-size="11.0" fill="#0f172a"><tspan fill="#475569">コンパイル時ピーク RSS</tspan></text>
+  <text x="824.0" y="149.0" text-anchor="middle" font-family="Inter, -apple-system, BlinkMacSystemFont, &#x27;Segoe UI&#x27;, &#x27;Hiragino Kaku Gothic ProN&#x27;, &#x27;Hiragino Sans&#x27;, &#x27;Noto Sans JP&#x27;, &#x27;Yu Gothic&#x27;, sans-serif" font-size="11.0" fill="#0f172a"><tspan font-weight="700" fill="#047857">3.08 GB → 1.33 GB</tspan></text>
+  <text x="824.0" y="164.1" text-anchor="middle" font-family="Inter, -apple-system, BlinkMacSystemFont, &#x27;Segoe UI&#x27;, &#x27;Hiragino Kaku Gothic ProN&#x27;, &#x27;Hiragino Sans&#x27;, &#x27;Noto Sans JP&#x27;, &#x27;Yu Gothic&#x27;, sans-serif" font-size="11.0" fill="#0f172a"><tspan fill="#059669">メモリ 57% 削減</tspan></text>
+  <rect x="730.0" y="196.0" width="188.0" height="72.0" rx="10.0" fill="#ffffff" stroke="#6ee7b7" stroke-width="1.3"/>
+  <text x="824.0" y="219.8" text-anchor="middle" font-family="Inter, -apple-system, BlinkMacSystemFont, &#x27;Segoe UI&#x27;, &#x27;Hiragino Kaku Gothic ProN&#x27;, &#x27;Hiragino Sans&#x27;, &#x27;Noto Sans JP&#x27;, &#x27;Yu Gothic&#x27;, sans-serif" font-size="11.0" fill="#0f172a"><tspan fill="#475569">差分 main リビルド</tspan></text>
+  <text x="824.0" y="235.0" text-anchor="middle" font-family="Inter, -apple-system, BlinkMacSystemFont, &#x27;Segoe UI&#x27;, &#x27;Hiragino Kaku Gothic ProN&#x27;, &#x27;Hiragino Sans&#x27;, &#x27;Noto Sans JP&#x27;, &#x27;Yu Gothic&#x27;, sans-serif" font-size="11.0" fill="#0f172a"><tspan font-weight="700" fill="#047857">20.44 秒 → 9.85 秒</tspan></text>
+  <text x="824.0" y="250.1" text-anchor="middle" font-family="Inter, -apple-system, BlinkMacSystemFont, &#x27;Segoe UI&#x27;, &#x27;Hiragino Kaku Gothic ProN&#x27;, &#x27;Hiragino Sans&#x27;, &#x27;Noto Sans JP&#x27;, &#x27;Yu Gothic&#x27;, sans-serif" font-size="11.0" fill="#0f172a"><tspan fill="#059669">2.1× 高速化</tspan></text>
+  <rect x="730.0" y="282.0" width="188.0" height="66.0" rx="10.0" fill="#ecfdf5" stroke="#a7f3d0" stroke-width="1.2"/>
+  <text x="824.0" y="303.3" text-anchor="middle" font-family="Inter, -apple-system, BlinkMacSystemFont, &#x27;Segoe UI&#x27;, &#x27;Hiragino Kaku Gothic ProN&#x27;, &#x27;Hiragino Sans&#x27;, &#x27;Noto Sans JP&#x27;, &#x27;Yu Gothic&#x27;, sans-serif" font-size="10.5" fill="#065f46"><tspan fill="#475569">既定並列度</tspan></text>
+  <text x="824.0" y="317.8" text-anchor="middle" font-family="Inter, -apple-system, BlinkMacSystemFont, &#x27;Segoe UI&#x27;, &#x27;Hiragino Kaku Gothic ProN&#x27;, &#x27;Hiragino Sans&#x27;, &#x27;Noto Sans JP&#x27;, &#x27;Yu Gothic&#x27;, sans-serif" font-size="10.5" fill="#065f46"><tspan font-weight="700">GO_BUILD_P=8</tspan></text>
+  <text x="824.0" y="332.3" text-anchor="middle" font-family="Inter, -apple-system, BlinkMacSystemFont, &#x27;Segoe UI&#x27;, &#x27;Hiragino Kaku Gothic ProN&#x27;, &#x27;Hiragino Sans&#x27;, &#x27;Noto Sans JP&#x27;, &#x27;Yu Gothic&#x27;, sans-serif" font-size="10.5" fill="#065f46"><tspan fill="#475569">物理 8 コアに最適化</tspan></text>
+  <rect x="730.0" y="362.0" width="188.0" height="64.0" rx="10.0" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.2"/>
+  <text x="824.0" y="382.3" text-anchor="middle" font-family="Inter, -apple-system, BlinkMacSystemFont, &#x27;Segoe UI&#x27;, &#x27;Hiragino Kaku Gothic ProN&#x27;, &#x27;Hiragino Sans&#x27;, &#x27;Noto Sans JP&#x27;, &#x27;Yu Gothic&#x27;, sans-serif" font-size="10.5" fill="#0f172a"><tspan fill="#475569">実行バイナリへの影響</tspan></text>
+  <text x="824.0" y="396.8" text-anchor="middle" font-family="Inter, -apple-system, BlinkMacSystemFont, &#x27;Segoe UI&#x27;, &#x27;Hiragino Kaku Gothic ProN&#x27;, &#x27;Hiragino Sans&#x27;, &#x27;Noto Sans JP&#x27;, &#x27;Yu Gothic&#x27;, sans-serif" font-size="10.5" fill="#0f172a"><tspan font-weight="700">オーバーヘッドなし</tspan></text>
+  <text x="824.0" y="411.3" text-anchor="middle" font-family="Inter, -apple-system, BlinkMacSystemFont, &#x27;Segoe UI&#x27;, &#x27;Hiragino Kaku Gothic ProN&#x27;, &#x27;Hiragino Sans&#x27;, &#x27;Noto Sans JP&#x27;, &#x27;Yu Gothic&#x27;, sans-serif" font-size="10.5" fill="#0f172a"><tspan fill="#475569">.text 18.51 MiB を維持</tspan></text>
+  </g>
+  <g id="edges">
+  <path d="M 416.0 306.0 L 446.0 280.0" fill="none" stroke="#6366f1" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#m_block_6366f1)"/>
+  <path d="M 576.0 306.0 L 546.0 280.0" fill="none" stroke="#6366f1" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#m_block_6366f1)"/>
+  <path d="M 381.0 378.0 L 390.4 350.0" fill="none" stroke="#10b981" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#m_block_10b981)"/>
+  <path d="M 496.0 378.0 L 441.6 350.0" fill="none" stroke="#10b981" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#m_block_10b981)"/>
+  <path d="M 496.0 378.0 L 550.4 350.0" fill="none" stroke="#10b981" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#m_block_10b981)"/>
+  <path d="M 611.0 378.0 L 601.6 350.0" fill="none" stroke="#10b981" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#m_block_10b981)"/>
+  <path d="M 276.0 253.0 L 308.0 253.0" fill="none" stroke="#2563eb" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#m_block_2563eb)"/>
+  <path d="M 684.0 253.0 L 716.0 253.0" fill="none" stroke="#059669" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#m_block_059669)"/>
+  </g>
+</svg>

@@ -1,0 +1,156 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Generated from async-scheduler.drawio (en) by docs/scripts/drawio_to_svg.py. Open in draw.io to edit. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 470" width="960" height="470" role="img" aria-label="en" content="&lt;mxfile host=&quot;pi-scriptgo&quot; modified=&quot;2026-12-05T00:00:00.000Z&quot; agent=&quot;drawio_to_svg.py&quot; version=&quot;24.7.0&quot; type=&quot;device&quot;&gt;&lt;diagram id=&quot;async-en&quot; name=&quot;en&quot;&gt;
+    &lt;mxGraphModel dx=&quot;960&quot; dy=&quot;470&quot; grid=&quot;1&quot; gridSize=&quot;10&quot; pageWidth=&quot;960&quot; pageHeight=&quot;470&quot;&gt;
+      &lt;root&gt;
+        &lt;mxCell id=&quot;0&quot; /&gt;
+        &lt;mxCell id=&quot;1&quot; parent=&quot;0&quot; /&gt;
+        &lt;mxCell id=&quot;title&quot; value=&quot;&amp;lt;b&amp;gt;Cooperative Single-Token Async Scheduler (scriptgo/rt)&amp;lt;/b&amp;gt;&quot; style=&quot;text;fontSize=17;fontColor=#0f172a;align=left;verticalAlign=middle;spacingLeft=0;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;
+          &lt;mxGeometry x=&quot;28&quot; y=&quot;16&quot; width=&quot;600&quot; height=&quot;30&quot; as=&quot;geometry&quot; /&gt;
+        &lt;/mxCell&gt;
+        &lt;mxCell id=&quot;badge&quot; value=&quot;&amp;lt;b&amp;gt;JS Single-Threaded Semantics · No State-Machine Lowering&amp;lt;/b&amp;gt;&quot; style=&quot;rounded=1;arcSize=50;fillColor=#eef2ff;strokeColor=#a5b4fc;strokeWidth=1.2;fontSize=10.5;fontColor=#3730a3;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;
+          &lt;mxGeometry x=&quot;572&quot; y=&quot;18&quot; width=&quot;360&quot; height=&quot;28&quot; as=&quot;geometry&quot; /&gt;
+        &lt;/mxCell&gt;
+
+        
+        &lt;mxCell id=&quot;loop&quot; value=&quot;&amp;lt;b&amp;gt;Single-Token Event Loop&amp;lt;/b&amp;gt;&quot; style=&quot;swimlane;startSize=32;fillColor=#e0e7ff;bodyFillColor=#f8fafc;strokeColor=#4f46e5;strokeWidth=1.5;fontSize=12.5;fontColor=#312e81;shadow=1;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;
+          &lt;mxGeometry x=&quot;28&quot; y=&quot;64&quot; width=&quot;252&quot; height=&quot;278&quot; as=&quot;geometry&quot; /&gt;
+        &lt;/mxCell&gt;
+        &lt;mxCell id=&quot;tok&quot; value=&quot;&amp;lt;b&amp;gt;Execution Token (1 active)&amp;lt;/b&amp;gt;&amp;lt;br&amp;gt;&amp;lt;font color=&amp;quot;#475569&amp;quot;&amp;gt;Exactly one JS goroutine runs;&amp;lt;br&amp;gt;shared maps/arrays need 0 locks&amp;lt;/font&amp;gt;&quot; style=&quot;rounded=1;arcSize=10;fillColor=#eef2ff;strokeColor=#818cf8;strokeWidth=1.4;fontSize=10.5;fontColor=#1e1b4b;&quot; vertex=&quot;1&quot; parent=&quot;loop&quot;&gt;
+          &lt;mxGeometry x=&quot;14&quot; y=&quot;44&quot; width=&quot;224&quot; height=&quot;66&quot; as=&quot;geometry&quot; /&gt;
+        &lt;/mxCell&gt;
+        &lt;mxCell id=&quot;micro&quot; value=&quot;&amp;lt;b&amp;gt;Microtask Queue (FIFO)&amp;lt;/b&amp;gt;&amp;lt;br&amp;gt;&amp;lt;font color=&amp;quot;#475569&amp;quot;&amp;gt;Promise.then · rt.Await wakeups&amp;lt;br&amp;gt;Drained before next macrotask&amp;lt;/font&amp;gt;&quot; style=&quot;rounded=1;arcSize=10;fillColor=#ffffff;strokeColor=#c7d2fe;strokeWidth=1.2;fontSize=10.5;fontColor=#0f172a;&quot; vertex=&quot;1&quot; parent=&quot;loop&quot;&gt;
+          &lt;mxGeometry x=&quot;14&quot; y=&quot;122&quot; width=&quot;224&quot; height=&quot;64&quot; as=&quot;geometry&quot; /&gt;
+        &lt;/mxCell&gt;
+        &lt;mxCell id=&quot;macro&quot; value=&quot;&amp;lt;b&amp;gt;Macrotask &amp;amp;amp; I/O Queue&amp;lt;/b&amp;gt;&amp;lt;br&amp;gt;&amp;lt;font color=&amp;quot;#475569&amp;quot;&amp;gt;setTimeout · HTTP/SSE · FS&amp;lt;br&amp;gt;AbortSignal · child_process&amp;lt;/font&amp;gt;&quot; style=&quot;rounded=1;arcSize=10;fillColor=#ffffff;strokeColor=#c7d2fe;strokeWidth=1.2;fontSize=10.5;fontColor=#0f172a;&quot; vertex=&quot;1&quot; parent=&quot;loop&quot;&gt;
+          &lt;mxGeometry x=&quot;14&quot; y=&quot;198&quot; width=&quot;224&quot; height=&quot;66&quot; as=&quot;geometry&quot; /&gt;
+        &lt;/mxCell&gt;
+
+        
+        &lt;mxCell id=&quot;aw&quot; value=&quot;&amp;lt;b&amp;gt;async / await via rt.RunAsync + rt.Await&amp;lt;/b&amp;gt;&quot; style=&quot;swimlane;startSize=32;fillColor=#d1fae5;bodyFillColor=#f8fafc;strokeColor=#059669;strokeWidth=1.5;fontSize=12.5;fontColor=#065f46;shadow=1;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;
+          &lt;mxGeometry x=&quot;336&quot; y=&quot;64&quot; width=&quot;286&quot; height=&quot;278&quot; as=&quot;geometry&quot; /&gt;
+        &lt;/mxCell&gt;
+        &lt;mxCell id=&quot;aw1&quot; value=&quot;&amp;lt;b&amp;gt;1. Enter rt.RunAsync(fn)&amp;lt;/b&amp;gt;&amp;lt;br&amp;gt;&amp;lt;font color=&amp;quot;#475569&amp;quot;&amp;gt;Runs synchronously until first suspend&amp;lt;br&amp;gt;(matches JS async function semantics)&amp;lt;/font&amp;gt;&quot; style=&quot;rounded=1;arcSize=10;fillColor=#ffffff;strokeColor=#a7f3d0;strokeWidth=1.2;fontSize=10.5;fontColor=#0f172a;&quot; vertex=&quot;1&quot; parent=&quot;aw&quot;&gt;
+          &lt;mxGeometry x=&quot;14&quot; y=&quot;44&quot; width=&quot;258&quot; height=&quot;62&quot; as=&quot;geometry&quot; /&gt;
+        &lt;/mxCell&gt;
+        &lt;mxCell id=&quot;aw2&quot; value=&quot;&amp;lt;b&amp;gt;2. Suspend on rt.Await(promise)&amp;lt;/b&amp;gt;&amp;lt;br&amp;gt;&amp;lt;font color=&amp;quot;#475569&amp;quot;&amp;gt;If pending: release token, park goroutine&amp;lt;br&amp;gt;on wakeup chan; loop runs next task&amp;lt;/font&amp;gt;&quot; style=&quot;rounded=1;arcSize=10;fillColor=#ffffff;strokeColor=#a7f3d0;strokeWidth=1.2;fontSize=10.5;fontColor=#0f172a;&quot; vertex=&quot;1&quot; parent=&quot;aw&quot;&gt;
+          &lt;mxGeometry x=&quot;14&quot; y=&quot;118&quot; width=&quot;258&quot; height=&quot;64&quot; as=&quot;geometry&quot; /&gt;
+        &lt;/mxCell&gt;
+        &lt;mxCell id=&quot;aw3&quot; value=&quot;&amp;lt;b&amp;gt;3. Resume on Settlement&amp;lt;/b&amp;gt;&amp;lt;br&amp;gt;&amp;lt;font color=&amp;quot;#475569&amp;quot;&amp;gt;Re-acquires token via microtask queue;&amp;lt;br&amp;gt;native Go stack preserves try/finally&amp;lt;/font&amp;gt;&quot; style=&quot;rounded=1;arcSize=10;fillColor=#ecfdf5;strokeColor=#6ee7b7;strokeWidth=1.3;fontSize=10.5;fontColor=#065f46;&quot; vertex=&quot;1&quot; parent=&quot;aw&quot;&gt;
+          &lt;mxGeometry x=&quot;14&quot; y=&quot;194&quot; width=&quot;258&quot; height=&quot;68&quot; as=&quot;geometry&quot; /&gt;
+        &lt;/mxCell&gt;
+
+        
+        &lt;mxCell id=&quot;ag&quot; value=&quot;&amp;lt;b&amp;gt;AsyncGenerator[T] (for await)&amp;lt;/b&amp;gt;&quot; style=&quot;swimlane;startSize=32;fillColor=#fef3c7;bodyFillColor=#f8fafc;strokeColor=#d97706;strokeWidth=1.5;fontSize=12.5;fontColor=#92400e;shadow=1;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;
+          &lt;mxGeometry x=&quot;678&quot; y=&quot;64&quot; width=&quot;254&quot; height=&quot;278&quot; as=&quot;geometry&quot; /&gt;
+        &lt;/mxCell&gt;
+        &lt;mxCell id=&quot;ag1&quot; value=&quot;&amp;lt;b&amp;gt;Lazy Pull-Driven Body&amp;lt;/b&amp;gt;&amp;lt;br&amp;gt;&amp;lt;font color=&amp;quot;#475569&amp;quot;&amp;gt;Starts on first g.Next();&amp;lt;br&amp;gt;can freely call rt.Await inside&amp;lt;/font&amp;gt;&quot; style=&quot;rounded=1;arcSize=10;fillColor=#ffffff;strokeColor=#fde68a;strokeWidth=1.2;fontSize=10.5;fontColor=#0f172a;&quot; vertex=&quot;1&quot; parent=&quot;ag&quot;&gt;
+          &lt;mxGeometry x=&quot;14&quot; y=&quot;44&quot; width=&quot;226&quot; height=&quot;62&quot; as=&quot;geometry&quot; /&gt;
+        &lt;/mxCell&gt;
+        &lt;mxCell id=&quot;ag2&quot; value=&quot;&amp;lt;b&amp;gt;yield(event) Handoff&amp;lt;/b&amp;gt;&amp;lt;br&amp;gt;&amp;lt;font color=&amp;quot;#475569&amp;quot;&amp;gt;Resolves pending GenResult[T]&amp;lt;br&amp;gt;and yields token back to consumer&amp;lt;/font&amp;gt;&quot; style=&quot;rounded=1;arcSize=10;fillColor=#ffffff;strokeColor=#fde68a;strokeWidth=1.2;fontSize=10.5;fontColor=#0f172a;&quot; vertex=&quot;1&quot; parent=&quot;ag&quot;&gt;
+          &lt;mxGeometry x=&quot;14&quot; y=&quot;118&quot; width=&quot;226&quot; height=&quot;64&quot; as=&quot;geometry&quot; /&gt;
+        &lt;/mxCell&gt;
+        &lt;mxCell id=&quot;ag3&quot; value=&quot;&amp;lt;b&amp;gt;Deterministic Cleanup&amp;lt;/b&amp;gt;&amp;lt;br&amp;gt;&amp;lt;font color=&amp;quot;#475569&amp;quot;&amp;gt;defer rt.CloseOnThrow(&amp;amp;amp;g)&amp;lt;br&amp;gt;runs finally + onCancel on break&amp;lt;/font&amp;gt;&quot; style=&quot;rounded=1;arcSize=10;fillColor=#fffbeb;strokeColor=#fcd34d;strokeWidth=1.3;fontSize=10.5;fontColor=#92400e;&quot; vertex=&quot;1&quot; parent=&quot;ag&quot;&gt;
+          &lt;mxGeometry x=&quot;14&quot; y=&quot;194&quot; width=&quot;226&quot; height=&quot;68&quot; as=&quot;geometry&quot; /&gt;
+        &lt;/mxCell&gt;
+
+        
+        &lt;mxCell id=&quot;bot&quot; value=&quot;&amp;lt;b&amp;gt;Key Payoff:&amp;lt;/b&amp;gt; Generated Go functions stay 1-to-1 with TypeScript (no CPS closure trees or switch-case state machines),&amp;lt;br&amp;gt;guaranteeing data-race-free JS semantics while preserving native Go defer/try-finally and readable stack traces.&quot; style=&quot;rounded=1;arcSize=10;fillColor=#f8fafc;strokeColor=#cbd5e1;strokeWidth=1.3;fontSize=11;fontColor=#334155;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;
+          &lt;mxGeometry x=&quot;28&quot; y=&quot;374&quot; width=&quot;904&quot; height=&quot;66&quot; as=&quot;geometry&quot; /&gt;
+        &lt;/mxCell&gt;
+
+        
+        &lt;mxCell id=&quot;e1&quot; value=&quot;yield token&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;strokeColor=#059669;strokeWidth=1.8;fontSize=9.5;fontColor=#047857;exitX=0;exitY=0.5;entryX=1;entryY=0.5;labelOffsetY=-10;&quot; edge=&quot;1&quot; source=&quot;aw2&quot; target=&quot;micro&quot; parent=&quot;1&quot;&gt;
+          &lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot; /&gt;
+        &lt;/mxCell&gt;
+        &lt;mxCell id=&quot;e2&quot; value=&quot;wake&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;strokeColor=#4f46e5;strokeWidth=1.8;fontSize=9.5;fontColor=#3730a3;exitX=1;exitY=0.75;entryX=0;entryY=0.5;labelOffsetY=10;&quot; edge=&quot;1&quot; source=&quot;micro&quot; target=&quot;aw3&quot; parent=&quot;1&quot;&gt;
+          &lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot; /&gt;
+        &lt;/mxCell&gt;
+        &lt;mxCell id=&quot;e3&quot; value=&quot;Next()&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;strokeColor=#d97706;strokeWidth=1.8;fontSize=9.5;fontColor=#b45309;exitX=1;exitY=0.35;entryX=0;entryY=0.5;labelOffsetY=-10;&quot; edge=&quot;1&quot; source=&quot;aw2&quot; target=&quot;ag1&quot; parent=&quot;1&quot;&gt;
+          &lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot; /&gt;
+        &lt;/mxCell&gt;
+        &lt;mxCell id=&quot;e4&quot; value=&quot;GenResult&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;strokeColor=#d97706;strokeWidth=1.8;dashed=1;fontSize=9.5;fontColor=#b45309;exitX=0;exitY=0.5;entryX=1;entryY=0.35;labelOffsetY=10;&quot; edge=&quot;1&quot; source=&quot;ag2&quot; target=&quot;aw3&quot; parent=&quot;1&quot;&gt;
+          &lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot; /&gt;
+        &lt;/mxCell&gt;
+      &lt;/root&gt;
+    &lt;/mxGraphModel&gt;
+  &lt;/diagram&gt;
+
+  &lt;/mxfile&gt;">
+  <defs>
+    <filter id="cardShadow" x="-8%" y="-8%" width="116%" height="122%">
+      <feDropShadow dx="0" dy="2" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.08"/>
+    </filter>
+    <marker id="m_block_059669" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 1 1.5 L 9 5 L 1 8.5 z" fill="#059669"/></marker>
+    <marker id="m_block_4f46e5" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 1 1.5 L 9 5 L 1 8.5 z" fill="#4f46e5"/></marker>
+    <marker id="m_block_d97706" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 1 1.5 L 9 5 L 1 8.5 z" fill="#d97706"/></marker>
+  </defs>
+  <rect x="0.5" y="0.5" width="959" height="469" rx="14" fill="#ffffff" stroke="#e2e8f0" stroke-width="1"/>
+  <g id="vertices">
+  <text x="28.0" y="35.6" text-anchor="start" font-family="Inter, -apple-system, BlinkMacSystemFont, &#x27;Segoe UI&#x27;, &#x27;Hiragino Kaku Gothic ProN&#x27;, &#x27;Hiragino Sans&#x27;, &#x27;Noto Sans JP&#x27;, &#x27;Yu Gothic&#x27;, sans-serif" font-size="17.0" fill="#0f172a"><tspan font-weight="700">Cooperative Single-Token Async Scheduler (scriptgo/rt)</tspan></text>
+  <rect x="572.0" y="18.0" width="360.0" height="28.0" rx="14.0" fill="#eef2ff" stroke="#a5b4fc" stroke-width="1.2"/>
+  <text x="752.0" y="34.8" text-anchor="middle" font-family="Inter, -apple-system, BlinkMacSystemFont, &#x27;Segoe UI&#x27;, &#x27;Hiragino Kaku Gothic ProN&#x27;, &#x27;Hiragino Sans&#x27;, &#x27;Noto Sans JP&#x27;, &#x27;Yu Gothic&#x27;, sans-serif" font-size="10.5" fill="#3730a3"><tspan font-weight="700">JS Single-Threaded Semantics · No State-Machine Lowering</tspan></text>
+  <rect x="28.0" y="64.0" width="252.0" height="278.0" rx="10.0" fill="#f8fafc" stroke="#4f46e5" stroke-width="1.5" filter="url(#cardShadow)"/>
+  <path d="M 38.0 64.0 H 270.0 Q 280.0 64.0 280.0 74.0 V 96.0 H 28.0 V 74.0 Q 28.0 64.0 38.0 64.0 Z" fill="#e0e7ff" stroke="#4f46e5" stroke-width="1.5"/>
+  <text x="154.0" y="83.4" text-anchor="middle" font-family="Inter, -apple-system, BlinkMacSystemFont, &#x27;Segoe UI&#x27;, &#x27;Hiragino Kaku Gothic ProN&#x27;, &#x27;Hiragino Sans&#x27;, &#x27;Noto Sans JP&#x27;, &#x27;Yu Gothic&#x27;, sans-serif" font-size="12.5" fill="#312e81"><tspan font-weight="700">Single-Token Event Loop</tspan></text>
+  <rect x="42.0" y="108.0" width="224.0" height="66.0" rx="10.0" fill="#eef2ff" stroke="#818cf8" stroke-width="1.4"/>
+  <text x="154.0" y="129.3" text-anchor="middle" font-family="Inter, -apple-system, BlinkMacSystemFont, &#x27;Segoe UI&#x27;, &#x27;Hiragino Kaku Gothic ProN&#x27;, &#x27;Hiragino Sans&#x27;, &#x27;Noto Sans JP&#x27;, &#x27;Yu Gothic&#x27;, sans-serif" font-size="10.5" fill="#1e1b4b"><tspan font-weight="700">Execution Token (1 active)</tspan></text>
+  <text x="154.0" y="143.8" text-anchor="middle" font-family="Inter, -apple-system, BlinkMacSystemFont, &#x27;Segoe UI&#x27;, &#x27;Hiragino Kaku Gothic ProN&#x27;, &#x27;Hiragino Sans&#x27;, &#x27;Noto Sans JP&#x27;, &#x27;Yu Gothic&#x27;, sans-serif" font-size="10.5" fill="#1e1b4b"><tspan fill="#475569">Exactly one JS goroutine runs;</tspan></text>
+  <text x="154.0" y="158.3" text-anchor="middle" font-family="Inter, -apple-system, BlinkMacSystemFont, &#x27;Segoe UI&#x27;, &#x27;Hiragino Kaku Gothic ProN&#x27;, &#x27;Hiragino Sans&#x27;, &#x27;Noto Sans JP&#x27;, &#x27;Yu Gothic&#x27;, sans-serif" font-size="10.5" fill="#1e1b4b"><tspan fill="#475569">shared maps/arrays need 0 locks</tspan></text>
+  <rect x="42.0" y="186.0" width="224.0" height="64.0" rx="10.0" fill="#ffffff" stroke="#c7d2fe" stroke-width="1.2"/>
+  <text x="154.0" y="206.3" text-anchor="middle" font-family="Inter, -apple-system, BlinkMacSystemFont, &#x27;Segoe UI&#x27;, &#x27;Hiragino Kaku Gothic ProN&#x27;, &#x27;Hiragino Sans&#x27;, &#x27;Noto Sans JP&#x27;, &#x27;Yu Gothic&#x27;, sans-serif" font-size="10.5" fill="#0f172a"><tspan font-weight="700">Microtask Queue (FIFO)</tspan></text>
+  <text x="154.0" y="220.8" text-anchor="middle" font-family="Inter, -apple-system, BlinkMacSystemFont, &#x27;Segoe UI&#x27;, &#x27;Hiragino Kaku Gothic ProN&#x27;, &#x27;Hiragino Sans&#x27;, &#x27;Noto Sans JP&#x27;, &#x27;Yu Gothic&#x27;, sans-serif" font-size="10.5" fill="#0f172a"><tspan fill="#475569">Promise.then · rt.Await wakeups</tspan></text>
+  <text x="154.0" y="235.3" text-anchor="middle" font-family="Inter, -apple-system, BlinkMacSystemFont, &#x27;Segoe UI&#x27;, &#x27;Hiragino Kaku Gothic ProN&#x27;, &#x27;Hiragino Sans&#x27;, &#x27;Noto Sans JP&#x27;, &#x27;Yu Gothic&#x27;, sans-serif" font-size="10.5" fill="#0f172a"><tspan fill="#475569">Drained before next macrotask</tspan></text>
+  <rect x="42.0" y="262.0" width="224.0" height="66.0" rx="10.0" fill="#ffffff" stroke="#c7d2fe" stroke-width="1.2"/>
+  <text x="154.0" y="283.3" text-anchor="middle" font-family="Inter, -apple-system, BlinkMacSystemFont, &#x27;Segoe UI&#x27;, &#x27;Hiragino Kaku Gothic ProN&#x27;, &#x27;Hiragino Sans&#x27;, &#x27;Noto Sans JP&#x27;, &#x27;Yu Gothic&#x27;, sans-serif" font-size="10.5" fill="#0f172a"><tspan font-weight="700">Macrotask &amp; I/O Queue</tspan></text>
+  <text x="154.0" y="297.8" text-anchor="middle" font-family="Inter, -apple-system, BlinkMacSystemFont, &#x27;Segoe UI&#x27;, &#x27;Hiragino Kaku Gothic ProN&#x27;, &#x27;Hiragino Sans&#x27;, &#x27;Noto Sans JP&#x27;, &#x27;Yu Gothic&#x27;, sans-serif" font-size="10.5" fill="#0f172a"><tspan fill="#475569">setTimeout · HTTP/SSE · FS</tspan></text>
+  <text x="154.0" y="312.3" text-anchor="middle" font-family="Inter, -apple-system, BlinkMacSystemFont, &#x27;Segoe UI&#x27;, &#x27;Hiragino Kaku Gothic ProN&#x27;, &#x27;Hiragino Sans&#x27;, &#x27;Noto Sans JP&#x27;, &#x27;Yu Gothic&#x27;, sans-serif" font-size="10.5" fill="#0f172a"><tspan fill="#475569">AbortSignal · child_process</tspan></text>
+  <rect x="336.0" y="64.0" width="286.0" height="278.0" rx="10.0" fill="#f8fafc" stroke="#059669" stroke-width="1.5" filter="url(#cardShadow)"/>
+  <path d="M 346.0 64.0 H 612.0 Q 622.0 64.0 622.0 74.0 V 96.0 H 336.0 V 74.0 Q 336.0 64.0 346.0 64.0 Z" fill="#d1fae5" stroke="#059669" stroke-width="1.5"/>
+  <text x="479.0" y="83.4" text-anchor="middle" font-family="Inter, -apple-system, BlinkMacSystemFont, &#x27;Segoe UI&#x27;, &#x27;Hiragino Kaku Gothic ProN&#x27;, &#x27;Hiragino Sans&#x27;, &#x27;Noto Sans JP&#x27;, &#x27;Yu Gothic&#x27;, sans-serif" font-size="12.5" fill="#065f46"><tspan font-weight="700">async / await via rt.RunAsync + rt.Await</tspan></text>
+  <rect x="350.0" y="108.0" width="258.0" height="62.0" rx="10.0" fill="#ffffff" stroke="#a7f3d0" stroke-width="1.2"/>
+  <text x="479.0" y="127.3" text-anchor="middle" font-family="Inter, -apple-system, BlinkMacSystemFont, &#x27;Segoe UI&#x27;, &#x27;Hiragino Kaku Gothic ProN&#x27;, &#x27;Hiragino Sans&#x27;, &#x27;Noto Sans JP&#x27;, &#x27;Yu Gothic&#x27;, sans-serif" font-size="10.5" fill="#0f172a"><tspan font-weight="700">1. Enter rt.RunAsync(fn)</tspan></text>
+  <text x="479.0" y="141.8" text-anchor="middle" font-family="Inter, -apple-system, BlinkMacSystemFont, &#x27;Segoe UI&#x27;, &#x27;Hiragino Kaku Gothic ProN&#x27;, &#x27;Hiragino Sans&#x27;, &#x27;Noto Sans JP&#x27;, &#x27;Yu Gothic&#x27;, sans-serif" font-size="10.5" fill="#0f172a"><tspan fill="#475569">Runs synchronously until first suspend</tspan></text>
+  <text x="479.0" y="156.3" text-anchor="middle" font-family="Inter, -apple-system, BlinkMacSystemFont, &#x27;Segoe UI&#x27;, &#x27;Hiragino Kaku Gothic ProN&#x27;, &#x27;Hiragino Sans&#x27;, &#x27;Noto Sans JP&#x27;, &#x27;Yu Gothic&#x27;, sans-serif" font-size="10.5" fill="#0f172a"><tspan fill="#475569">(matches JS async function semantics)</tspan></text>
+  <rect x="350.0" y="182.0" width="258.0" height="64.0" rx="10.0" fill="#ffffff" stroke="#a7f3d0" stroke-width="1.2"/>
+  <text x="479.0" y="202.3" text-anchor="middle" font-family="Inter, -apple-system, BlinkMacSystemFont, &#x27;Segoe UI&#x27;, &#x27;Hiragino Kaku Gothic ProN&#x27;, &#x27;Hiragino Sans&#x27;, &#x27;Noto Sans JP&#x27;, &#x27;Yu Gothic&#x27;, sans-serif" font-size="10.5" fill="#0f172a"><tspan font-weight="700">2. Suspend on rt.Await(promise)</tspan></text>
+  <text x="479.0" y="216.8" text-anchor="middle" font-family="Inter, -apple-system, BlinkMacSystemFont, &#x27;Segoe UI&#x27;, &#x27;Hiragino Kaku Gothic ProN&#x27;, &#x27;Hiragino Sans&#x27;, &#x27;Noto Sans JP&#x27;, &#x27;Yu Gothic&#x27;, sans-serif" font-size="10.5" fill="#0f172a"><tspan fill="#475569">If pending: release token, park goroutine</tspan></text>
+  <text x="479.0" y="231.3" text-anchor="middle" font-family="Inter, -apple-system, BlinkMacSystemFont, &#x27;Segoe UI&#x27;, &#x27;Hiragino Kaku Gothic ProN&#x27;, &#x27;Hiragino Sans&#x27;, &#x27;Noto Sans JP&#x27;, &#x27;Yu Gothic&#x27;, sans-serif" font-size="10.5" fill="#0f172a"><tspan fill="#475569">on wakeup chan; loop runs next task</tspan></text>
+  <rect x="350.0" y="258.0" width="258.0" height="68.0" rx="10.0" fill="#ecfdf5" stroke="#6ee7b7" stroke-width="1.3"/>
+  <text x="479.0" y="280.3" text-anchor="middle" font-family="Inter, -apple-system, BlinkMacSystemFont, &#x27;Segoe UI&#x27;, &#x27;Hiragino Kaku Gothic ProN&#x27;, &#x27;Hiragino Sans&#x27;, &#x27;Noto Sans JP&#x27;, &#x27;Yu Gothic&#x27;, sans-serif" font-size="10.5" fill="#065f46"><tspan font-weight="700">3. Resume on Settlement</tspan></text>
+  <text x="479.0" y="294.8" text-anchor="middle" font-family="Inter, -apple-system, BlinkMacSystemFont, &#x27;Segoe UI&#x27;, &#x27;Hiragino Kaku Gothic ProN&#x27;, &#x27;Hiragino Sans&#x27;, &#x27;Noto Sans JP&#x27;, &#x27;Yu Gothic&#x27;, sans-serif" font-size="10.5" fill="#065f46"><tspan fill="#475569">Re-acquires token via microtask queue;</tspan></text>
+  <text x="479.0" y="309.3" text-anchor="middle" font-family="Inter, -apple-system, BlinkMacSystemFont, &#x27;Segoe UI&#x27;, &#x27;Hiragino Kaku Gothic ProN&#x27;, &#x27;Hiragino Sans&#x27;, &#x27;Noto Sans JP&#x27;, &#x27;Yu Gothic&#x27;, sans-serif" font-size="10.5" fill="#065f46"><tspan fill="#475569">native Go stack preserves try/finally</tspan></text>
+  <rect x="678.0" y="64.0" width="254.0" height="278.0" rx="10.0" fill="#f8fafc" stroke="#d97706" stroke-width="1.5" filter="url(#cardShadow)"/>
+  <path d="M 688.0 64.0 H 922.0 Q 932.0 64.0 932.0 74.0 V 96.0 H 678.0 V 74.0 Q 678.0 64.0 688.0 64.0 Z" fill="#fef3c7" stroke="#d97706" stroke-width="1.5"/>
+  <text x="805.0" y="83.4" text-anchor="middle" font-family="Inter, -apple-system, BlinkMacSystemFont, &#x27;Segoe UI&#x27;, &#x27;Hiragino Kaku Gothic ProN&#x27;, &#x27;Hiragino Sans&#x27;, &#x27;Noto Sans JP&#x27;, &#x27;Yu Gothic&#x27;, sans-serif" font-size="12.5" fill="#92400e"><tspan font-weight="700">AsyncGenerator[T] (for await)</tspan></text>
+  <rect x="692.0" y="108.0" width="226.0" height="62.0" rx="10.0" fill="#ffffff" stroke="#fde68a" stroke-width="1.2"/>
+  <text x="805.0" y="127.3" text-anchor="middle" font-family="Inter, -apple-system, BlinkMacSystemFont, &#x27;Segoe UI&#x27;, &#x27;Hiragino Kaku Gothic ProN&#x27;, &#x27;Hiragino Sans&#x27;, &#x27;Noto Sans JP&#x27;, &#x27;Yu Gothic&#x27;, sans-serif" font-size="10.5" fill="#0f172a"><tspan font-weight="700">Lazy Pull-Driven Body</tspan></text>
+  <text x="805.0" y="141.8" text-anchor="middle" font-family="Inter, -apple-system, BlinkMacSystemFont, &#x27;Segoe UI&#x27;, &#x27;Hiragino Kaku Gothic ProN&#x27;, &#x27;Hiragino Sans&#x27;, &#x27;Noto Sans JP&#x27;, &#x27;Yu Gothic&#x27;, sans-serif" font-size="10.5" fill="#0f172a"><tspan fill="#475569">Starts on first g.Next();</tspan></text>
+  <text x="805.0" y="156.3" text-anchor="middle" font-family="Inter, -apple-system, BlinkMacSystemFont, &#x27;Segoe UI&#x27;, &#x27;Hiragino Kaku Gothic ProN&#x27;, &#x27;Hiragino Sans&#x27;, &#x27;Noto Sans JP&#x27;, &#x27;Yu Gothic&#x27;, sans-serif" font-size="10.5" fill="#0f172a"><tspan fill="#475569">can freely call rt.Await inside</tspan></text>
+  <rect x="692.0" y="182.0" width="226.0" height="64.0" rx="10.0" fill="#ffffff" stroke="#fde68a" stroke-width="1.2"/>
+  <text x="805.0" y="202.3" text-anchor="middle" font-family="Inter, -apple-system, BlinkMacSystemFont, &#x27;Segoe UI&#x27;, &#x27;Hiragino Kaku Gothic ProN&#x27;, &#x27;Hiragino Sans&#x27;, &#x27;Noto Sans JP&#x27;, &#x27;Yu Gothic&#x27;, sans-serif" font-size="10.5" fill="#0f172a"><tspan font-weight="700">yield(event) Handoff</tspan></text>
+  <text x="805.0" y="216.8" text-anchor="middle" font-family="Inter, -apple-system, BlinkMacSystemFont, &#x27;Segoe UI&#x27;, &#x27;Hiragino Kaku Gothic ProN&#x27;, &#x27;Hiragino Sans&#x27;, &#x27;Noto Sans JP&#x27;, &#x27;Yu Gothic&#x27;, sans-serif" font-size="10.5" fill="#0f172a"><tspan fill="#475569">Resolves pending GenResult[T]</tspan></text>
+  <text x="805.0" y="231.3" text-anchor="middle" font-family="Inter, -apple-system, BlinkMacSystemFont, &#x27;Segoe UI&#x27;, &#x27;Hiragino Kaku Gothic ProN&#x27;, &#x27;Hiragino Sans&#x27;, &#x27;Noto Sans JP&#x27;, &#x27;Yu Gothic&#x27;, sans-serif" font-size="10.5" fill="#0f172a"><tspan fill="#475569">and yields token back to consumer</tspan></text>
+  <rect x="692.0" y="258.0" width="226.0" height="68.0" rx="10.0" fill="#fffbeb" stroke="#fcd34d" stroke-width="1.3"/>
+  <text x="805.0" y="280.3" text-anchor="middle" font-family="Inter, -apple-system, BlinkMacSystemFont, &#x27;Segoe UI&#x27;, &#x27;Hiragino Kaku Gothic ProN&#x27;, &#x27;Hiragino Sans&#x27;, &#x27;Noto Sans JP&#x27;, &#x27;Yu Gothic&#x27;, sans-serif" font-size="10.5" fill="#92400e"><tspan font-weight="700">Deterministic Cleanup</tspan></text>
+  <text x="805.0" y="294.8" text-anchor="middle" font-family="Inter, -apple-system, BlinkMacSystemFont, &#x27;Segoe UI&#x27;, &#x27;Hiragino Kaku Gothic ProN&#x27;, &#x27;Hiragino Sans&#x27;, &#x27;Noto Sans JP&#x27;, &#x27;Yu Gothic&#x27;, sans-serif" font-size="10.5" fill="#92400e"><tspan fill="#475569">defer rt.CloseOnThrow(&amp;g)</tspan></text>
+  <text x="805.0" y="309.3" text-anchor="middle" font-family="Inter, -apple-system, BlinkMacSystemFont, &#x27;Segoe UI&#x27;, &#x27;Hiragino Kaku Gothic ProN&#x27;, &#x27;Hiragino Sans&#x27;, &#x27;Noto Sans JP&#x27;, &#x27;Yu Gothic&#x27;, sans-serif" font-size="10.5" fill="#92400e"><tspan fill="#475569">runs finally + onCancel on break</tspan></text>
+  <rect x="28.0" y="374.0" width="904.0" height="66.0" rx="10.0" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.3"/>
+  <text x="480.0" y="402.4" text-anchor="middle" font-family="Inter, -apple-system, BlinkMacSystemFont, &#x27;Segoe UI&#x27;, &#x27;Hiragino Kaku Gothic ProN&#x27;, &#x27;Hiragino Sans&#x27;, &#x27;Noto Sans JP&#x27;, &#x27;Yu Gothic&#x27;, sans-serif" font-size="11.0" fill="#334155"><tspan font-weight="700">Key Payoff:</tspan> Generated Go functions stay 1-to-1 with TypeScript (no CPS closure trees or switch-case state machines),</text>
+  <text x="480.0" y="417.6" text-anchor="middle" font-family="Inter, -apple-system, BlinkMacSystemFont, &#x27;Segoe UI&#x27;, &#x27;Hiragino Kaku Gothic ProN&#x27;, &#x27;Hiragino Sans&#x27;, &#x27;Noto Sans JP&#x27;, &#x27;Yu Gothic&#x27;, sans-serif" font-size="11.0" fill="#334155">guaranteeing data-race-free JS semantics while preserving native Go defer/try-finally and readable stack traces.</text>
+  </g>
+  <g id="edges">
+  <path d="M 350.0 214.0 L 266.0 218.0" fill="none" stroke="#059669" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#m_block_059669)"/>
+  <rect x="275.9" y="196.4" width="64.2" height="19.1" rx="4" fill="#ffffff" fill-opacity="0.94"/>
+  <text x="308.0" y="208.6" text-anchor="middle" font-family="Inter, -apple-system, BlinkMacSystemFont, &#x27;Segoe UI&#x27;, &#x27;Hiragino Kaku Gothic ProN&#x27;, &#x27;Hiragino Sans&#x27;, &#x27;Noto Sans JP&#x27;, &#x27;Yu Gothic&#x27;, sans-serif" font-size="9.5" fill="#047857">yield token</text>
+  <path d="M 266.0 234.0 L 300.0 234.0 Q 308.0 234.0 308.0 242.0 L 308.0 284.0 Q 308.0 292.0 316.0 292.0 L 350.0 292.0" fill="none" stroke="#4f46e5" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#m_block_4f46e5)"/>
+  <rect x="290.3" y="263.4" width="35.4" height="19.1" rx="4" fill="#ffffff" fill-opacity="0.94"/>
+  <text x="308.0" y="275.6" text-anchor="middle" font-family="Inter, -apple-system, BlinkMacSystemFont, &#x27;Segoe UI&#x27;, &#x27;Hiragino Kaku Gothic ProN&#x27;, &#x27;Hiragino Sans&#x27;, &#x27;Noto Sans JP&#x27;, &#x27;Yu Gothic&#x27;, sans-serif" font-size="9.5" fill="#3730a3">wake</text>
+  <path d="M 608.0 204.4 L 642.0 204.4 Q 650.0 204.4 650.0 196.4 L 650.0 147.0 Q 650.0 139.0 658.0 139.0 L 692.0 139.0" fill="none" stroke="#d97706" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#m_block_d97706)"/>
+  <rect x="628.0" y="152.1" width="43.9" height="19.1" rx="4" fill="#ffffff" fill-opacity="0.94"/>
+  <text x="650.0" y="164.3" text-anchor="middle" font-family="Inter, -apple-system, BlinkMacSystemFont, &#x27;Segoe UI&#x27;, &#x27;Hiragino Kaku Gothic ProN&#x27;, &#x27;Hiragino Sans&#x27;, &#x27;Noto Sans JP&#x27;, &#x27;Yu Gothic&#x27;, sans-serif" font-size="9.5" fill="#b45309">Next()</text>
+  <path d="M 692.0 214.0 L 658.0 214.0 Q 650.0 214.0 650.0 222.0 L 650.0 273.8 Q 650.0 281.8 642.0 281.8 L 608.0 281.8" fill="none" stroke="#d97706" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="5 4" marker-end="url(#m_block_d97706)"/>
+  <rect x="621.1" y="248.3" width="57.8" height="19.1" rx="4" fill="#ffffff" fill-opacity="0.94"/>
+  <text x="650.0" y="260.5" text-anchor="middle" font-family="Inter, -apple-system, BlinkMacSystemFont, &#x27;Segoe UI&#x27;, &#x27;Hiragino Kaku Gothic ProN&#x27;, &#x27;Hiragino Sans&#x27;, &#x27;Noto Sans JP&#x27;, &#x27;Yu Gothic&#x27;, sans-serif" font-size="9.5" fill="#b45309">GenResult</text>
+  </g>
+</svg>

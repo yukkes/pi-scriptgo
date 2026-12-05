@@ -2,6 +2,8 @@
 
 Automated zero-patch Go port of [Pi Coding Agent](https://github.com/earendil-works/pi) (`@earendil-works/pi-coding-agent`) built with [`scriptgo`](https://github.com/yukkes/scriptgo) and Go libraries shared with [PiG](https://github.com/MichaelKinsy/PiG) (MIT).
 
+📖 **Technical Deep Dive (EN / JA)**: [https://yukkes.github.io/pi-scriptgo/](https://yukkes.github.io/pi-scriptgo/) — zero-JavaScript bilingual article with draw.io architecture diagrams.
+
 ## Overview
 
 `pi-scriptgo` transpiles upstream Pi TypeScript releases directly into Go packages with **zero patches to Pi's TypeScript source**, while binding external npm dependencies to native Go libraries via thin Go adapters:
@@ -19,7 +21,8 @@ Automated zero-patch Go port of [Pi Coding Agent](https://github.com/earendil-wo
 - `scriptgo.json` — Workspace and external npm package binding configuration.
 - `deps/` — Thin Go binding adapters, synced PiG pure-Go packages (`deps/pig/`), `deps/LICENSE.PiG`, `deps/SOURCE`, and `deps/BINDGEN_SURFACE.txt`.
 - `scripts/` — Automation scripts (`prepare-src.mjs`, `scan.mjs`, `sync-pig.mjs`, `build-pi.sh`, `check-gates.sh`, `build-version.sh`).
-- `.github/workflows/` — Linux CI (`ci.yml`) and daily upstream Pi release tracker (`track-upstream.yml`).
+- `.github/workflows/` — Linux CI (`ci.yml`), daily upstream Pi release tracker (`track-upstream.yml`), and GitHub Pages deployment (`pages.yml`).
+- `docs/` — Bilingual (EN / JA) zero-JavaScript technical article and draw.io-sourced `.drawio.svg` architecture diagrams.
 - `test/` & `*_test.go` — Node 24 parity tests and adapter test suites.
 - [`PLAN.md`](PLAN.md) — Architecture, dependency mapping, targets, and CI design.
 
