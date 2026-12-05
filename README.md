@@ -1,8 +1,15 @@
 # pi-scriptgo
 
+[![CI](https://github.com/yukkes/pi-scriptgo/actions/workflows/ci.yml/badge.svg)](https://github.com/yukkes/pi-scriptgo/actions/workflows/ci.yml)
+[![Track Upstream](https://github.com/yukkes/pi-scriptgo/actions/workflows/track-upstream.yml/badge.svg)](https://github.com/yukkes/pi-scriptgo/actions/workflows/track-upstream.yml)
+[![Pages](https://github.com/yukkes/pi-scriptgo/actions/workflows/pages.yml/badge.svg)](https://yukkes.github.io/pi-scriptgo/)
+[![Docs EN/JA](https://img.shields.io/badge/docs-EN%20%2F%20JA-2563eb?logo=githubpages&logoColor=white)](https://yukkes.github.io/pi-scriptgo/)
+[![Release](https://img.shields.io/github/v/release/yukkes/pi-scriptgo)](https://github.com/yukkes/pi-scriptgo/releases)
+[![Go Version](https://img.shields.io/github/go-mod/go-version/yukkes/pi-scriptgo)](go.mod)
+
 Automated zero-patch Go port of [Pi Coding Agent](https://github.com/earendil-works/pi) (`@earendil-works/pi-coding-agent`) built with [`scriptgo`](https://github.com/yukkes/scriptgo) and Go libraries shared with [PiG](https://github.com/MichaelKinsy/PiG) (MIT).
 
-📖 **Technical Deep Dive (EN / JA)**: [https://yukkes.github.io/pi-scriptgo/](https://yukkes.github.io/pi-scriptgo/) — zero-JavaScript bilingual article with draw.io architecture diagrams.
+📖 **Technical Deep Dive (GitHub Pages · EN / JA)**: [https://yukkes.github.io/pi-scriptgo/](https://yukkes.github.io/pi-scriptgo/) — zero-JavaScript bilingual architecture article with draw.io diagrams.
 
 ## Overview
 
