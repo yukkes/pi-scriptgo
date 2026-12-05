@@ -44,7 +44,7 @@ func runNodePi(t *testing.T, script string) string {
 	node := nodeBin(t)
 	ver := os.Getenv("PI_VERSION")
 	if ver == "" {
-		ver = "1.7.0"
+		ver = "1.8.0"
 	}
 	piRoot, err := filepath.Abs(filepath.Join("..", ".work", "pi-"+ver))
 	if err != nil {

@@ -33,10 +33,10 @@ scripts/build-version.sh 1.8.0 --prepare --verify -trimpath
 
 # Or run individual steps manually:
 # 1. Fetch upstream Pi source (zero patches)
-node scripts/prepare-src.mjs 1.7.0
+node scripts/prepare-src.mjs 1.8.0
 
 # 2. Hydrate upstream provider model catalog JSON
-(cd .work/pi-1.7.0/packages/ai && node catalog/generate.ts --strict --data-only)
+(cd .work/pi-1.8.0/packages/ai && node catalog/generate.ts --strict --data-only)
 
 # 3. Transpile all Pi workspace packages to Go
 scriptgo build -c scriptgo.json -o .

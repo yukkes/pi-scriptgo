@@ -273,32 +273,32 @@
 	"workspace": [
 		{
 			"name": "@earendil-works/pi-schema",
-			"dir": ".work/pi-1.7.0/packages/schema/src",
+			"dir": ".work/pi-1.8.0/packages/schema/src",
 			"goPackage": "pi-scriptgo/gen/schema",
 			"outDir": "gen/schema"
 		},
 		{
 			"name": "@earendil-works/pi-telemetry",
-			"dir": ".work/pi-1.7.0/packages/telemetry/src",
+			"dir": ".work/pi-1.8.0/packages/telemetry/src",
 			"goPackage": "pi-scriptgo/gen/telemetry",
 			"outDir": "gen/telemetry"
 		},
 		{
 			"name": "@earendil-works/pi-tui",
-			"dir": ".work/pi-1.7.0/packages/tui/src",
+			"dir": ".work/pi-1.8.0/packages/tui/src",
 			"goPackage": "pi-scriptgo/gen/tui",
 			"outDir": "gen/tui",
 			"subpaths": ["components"]
 		},
 		{
 			"name": "@earendil-works/pi-mcp",
-			"dir": ".work/pi-1.7.0/packages/mcp/src",
+			"dir": ".work/pi-1.8.0/packages/mcp/src",
 			"goPackage": "pi-scriptgo/gen/mcp",
 			"outDir": "gen/mcp"
 		},
 		{
 			"name": "@earendil-works/pi-codemode",
-			"dir": ".work/pi-1.7.0/packages/codemode/src",
+			"dir": ".work/pi-1.8.0/packages/codemode/src",
 			"goPackage": "pi-scriptgo/gen/codemode",
 			"outDir": "gen/codemode",
 			"exclude": ["cloudflare.ts"],
@@ -306,7 +306,7 @@
 		},
 		{
 			"name": "@earendil-works/pi-ai",
-			"dir": ".work/pi-1.7.0/packages/ai/src",
+			"dir": ".work/pi-1.8.0/packages/ai/src",
 			"goPackage": "pi-scriptgo/gen/ai",
 			"outDir": "gen/ai",
 			"exclude": ["providers/data-json.d.ts"],
@@ -314,13 +314,13 @@
 		},
 		{
 			"name": "@earendil-works/pi-agent-core",
-			"dir": ".work/pi-1.7.0/packages/agent/src",
+			"dir": ".work/pi-1.8.0/packages/agent/src",
 			"goPackage": "pi-scriptgo/gen/agent",
 			"outDir": "gen/agent"
 		},
 		{
 			"name": "@earendil-works/pi-coding-agent",
-			"dir": ".work/pi-1.7.0/packages/coding-agent/src",
+			"dir": ".work/pi-1.8.0/packages/coding-agent/src",
 			"goPackage": "pi-scriptgo/gen/codingagent",
 			"outDir": "gen/codingagent",
 			"exclude": ["experimental"],

@@ -127,7 +127,7 @@ export default async function main() {
 func TestTranspileAllPiExampleExtensions(t *testing.T) {
 	ver := os.Getenv("PI_VERSION")
 	if ver == "" {
-		ver = "1.7.0"
+		ver = "1.8.0"
 	}
 	extDir := filepath.Join("..", "..", ".work", "pi-"+ver, "packages", "coding-agent", "examples", "extensions")
 	if _, err := os.Stat(extDir); err != nil {

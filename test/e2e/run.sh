@@ -22,7 +22,7 @@ HERE=$(cd "$(dirname "$0")" && pwd)
 ROOT=$(cd "$HERE/../.." && pwd)
 PI_GO=${PI_BIN:-$ROOT/.work/bin/pi}
 PORT_BASE=${MOCK_PORT:-18431}
-XTERM_DIR=${XTERM_DIR:-$ROOT/.work/pi-1.7.0}
+XTERM_DIR=${XTERM_DIR:-$ROOT/.work/pi-1.8.0}
 WORK=$(mktemp -d)
 MOCK=
 cleanup() {

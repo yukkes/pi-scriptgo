@@ -5,7 +5,7 @@ set -euo pipefail
 
 ROOT=$(cd "$(dirname "$0")/../.." && pwd)
 PI_BIN="${PI_BIN:-$ROOT/.work/bin/pi}"
-EXT_DIR="${EXT_DIR:-$ROOT/.work/pi-1.7.0/packages/coding-agent/examples/extensions}"
+EXT_DIR="${EXT_DIR:-$ROOT/.work/pi-1.8.0/packages/coding-agent/examples/extensions}"
 
 if [ ! -x "$PI_BIN" ]; then
 	echo "error: $PI_BIN not found; run scripts/build-pi.sh first" >&2

@@ -17,7 +17,7 @@ import { dirname, join } from "node:path";
 import { pathToFileURL } from "node:url";
 
 const root = join(dirname(new URL(import.meta.url).pathname), "..");
-const version = process.argv[2] ?? "1.7.0";
+const version = process.argv[2] ?? "1.8.0";
 const pi = join(root, ".work", `pi-${version}`);
 const out = join(root, "deps", "pig", "hljs");
 const gen = join(root, ".work", "PiG", "automation", "gen");
