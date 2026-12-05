@@ -108,4 +108,4 @@ fi
 
 OUT="${OUT:-$ROOT/.work/bin/pi}"
 mkdir -p "$(dirname "$OUT")"
-exec go build -modfile="$MODFILE" -p "${GO_BUILD_P:-4}" -o "$OUT" "$@" ./gen/codingagent
+exec go build -modfile="$MODFILE" -p "${GO_BUILD_P:-8}" -o "$OUT" "$@" ./gen/codingagent
