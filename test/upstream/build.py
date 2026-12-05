@@ -9,6 +9,8 @@ until everything left compiles.
 """
 import glob, json, os, re, subprocess, sys, time
 
+from piver import PI_PKGS, pi_version
+
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 HERE = os.path.join(ROOT, "test/upstream")
 
@@ -18,7 +20,7 @@ subprocess.run([sys.executable, os.path.join(ROOT, "..", "scriptgo", "scripts", 
 EXCL = os.path.join(HERE, "excluded.json")
 SCRIPTGO = os.path.join(ROOT, "../scriptgo/.work/bin/scriptgo")
 
-OUT = os.environ.get("UPSTREAM_OUT", ".work/upstream")
+OUT = os.environ.get("UPSTREAM_OUT", ".work/upstream-" + pi_version())
 
 excluded = json.load(open(EXCL)) if os.path.exists(EXCL) else {}
 
@@ -52,7 +54,7 @@ def imports_of(path):
 def importers(pkg, rel):
     """The test files of pkg that import pkg/<rel>, directly or through
     other modules."""
-    base = os.path.join(ROOT, ".work/pi-1.7.0/packages", pkg)
+    base = os.path.join(PI_PKGS, pkg)
     target = os.path.normpath(os.path.join(base, rel))
     tdir = os.path.join(base, "test")
     out = []
@@ -75,7 +77,7 @@ def importers(pkg, rel):
 def outside_modules(pkg):
     """Modules the tests of pkg import from outside test/ and src/, relative
     to the package."""
-    base = os.path.join(ROOT, ".work/pi-1.7.0/packages", pkg)
+    base = os.path.join(PI_PKGS, pkg)
     tdir = os.path.join(base, "test")
     seen, work = set(), [os.path.join(tdir, f) for f in os.listdir(tdir) if f.endswith(".ts")]
     while work:
@@ -100,7 +102,7 @@ def write_runners():
         types = open(os.path.join(d, "scriptgo_types.go")).read()
         body = types[types.index("func Init() {"):]
         body = body[:body.index("\n}")]
-        tdir = os.path.join(ROOT, ".work/pi-1.7.0/packages", pkg, "test")
+        tdir = os.path.join(PI_PKGS, pkg, "test")
         if not os.path.isdir(tdir):
             continue
         names = {stem_key(f): f for f in os.listdir(tdir) if f.endswith(".test.ts")}
@@ -179,7 +181,7 @@ for round_ in range(60):
         if not m:
             continue
         pkg, gofile, err = m.groups()
-        tdir = os.path.join(ROOT, ".work/pi-1.7.0/packages", pkg, "test")
+        tdir = os.path.join(PI_PKGS, pkg, "test")
         key = stem_key(gofile)
         hit = False
         for f in os.listdir(tdir):

@@ -4,7 +4,7 @@
 set -e
 cd "$(dirname "$0")/../.."
 pkg=${1:-tui}
-out=${UPSTREAM_OUT:-.work/upstream}
+out=${UPSTREAM_OUT:-.work/upstream-$(python3 test/upstream/piver.py)}
 mkdir -p "$out"
 # build.py also compiles the test binaries ($out/<pkg>.test).
 UPSTREAM_OUT="$out" python3 test/upstream/build.py | grep -v '^wrote' || true

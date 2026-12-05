@@ -5,8 +5,10 @@ usage: python3 test/upstream/config.py   (from the pi-scriptgo root)
 """
 import json, os, re
 
+from piver import PI_PKGS, retarget
+
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-PKGS = os.path.join(ROOT, ".work/pi-1.7.0/packages")
+PKGS = PI_PKGS
 
 # Test files that need what the Go build does not provide yet.
 NEEDS = re.compile(r'from "(@xterm/headless|(\./|\.\./\.\./tui/test/)virtual-terminal\.ts|node:vm|node:v8|node:net|node:child_process)"')
@@ -25,7 +27,9 @@ SUITES = {
 # vi.mock replaces modules at load time, which a compiled program cannot.
 VI_MOCK = re.compile(r"\bvi\.(mock|doMock)\(")
 
-cfg = json.load(open(os.path.join(ROOT, "scriptgo.json")))
+# The sources are the tests' Pi version too (PI_VERSION may differ from
+# the one scriptgo.json names).
+cfg = json.loads(retarget(open(os.path.join(ROOT, "scriptgo.json")).read()))
 cfg["bindings"]["vitest"] = {
     "package": "scriptgo/rt/vitest",
     "alias": "bind_vitest",

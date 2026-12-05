@@ -11,9 +11,11 @@ import json, os, subprocess, sys, tempfile
 from concurrent.futures import ThreadPoolExecutor
 import xml.etree.ElementTree as ET
 
+from piver import PI_DIR, PI_PKGS
+
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 pkg, out_json = sys.argv[1], sys.argv[2]
-pdir = os.path.join(ROOT, ".work/pi-1.7.0/packages", pkg)
+pdir = os.path.join(PI_PKGS, pkg)
 files = sys.argv[3:] or sorted(f for f in os.listdir(os.path.join(pdir, "test")) if f.endswith(".test.ts"))
 
 vitest = "vitest" in open(os.path.join(pdir, "package.json")).read()
@@ -26,7 +28,7 @@ def run(f):
     if vitest:
         with tempfile.TemporaryDirectory() as tmp:
             xml = os.path.join(tmp, "vitest.xml")
-            p = subprocess.run([os.path.join(ROOT, ".work/pi-1.7.0/node_modules/.bin/vitest"), "run", "--reporter=junit",
+            p = subprocess.run([os.path.join(PI_DIR, "node_modules/.bin/vitest"), "run", "--reporter=junit",
                                 "--outputFile=" + xml, "test/" + f], cwd=pdir, capture_output=True, text=True, timeout=900)
             out = open(xml).read() if os.path.exists(xml) else ""
     else:
