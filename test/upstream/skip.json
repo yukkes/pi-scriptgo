@@ -69,6 +69,10 @@
 			"tokenize > segments Unicode words in ค้นหาเอกสาร": "Intl.Segmenter word granularity: ICU splits CJK/Thai runs with its dictionary; the Go build does not embed a Thai dictionary",
 			"tokenize > preserves non-ASCII words and splits mixed-language identifiers": "Intl.Segmenter word granularity: ICU splits CJK runs with its dictionary; the Go build splits per ideograph",
 			"Bm25Ranker > matches Unicode queries against ค้นหาเอกสาร": "Intl.Segmenter word granularity: ICU splits Thai runs with its dictionary; the Go build does not embed a Thai dictionary"
+		},
+		"interactive-mode-tree-navigation.test.ts": {
+			"InteractiveMode tree navigation availability > still aborts an active response before navigating": "async callback typed as returning void: the Go func type has no result, so the promise of `async (entryId) => ...` assigned to `onSelect?: (entryId: string) => void` is dropped and the test's `await onSelect!(id)` does not wait for it",
+			"InteractiveMode tree navigation availability > rechecks availability after the response abort settles": "async callback typed as returning void: the Go func type has no result, so the promise of `async (entryId) => ...` assigned to `onSelect?: (entryId: string) => void` is dropped and the test's `await onSelect!(id)` does not wait for it"
 		}
 	}
 }

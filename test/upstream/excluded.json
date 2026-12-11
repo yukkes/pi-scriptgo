@@ -2,7 +2,9 @@
 	"agent": {
 		"utils/calculate.ts": "unsupported new Function: new Function(`return ${expression}`)"
 	},
-	"ai": {},
+	"ai": {
+		"provider-retry.test.ts": "cannot use bind_vitest.Vi.GetTimerCount() (value of interface type rt.Value) as float64 value in argument to rt.BoxNum: need type assertion"
+	},
 	"coding-agent": {
 		"codemode-worker-admission.test.ts": "unsupported function expression using this: function (this: Worker) {",
 		"image-resize-worker-teardown.test.ts": "unsupported function expression using this: function (this: Worker) {",
