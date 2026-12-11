@@ -14,10 +14,12 @@ the seconds one file may take (default 300).
 
 import concurrent.futures, json, os, re, resource, shutil, subprocess, sys, tempfile
 
+from piver import PI_PKGS
+
 pkg, out, files = sys.argv[1], os.path.abspath(sys.argv[2]), sys.argv[3:]
 # Tests run where vitest runs them: the package's directory in the Pi
 # checkout (process.cwd()/src, fixtures, ...).
-cwd = os.path.join(".work", "pi-1.7.0", "packages", pkg)
+cwd = os.path.relpath(os.path.join(PI_PKGS, pkg))
 skip_file = os.path.abspath(os.path.join("test", "upstream", "skip.json"))
 binary = os.path.join(out, f"{pkg}.test")
 tmp = os.path.join(out, f"go_{pkg}.d")
