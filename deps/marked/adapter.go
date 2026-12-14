@@ -3,6 +3,7 @@
 package marked
 
 import (
+	"sort"
 	"strings"
 	"unicode"
 
@@ -89,7 +90,19 @@ func (m *Marked) Lexer(src string) *rt.Array[rt.Value] {
 	for _, b := range blocks {
 		out = append(out, blockToJS(b, state))
 	}
-	return rt.NewArray(out...)
+	arr := rt.NewArray(out...)
+	// marked's TokensList carries the document's link definitions.
+	links := rt.NewObject()
+	tags := make([]string, 0, len(state.links))
+	for tag := range state.links {
+		tags = append(tags, tag)
+	}
+	sort.Strings(tags)
+	for _, tag := range tags {
+		links.Put(tag, rt.NewObject("href", state.links[tag]))
+	}
+	rt.SetProp(arr, "links", links)
+	return arr
 }
 
 func blockToJS(b *markedBlock, state *markedInlineState) rt.Value {
