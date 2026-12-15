@@ -74,7 +74,9 @@ func NewJSException(name, message, stack string) *JSException {
 	if stack != "" {
 		st = rt.Some(stack)
 	}
-	return &JSException{Error: e, Stack: st}
+	x := &JSException{Error: e, Stack: st}
+	e.SetOuter(x)
+	return x
 }
 
 // JSValueHandle is an opaque handle to a QuickJS guest value.

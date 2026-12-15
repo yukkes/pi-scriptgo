@@ -130,7 +130,7 @@ func NewOpenAIError(status int, hdrs http.Header, rawBody []byte) *APIError {
 	}
 	errVal := propOrUndefined(errJSON, "error")
 	e := rt.NewError(makeMessage(status, errVal, errMessage))
-	return &APIError{Error: e, Status: float64(status), props: rt.NewObject(
+	a := &APIError{Error: e, Status: float64(status), props: rt.NewObject(
 		"status", float64(status),
 		"headers", fetchHeaders(hdrs),
 		"requestID", headerOrNull(hdrs, "x-request-id"),
@@ -139,6 +139,8 @@ func NewOpenAIError(status int, hdrs http.Header, rawBody []byte) *APIError {
 		"param", propOrUndefined(errVal, "param"),
 		"type", propOrUndefined(errVal, "type"),
 	)}
+	e.SetOuter(a)
+	return a
 }
 
 // NewAnthropicError is APIError.generate of the Anthropic SDK: error is the
@@ -155,7 +157,7 @@ func NewAnthropicError(status int, hdrs http.Header, rawBody []byte) *APIError {
 		typ = t
 	}
 	e := rt.NewError(makeMessage(status, errJSON, errMessage))
-	return &APIError{Error: e, Status: float64(status), props: rt.NewObject(
+	a := &APIError{Error: e, Status: float64(status), props: rt.NewObject(
 		"status", float64(status),
 		"headers", fetchHeaders(hdrs),
 		"requestID", headerOrNull(hdrs, "request-id"),
@@ -163,6 +165,8 @@ func NewAnthropicError(status int, hdrs http.Header, rawBody []byte) *APIError {
 		"error", errJSON,
 		"type", typ,
 	)}
+	e.SetOuter(a)
+	return a
 }
 
 // NewGoogleError is throwErrorIfNotOK of @google/genai: an ApiError whose
@@ -180,7 +184,9 @@ func NewGoogleError(status int, hdrs http.Header, rawBody []byte) *APIError {
 	}
 	e := rt.NewError(rt.ToString(rt.JSONStringify(body)))
 	e.Name = "ApiError"
-	return &APIError{Error: e, Status: float64(status), props: rt.NewObject("status", float64(status))}
+	a := &APIError{Error: e, Status: float64(status), props: rt.NewObject("status", float64(status))}
+	e.SetOuter(a)
+	return a
 }
 
 func (e *APIError) GetField(name string) (rt.Value, bool) {

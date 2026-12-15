@@ -88,7 +88,9 @@ func NewBedrockRuntimeServiceException(name, message string, statusCode int, req
 	if requestID != "" {
 		meta.Put("requestId", requestID)
 	}
-	return &BedrockRuntimeServiceException{Error: e, Metadata: meta}
+	x := &BedrockRuntimeServiceException{Error: e, Metadata: meta}
+	e.SetOuter(x)
+	return x
 }
 
 func (e *BedrockRuntimeServiceException) GetField(name string) (rt.Value, bool) {
