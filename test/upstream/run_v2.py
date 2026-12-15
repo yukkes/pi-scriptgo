@@ -219,7 +219,13 @@ def main():
     tot_p = tot_f = tot_s = 0
     results = {}
     batch = int(os.environ.get("BATCH", "16"))
-    groups = [files[i:i + batch] for i in range(0, len(files), batch)]
+    # Files that did not build last time go alone, so they do not make a
+    # batch split over and over.
+    prev_path = os.path.join(OUT_BASE, pkg + ".json")
+    prev = json.load(open(prev_path)) if os.path.exists(prev_path) else {}
+    alone = [f for f in files if prev.get(f, {}).get("status") in ("gen_fail", "compile_fail")]
+    rest = [f for f in files if f not in alone]
+    groups = [[f] for f in alone] + [rest[i:i + batch] for i in range(0, len(rest), batch)]
     with concurrent.futures.ThreadPoolExecutor(jobs) as pool:
         futs = [pool.submit(run_batch, pkg, i, g) for i, g in enumerate(groups)]
         for fut in (r for fu in futs for r in fu.result()):
