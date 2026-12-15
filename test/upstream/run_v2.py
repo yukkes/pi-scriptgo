@@ -2,7 +2,8 @@
 """Run Pi upstream test files on scriptgo2 (one package at a time).
 Usage: python3 test/upstream/run_v2.py <pkg> [file_filter]
 Results also go to .work/v2/upstream/<pkg>.json (file -> status, message, counts);
-the filter @failed reruns the files that did not pass there.
+the filter @failed reruns the files that did not pass there (a filtered run
+updates the entries of the files it ran).
 Files run in batches (BATCH, default 16): one program per batch, generated
 and compiled once, loading one test file per run. JOBS (default 2) batches
 build at once; each takes about 3GB.
@@ -219,13 +220,14 @@ def main():
     tot_p = tot_f = tot_s = 0
     results = {}
     batch = int(os.environ.get("BATCH", "16"))
-    # Files that did not build last time go alone, so they do not make a
-    # batch split over and over.
+    # Files that did not build last time are batched apart from the rest, so
+    # a build failure they still have does not split the others' batches
+    # (a failure naming its file drops just that file).
     prev_path = os.path.join(OUT_BASE, pkg + ".json")
     prev = json.load(open(prev_path)) if os.path.exists(prev_path) else {}
-    alone = [f for f in files if prev.get(f, {}).get("status") in ("gen_fail", "compile_fail")]
-    rest = [f for f in files if f not in alone]
-    groups = [[f] for f in alone] + [rest[i:i + batch] for i in range(0, len(rest), batch)]
+    unbuilt = [f for f in files if prev.get(f, {}).get("status") in ("gen_fail", "compile_fail")]
+    rest = [f for f in files if f not in unbuilt]
+    groups = [g[i:i + batch] for g in (unbuilt, rest) for i in range(0, len(g), batch)]
     with concurrent.futures.ThreadPoolExecutor(jobs) as pool:
         futs = [pool.submit(run_batch, pkg, i, g) for i, g in enumerate(groups)]
         for fut in (r for fu in futs for r in fu.result()):
@@ -240,8 +242,10 @@ def main():
     print(f"\n=== {pkg}: {len(files)} files in {time.time()-t0:.1f}s ===", flush=True)
     print(f"Files: {counts}", flush=True)
     print(f"Tests: {tot_p} pass, {tot_f} fail, {tot_s} skip", flush=True)
-    if not filt:
-        json.dump(results, open(os.path.join(OUT_BASE, pkg + ".json"), "w"), indent=1, sort_keys=True)
+    # A full run replaces the record; a filtered run updates the files it ran,
+    # so @failed always starts from each file's latest result.
+    record = results if not filt else {**prev, **results}
+    json.dump(record, open(prev_path, "w"), indent=1, sort_keys=True)
 
 if __name__ == "__main__":
     main()
