@@ -8,6 +8,7 @@ Files run in batches (BATCH, default 16): one program per batch, generated
 and compiled once, loading one test file per run. JOBS (default 2) batches
 build at once; each takes about 3GB.
 """
+from pathlib import Path
 import concurrent.futures, json, os, re, shutil, subprocess, sys, tempfile, time
 
 ROOT = "/home/yuker/work/pi-scriptgo"
@@ -151,10 +152,61 @@ def run_bin(pkg, fname, bin_path):
     lines = [l.strip() for l in out.splitlines() if l.strip()]
     return (fname, "run_fail", lines[-1] if lines else f"exit {r.returncode}", 0, 0, 0)
 
+def project_overrides(package):
+    """Use explicit test inclusions in Pi subprojects with their own paths."""
+    def read(path):
+        return json.loads(re.sub(r"(?m)^[ \t]*//.*$", "", path.read_text()))
+
+    def paths(config, directory):
+        return {name: [str((directory / file).resolve()) for file in files]
+                for name, files in config.get("compilerOptions", {}).get("paths", {}).items()}
+
+    result = {}
+    for path in package.glob("*/tsconfig.json"):
+        config = read(path)
+        tests = [(path.parent / name).resolve() for name in config.get("include", [])
+                 if name.endswith(".test.ts") and "*" not in name]
+        tests = [test for test in tests if test.parent == package / "test"]
+        if not tests:
+            continue
+        base = (path.parent / config["extends"]).resolve()
+        inherited = paths(read(base), base.parent)
+        changes = {k: v for k, v in paths(config, path.parent).items() if inherited.get(k) != v}
+        if changes:
+            for test in tests:
+                result[test.name] = changes
+    return result
+
+
+def build_project(pkg, entry, out_dir, overrides):
+    # Keep the wrapper under the source tree for @types/node discovery.
+    with tempfile.TemporaryDirectory(dir=Path(PI_PKGS).parent) as tmp:
+        config = json.loads((Path(ROOT) / "scriptgo.json").read_text())
+        options = config.setdefault("compilerOptions", {})
+        paths = {}
+        for ws in config["workspace"]:
+            directory = Path(ROOT) / ws["dir"]
+            ws["dir"] = os.path.relpath(directory, tmp)
+            name = ws["name"]
+            paths[name] = [str(directory / "index.ts")]
+            paths[name + "/*"] = [str(directory / "*")]
+            for sub in ws.get("subpaths", []):
+                paths[name + "/" + sub] = [str(directory / sub / "index.ts")]
+        options["paths"] = {**paths, **overrides}
+        (Path(tmp) / "scriptgo.json").write_text(json.dumps(config))
+        wrapper = Path(tmp) / "entry.ts"
+        wrapper.write_text("import " + json.dumps(os.path.relpath(entry, tmp)) + ";")
+        return build(pkg, str(wrapper), out_dir)
+
+
 def run_one(pkg, fname):
     ts_path = os.path.join(PI_PKGS, pkg, "test", fname)
     out_dir = os.path.join(OUT_BASE, pkg, fname.removesuffix(".test.ts"))
-    status, msg = build(pkg, ts_path, out_dir)
+    overrides = project_overrides(Path(PI_PKGS) / pkg).get(fname)
+    if overrides:
+        status, msg = build_project(pkg, ts_path, out_dir, overrides)
+    else:
+        status, msg = build(pkg, ts_path, out_dir)
     if status:
         return [(fname, status, msg, 0, 0, 0)]
     return [run_bin(pkg, fname, os.path.join(out_dir, "test.bin"))]
@@ -225,9 +277,12 @@ def main():
     # (a failure naming its file drops just that file).
     prev_path = os.path.join(OUT_BASE, pkg + ".json")
     prev = json.load(open(prev_path)) if os.path.exists(prev_path) else {}
-    unbuilt = [f for f in files if prev.get(f, {}).get("status") in ("gen_fail", "compile_fail")]
-    rest = [f for f in files if f not in unbuilt]
-    groups = [g[i:i + batch] for g in (unbuilt, rest) for i in range(0, len(g), batch)]
+    projects = project_overrides(Path(PI_PKGS) / pkg)
+    separate = [[f] for f in files if f in projects]
+    regular = [f for f in files if f not in projects]
+    unbuilt = [f for f in regular if prev.get(f, {}).get("status") in ("gen_fail", "compile_fail")]
+    rest = [f for f in regular if f not in unbuilt]
+    groups = separate + [g[i:i + batch] for g in (unbuilt, rest) for i in range(0, len(g), batch)]
     with concurrent.futures.ThreadPoolExecutor(jobs) as pool:
         futs = [pool.submit(run_batch, pkg, i, g) for i, g in enumerate(groups)]
         for fut in (r for fu in futs for r in fu.result()):
